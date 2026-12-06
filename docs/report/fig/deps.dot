@@ -1,0 +1,4 @@
+digraph D { rankdir=LR; node [shape=box, style="rounded,filled", fillcolor="#eef4fc", color="#257de0", fontname="DejaVu Sans", fontsize=10];
+ c30 [label="cnt_30"]; c31 [label="cnt_31"]; c32 [label="cnt_32\n(đầy)"]; pp [label="op_pushpop@full"]; x8 [label="pushpop_full_x8"]; ov [label="ovf_set"]; dr [label="drain_full_to_empty"]; cl [label="clr_while_err"]; af [label="af_cfg_31"];
+ c30 -> c31 -> c32; c32 -> pp -> x8; c32 -> ov -> cl; c32 -> dr; c32 -> af;
+}

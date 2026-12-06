@@ -1,0 +1,11 @@
+digraph G { rankdir=TB; nodesep=0.5; node [shape=box, style="rounded,filled", fillcolor="#eef4fc", color="#257de0", fontname="DejaVu Sans", fontsize=11]; edge [fontname="DejaVu Sans", fontsize=9, color="#555555"];
+ gen [label="Phương pháp sinh test\n(CRT / Uniform / RFUZZ /\nDirectFuzz / Đề xuất)"];
+ stim [label="File stimulus\n(input mỗi chu kỳ)", fillcolor="#f5f5f5", color="#888888"];
+ sim [label="Simulator\nVerilator | ModelSim | Icarus\n+ DUT (FIFO / Cache / UART)", fillcolor="#fff3e8", color="#f47230"];
+ tr [label="Trace\n(output + tín hiệu nội bộ)", fillcolor="#f5f5f5", color="#888888"];
+ cov [label="Functional coverage\n(coverage plan cố định)"];
+ sb [label="Scoreboard\n(mô hình tham chiếu)"];
+ st [label="Thống kê: bin đã phủ,\nsố lần thử, knob, corpus"];
+ gen -> stim -> sim -> tr; tr -> cov; tr -> sb; cov -> st [label="bin mới"]; st -> gen [label="phản hồi"];
+ sb -> res [label="đúng/sai"]; res [label="Báo lỗi\n(đánh giá lỗi cấy)", fillcolor="#fdecec", color="#c0392b"];
+}

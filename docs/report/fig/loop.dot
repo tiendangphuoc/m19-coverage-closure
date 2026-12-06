@@ -1,0 +1,8 @@
+digraph L { node [shape=box, style="rounded,filled", fillcolor="#eef4fc", color="#257de0", fontname="DejaVu Sans", fontsize=11]; edge [fontname="DejaVu Sans", fontsize=9];
+ s [label="Bắt đầu: ngân sách B chu kỳ, seed", shape=oval, fillcolor="#f5f5f5", color="#888888"];
+ p [label="Sinh lô 20 test\n(propose)"]; r [label="Mô phỏng lô test\nthu trace"]; c [label="Tính coverage + bin mới\ncho từng test"];
+ u [label="Cập nhật thống kê\n(update)"]; d [label="Đã dùng hết B\nhoặc phủ hết bin?", shape=diamond, fillcolor="#fff3e8", color="#f47230"];
+ e [label="Kết thúc: đường coverage,\ntập test đã sinh", shape=oval, fillcolor="#f5f5f5", color="#888888"];
+ b [label="Chạy lại tập test trên\n12 bản lỗi cấy (scoreboard)"];
+ s -> p -> r -> c -> u -> d; d -> p [label="chưa"]; d -> e [label="rồi"]; e -> b;
+}

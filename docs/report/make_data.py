@@ -1,0 +1,36 @@
+"""Gom số liệu cho báo cáo từ results/*.json -> docs/report/data.json"""
+import json, os, numpy as np
+from scipy.stats import mannwhitneyu
+R = "results"; out = {}
+M = ["CRT", "RFUZZ", "DirectFuzz", "Uniform", "Proposed", "Abl-noDiff", "Abl-noDeps", "Abl-noBandit", "Abl-noPrefix"]
+for ip in ["fifo", "cache", "uart"]:
+    d = json.load(open(f"{R}/{ip}.json")); runs = d["runs"]; B = d["budget"]
+    deep = [k for k, v in d["bug_class"].items() if "sâu" in v]
+    rows = []
+    for m in M:
+        rs = [r for r in runs if r["method"] == m]
+        def med(k):
+            v = [r[k][0] if r[k][0] is not None else np.inf for r in rs]; x = np.median(v)
+            return "–" if not np.isfinite(x) else f"{x/1000:.0f}k"
+        rows.append(dict(m=m, n100=sum(r["t100"][0] is not None for r in rs), n=len(rs), t95=med("t95"), t100=med("t100"),
+                         miss=round(float(np.mean([r["reach"] - r["final"] for r in rs])), 1),
+                         bugs=round(float(np.mean([sum(v is not None for v in r["bugs"].values()) for r in rs])), 1),
+                         deep=round(float(np.mean([sum(r["bugs"][k] is not None for k in deep) for r in rs])), 1)))
+    det = {}
+    for m in ["CRT", "RFUZZ", "DirectFuzz", "Uniform", "Proposed"]:
+        rs = [r for r in runs if r["method"] == m]
+        det[m] = {b: sum(r["bugs"][b] is not None for r in rs) for b in d["bug_class"]}
+    def t100(m): return np.array([r["t100"][0] if r["t100"][0] is not None else B + 1 for r in runs if r["method"] == m])
+    p = t100("Proposed"); st = []
+    for m in M:
+        if m == "Proposed": continue
+        q = t100(m)
+        pv = 1.0 if np.array_equal(np.unique(np.r_[p, q]), [B + 1]) else mannwhitneyu(p, q, alternative="two-sided").pvalue
+        a12 = (np.sum(p[:, None] < q[None, :]) + 0.5 * np.sum(p[:, None] == q[None, :])) / (len(p) * len(q))
+        st.append(dict(m=m, p=float(pv), a12=float(a12)))
+    wall = {m: round(float(np.mean([r["wall"] for r in runs if r["method"] == m])), 2) for m in M}
+    tsim = {m: round(float(np.mean([r["t_sim"] for r in runs if r["method"] == m])), 2) for m in M}
+    out[ip] = dict(bins=d["bins"], unreach=d["unreachable"], reach=runs[0]["reach"], rows=rows, det=det, stats=st,
+                   bug_class=d["bug_class"], deep=deep, wall=wall, tsim=tsim)
+json.dump(out, open("docs/report/data.json", "w"), ensure_ascii=False, indent=1)
+for ip in out: print(ip, out[ip]["wall"]["Proposed"], out[ip]["tsim"]["Proposed"], out[ip]["wall"]["Uniform"], out[ip]["det"]["Proposed"])

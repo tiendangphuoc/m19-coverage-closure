@@ -1,0 +1,769 @@
+{
+ "fifo": {
+  "bins": 164,
+  "unreach": [
+   "ae_cfg_0",
+   "full_and_empty",
+   "ovf_not_full"
+  ],
+  "reach": 161,
+  "rows": [
+   {
+    "m": "CRT",
+    "n100": 0,
+    "n": 20,
+    "t95": "–",
+    "t100": "–",
+    "miss": 10.6,
+    "bugs": 9.6,
+    "deep": 1.0
+   },
+   {
+    "m": "RFUZZ",
+    "n100": 0,
+    "n": 20,
+    "t95": "–",
+    "t100": "–",
+    "miss": 29.2,
+    "bugs": 9.8,
+    "deep": 0.9
+   },
+   {
+    "m": "DirectFuzz",
+    "n100": 0,
+    "n": 20,
+    "t95": "–",
+    "t100": "–",
+    "miss": 28.4,
+    "bugs": 10.1,
+    "deep": 1.1
+   },
+   {
+    "m": "Uniform",
+    "n100": 8,
+    "n": 20,
+    "t95": "187k",
+    "t100": "–",
+    "miss": 1.4,
+    "bugs": 11.9,
+    "deep": 3.0
+   },
+   {
+    "m": "Proposed",
+    "n100": 13,
+    "n": 20,
+    "t95": "141k",
+    "t100": "484k",
+    "miss": 0.8,
+    "bugs": 12.0,
+    "deep": 3.0
+   },
+   {
+    "m": "Abl-noDiff",
+    "n100": 9,
+    "n": 20,
+    "t95": "133k",
+    "t100": "–",
+    "miss": 0.8,
+    "bugs": 11.9,
+    "deep": 3.0
+   },
+   {
+    "m": "Abl-noDeps",
+    "n100": 16,
+    "n": 20,
+    "t95": "112k",
+    "t100": "479k",
+    "miss": 0.2,
+    "bugs": 12.0,
+    "deep": 3.0
+   },
+   {
+    "m": "Abl-noBandit",
+    "n100": 11,
+    "n": 20,
+    "t95": "178k",
+    "t100": "573k",
+    "miss": 0.9,
+    "bugs": 12.0,
+    "deep": 3.0
+   },
+   {
+    "m": "Abl-noPrefix",
+    "n100": 8,
+    "n": 20,
+    "t95": "172k",
+    "t100": "–",
+    "miss": 1.1,
+    "bugs": 11.9,
+    "deep": 2.9
+   }
+  ],
+  "det": {
+   "CRT": {
+    "BUG_1": 20,
+    "BUG_2": 20,
+    "BUG_3": 20,
+    "BUG_4": 20,
+    "BUG_5": 20,
+    "BUG_6": 11,
+    "BUG_7": 20,
+    "BUG_8": 20,
+    "BUG_9": 2,
+    "BUG_10": 0,
+    "BUG_11": 20,
+    "BUG_12": 18
+   },
+   "RFUZZ": {
+    "BUG_1": 20,
+    "BUG_2": 20,
+    "BUG_3": 20,
+    "BUG_4": 20,
+    "BUG_5": 20,
+    "BUG_6": 18,
+    "BUG_7": 20,
+    "BUG_8": 20,
+    "BUG_9": 4,
+    "BUG_10": 0,
+    "BUG_11": 20,
+    "BUG_12": 14
+   },
+   "DirectFuzz": {
+    "BUG_1": 20,
+    "BUG_2": 20,
+    "BUG_3": 20,
+    "BUG_4": 20,
+    "BUG_5": 20,
+    "BUG_6": 20,
+    "BUG_7": 20,
+    "BUG_8": 20,
+    "BUG_9": 6,
+    "BUG_10": 0,
+    "BUG_11": 20,
+    "BUG_12": 16
+   },
+   "Uniform": {
+    "BUG_1": 20,
+    "BUG_2": 20,
+    "BUG_3": 20,
+    "BUG_4": 20,
+    "BUG_5": 20,
+    "BUG_6": 20,
+    "BUG_7": 20,
+    "BUG_8": 20,
+    "BUG_9": 20,
+    "BUG_10": 19,
+    "BUG_11": 20,
+    "BUG_12": 20
+   },
+   "Proposed": {
+    "BUG_1": 20,
+    "BUG_2": 20,
+    "BUG_3": 20,
+    "BUG_4": 20,
+    "BUG_5": 20,
+    "BUG_6": 20,
+    "BUG_7": 20,
+    "BUG_8": 20,
+    "BUG_9": 20,
+    "BUG_10": 20,
+    "BUG_11": 20,
+    "BUG_12": 20
+   }
+  },
+  "stats": [
+   {
+    "m": "CRT",
+    "p": 2.5658810724658614e-05,
+    "a12": 0.825
+   },
+   {
+    "m": "RFUZZ",
+    "p": 2.5658810724658614e-05,
+    "a12": 0.825
+   },
+   {
+    "m": "DirectFuzz",
+    "p": 2.5658810724658614e-05,
+    "a12": 0.825
+   },
+   {
+    "m": "Uniform",
+    "p": 0.08331879039315564,
+    "a12": 0.6525
+   },
+   {
+    "m": "Abl-noDiff",
+    "p": 0.26853640294659453,
+    "a12": 0.59875
+   },
+   {
+    "m": "Abl-noDeps",
+    "p": 0.651986215101653,
+    "a12": 0.4575
+   },
+   {
+    "m": "Abl-noBandit",
+    "p": 0.5385270421598023,
+    "a12": 0.55625
+   },
+   {
+    "m": "Abl-noPrefix",
+    "p": 0.19278394887396721,
+    "a12": 0.615
+   }
+  ],
+  "bug_class": {
+   "BUG_1": "điều kiện biên (full)",
+   "BUG_2": "so sánh ngưỡng",
+   "BUG_3": "so sánh ngưỡng",
+   "BUG_4": "đồng thời push/pop",
+   "BUG_5": "reset/flush",
+   "BUG_6": "wrap con trỏ",
+   "BUG_7": "cờ lỗi",
+   "BUG_8": "ưu tiên flush/clr_err",
+   "BUG_9": "ngưỡng tối đa (sâu)",
+   "BUG_10": "chuỗi push+pop dài khi full (sâu)",
+   "BUG_11": "flush xóa cờ",
+   "BUG_12": "ngưỡng almost-empty cao (sâu)"
+  },
+  "deep": [
+   "BUG_9",
+   "BUG_10",
+   "BUG_12"
+  ],
+  "wall": {
+   "CRT": 0.73,
+   "RFUZZ": 0.77,
+   "DirectFuzz": 1.02,
+   "Uniform": 0.84,
+   "Proposed": 0.72,
+   "Abl-noDiff": 0.7,
+   "Abl-noDeps": 0.69,
+   "Abl-noBandit": 0.82,
+   "Abl-noPrefix": 0.6
+  },
+  "tsim": {
+   "CRT": 0.26,
+   "RFUZZ": 0.26,
+   "DirectFuzz": 0.24,
+   "Uniform": 0.14,
+   "Proposed": 0.12,
+   "Abl-noDiff": 0.12,
+   "Abl-noDeps": 0.14,
+   "Abl-noBandit": 0.14,
+   "Abl-noPrefix": 0.14
+  }
+ },
+ "cache": {
+  "bins": 66,
+  "unreach": [
+   "memwrite_in_refill",
+   "ready_not_idle"
+  ],
+  "reach": 64,
+  "rows": [
+   {
+    "m": "CRT",
+    "n100": 0,
+    "n": 20,
+    "t95": "–",
+    "t100": "–",
+    "miss": 4.1,
+    "bugs": 10.0,
+    "deep": 1.0
+   },
+   {
+    "m": "RFUZZ",
+    "n100": 0,
+    "n": 20,
+    "t95": "–",
+    "t100": "–",
+    "miss": 3.6,
+    "bugs": 10.1,
+    "deep": 1.1
+   },
+   {
+    "m": "DirectFuzz",
+    "n100": 0,
+    "n": 20,
+    "t95": "–",
+    "t100": "–",
+    "miss": 3.9,
+    "bugs": 9.9,
+    "deep": 1.0
+   },
+   {
+    "m": "Uniform",
+    "n100": 17,
+    "n": 20,
+    "t95": "18k",
+    "t100": "244k",
+    "miss": 0.2,
+    "bugs": 11.7,
+    "deep": 2.7
+   },
+   {
+    "m": "Proposed",
+    "n100": 19,
+    "n": 20,
+    "t95": "18k",
+    "t100": "144k",
+    "miss": 0.1,
+    "bugs": 11.6,
+    "deep": 2.6
+   },
+   {
+    "m": "Abl-noDiff",
+    "n100": 18,
+    "n": 20,
+    "t95": "20k",
+    "t100": "243k",
+    "miss": 0.1,
+    "bugs": 11.7,
+    "deep": 2.7
+   },
+   {
+    "m": "Abl-noDeps",
+    "n100": 15,
+    "n": 20,
+    "t95": "16k",
+    "t100": "222k",
+    "miss": 0.2,
+    "bugs": 11.6,
+    "deep": 2.6
+   },
+   {
+    "m": "Abl-noBandit",
+    "n100": 19,
+    "n": 20,
+    "t95": "18k",
+    "t100": "183k",
+    "miss": 0.1,
+    "bugs": 11.6,
+    "deep": 2.6
+   },
+   {
+    "m": "Abl-noPrefix",
+    "n100": 18,
+    "n": 20,
+    "t95": "18k",
+    "t100": "203k",
+    "miss": 0.1,
+    "bugs": 11.5,
+    "deep": 2.6
+   }
+  ],
+  "det": {
+   "CRT": {
+    "BUG_1": 20,
+    "BUG_2": 20,
+    "BUG_3": 20,
+    "BUG_4": 20,
+    "BUG_5": 20,
+    "BUG_6": 20,
+    "BUG_7": 20,
+    "BUG_8": 20,
+    "BUG_9": 0,
+    "BUG_10": 0,
+    "BUG_11": 20,
+    "BUG_12": 20
+   },
+   "RFUZZ": {
+    "BUG_1": 20,
+    "BUG_2": 20,
+    "BUG_3": 20,
+    "BUG_4": 20,
+    "BUG_5": 20,
+    "BUG_6": 20,
+    "BUG_7": 20,
+    "BUG_8": 20,
+    "BUG_9": 1,
+    "BUG_10": 0,
+    "BUG_11": 20,
+    "BUG_12": 20
+   },
+   "DirectFuzz": {
+    "BUG_1": 20,
+    "BUG_2": 20,
+    "BUG_3": 20,
+    "BUG_4": 20,
+    "BUG_5": 20,
+    "BUG_6": 20,
+    "BUG_7": 20,
+    "BUG_8": 20,
+    "BUG_9": 0,
+    "BUG_10": 0,
+    "BUG_11": 19,
+    "BUG_12": 20
+   },
+   "Uniform": {
+    "BUG_1": 20,
+    "BUG_2": 20,
+    "BUG_3": 20,
+    "BUG_4": 20,
+    "BUG_5": 20,
+    "BUG_6": 20,
+    "BUG_7": 20,
+    "BUG_8": 20,
+    "BUG_9": 17,
+    "BUG_10": 17,
+    "BUG_11": 20,
+    "BUG_12": 20
+   },
+   "Proposed": {
+    "BUG_1": 20,
+    "BUG_2": 20,
+    "BUG_3": 20,
+    "BUG_4": 20,
+    "BUG_5": 20,
+    "BUG_6": 20,
+    "BUG_7": 20,
+    "BUG_8": 20,
+    "BUG_9": 14,
+    "BUG_10": 19,
+    "BUG_11": 19,
+    "BUG_12": 20
+   }
+  },
+  "stats": [
+   {
+    "m": "CRT",
+    "p": 2.991981957389033e-08,
+    "a12": 0.975
+   },
+   {
+    "m": "RFUZZ",
+    "p": 2.991981957389033e-08,
+    "a12": 0.975
+   },
+   {
+    "m": "DirectFuzz",
+    "p": 2.991981957389033e-08,
+    "a12": 0.975
+   },
+   {
+    "m": "Uniform",
+    "p": 0.01184129035026866,
+    "a12": 0.73375
+   },
+   {
+    "m": "Abl-noDiff",
+    "p": 0.005551576209689202,
+    "a12": 0.7575
+   },
+   {
+    "m": "Abl-noDeps",
+    "p": 0.12249327263092857,
+    "a12": 0.64375
+   },
+   {
+    "m": "Abl-noBandit",
+    "p": 0.17619371485201418,
+    "a12": 0.62625
+   },
+   {
+    "m": "Abl-noPrefix",
+    "p": 0.24465641804816995,
+    "a12": 0.60875
+   }
+  ],
+  "bug_class": {
+   "BUG_1": "dirty sai way",
+   "BUG_2": "địa chỉ write-back",
+   "BUG_3": "flush bỏ sót line",
+   "BUG_4": "handshake bộ nhớ (ack)",
+   "BUG_5": "invalidate",
+   "BUG_6": "valid khi so tag",
+   "BUG_7": "dữ liệu flush sai way",
+   "BUG_8": "so sánh tag thiếu bit",
+   "BUG_9": "watchdog ack (sâu)",
+   "BUG_10": "flush khi mọi line dirty (sâu)",
+   "BUG_11": "dirty sau write-back",
+   "BUG_12": "forwarding sau refill (sâu)"
+  },
+  "deep": [
+   "BUG_9",
+   "BUG_10",
+   "BUG_12"
+  ],
+  "wall": {
+   "CRT": 1.66,
+   "RFUZZ": 0.66,
+   "DirectFuzz": 0.92,
+   "Uniform": 1.04,
+   "Proposed": 0.71,
+   "Abl-noDiff": 1.06,
+   "Abl-noDeps": 0.91,
+   "Abl-noBandit": 0.95,
+   "Abl-noPrefix": 0.75
+  },
+  "tsim": {
+   "CRT": 0.24,
+   "RFUZZ": 0.17,
+   "DirectFuzz": 0.21,
+   "Uniform": 0.09,
+   "Proposed": 0.05,
+   "Abl-noDiff": 0.09,
+   "Abl-noDeps": 0.09,
+   "Abl-noBandit": 0.07,
+   "Abl-noPrefix": 0.07
+  }
+ },
+ "uart": {
+  "bins": 65,
+  "unreach": [
+   "rx_push_full_no_ovr",
+   "tx_low_idle"
+  ],
+  "reach": 63,
+  "rows": [
+   {
+    "m": "CRT",
+    "n100": 0,
+    "n": 20,
+    "t95": "73k",
+    "t100": "–",
+    "miss": 3.0,
+    "bugs": 9.0,
+    "deep": 3.0
+   },
+   {
+    "m": "RFUZZ",
+    "n100": 1,
+    "n": 20,
+    "t95": "–",
+    "t100": "–",
+    "miss": 5.0,
+    "bugs": 10.3,
+    "deep": 3.0
+   },
+   {
+    "m": "DirectFuzz",
+    "n100": 1,
+    "n": 20,
+    "t95": "–",
+    "t100": "–",
+    "miss": 4.8,
+    "bugs": 10.4,
+    "deep": 3.1
+   },
+   {
+    "m": "Uniform",
+    "n100": 16,
+    "n": 20,
+    "t95": "176k",
+    "t100": "334k",
+    "miss": 0.2,
+    "bugs": 11.9,
+    "deep": 3.9
+   },
+   {
+    "m": "Proposed",
+    "n100": 18,
+    "n": 20,
+    "t95": "128k",
+    "t100": "243k",
+    "miss": 0.2,
+    "bugs": 11.9,
+    "deep": 3.9
+   },
+   {
+    "m": "Abl-noDiff",
+    "n100": 19,
+    "n": 20,
+    "t95": "126k",
+    "t100": "221k",
+    "miss": 0.1,
+    "bugs": 12.0,
+    "deep": 4.0
+   },
+   {
+    "m": "Abl-noDeps",
+    "n100": 19,
+    "n": 20,
+    "t95": "151k",
+    "t100": "243k",
+    "miss": 0.1,
+    "bugs": 11.9,
+    "deep": 4.0
+   },
+   {
+    "m": "Abl-noBandit",
+    "n100": 19,
+    "n": 20,
+    "t95": "161k",
+    "t100": "402k",
+    "miss": 0.1,
+    "bugs": 11.9,
+    "deep": 4.0
+   },
+   {
+    "m": "Abl-noPrefix",
+    "n100": 17,
+    "n": 20,
+    "t95": "190k",
+    "t100": "388k",
+    "miss": 0.3,
+    "bugs": 11.8,
+    "deep": 3.9
+   }
+  ],
+  "det": {
+   "CRT": {
+    "BUG_1": 0,
+    "BUG_2": 20,
+    "BUG_3": 20,
+    "BUG_4": 20,
+    "BUG_5": 0,
+    "BUG_6": 20,
+    "BUG_7": 20,
+    "BUG_8": 20,
+    "BUG_9": 20,
+    "BUG_10": 20,
+    "BUG_11": 0,
+    "BUG_12": 20
+   },
+   "RFUZZ": {
+    "BUG_1": 13,
+    "BUG_2": 20,
+    "BUG_3": 20,
+    "BUG_4": 18,
+    "BUG_5": 20,
+    "BUG_6": 20,
+    "BUG_7": 14,
+    "BUG_8": 20,
+    "BUG_9": 20,
+    "BUG_10": 20,
+    "BUG_11": 1,
+    "BUG_12": 20
+   },
+   "DirectFuzz": {
+    "BUG_1": 15,
+    "BUG_2": 20,
+    "BUG_3": 20,
+    "BUG_4": 18,
+    "BUG_5": 20,
+    "BUG_6": 20,
+    "BUG_7": 14,
+    "BUG_8": 20,
+    "BUG_9": 20,
+    "BUG_10": 20,
+    "BUG_11": 2,
+    "BUG_12": 20
+   },
+   "Uniform": {
+    "BUG_1": 20,
+    "BUG_2": 20,
+    "BUG_3": 20,
+    "BUG_4": 20,
+    "BUG_5": 20,
+    "BUG_6": 20,
+    "BUG_7": 20,
+    "BUG_8": 20,
+    "BUG_9": 20,
+    "BUG_10": 20,
+    "BUG_11": 18,
+    "BUG_12": 20
+   },
+   "Proposed": {
+    "BUG_1": 20,
+    "BUG_2": 20,
+    "BUG_3": 20,
+    "BUG_4": 20,
+    "BUG_5": 20,
+    "BUG_6": 20,
+    "BUG_7": 20,
+    "BUG_8": 20,
+    "BUG_9": 20,
+    "BUG_10": 20,
+    "BUG_11": 18,
+    "BUG_12": 20
+   }
+  },
+  "stats": [
+   {
+    "m": "CRT",
+    "p": 1.0535988555212771e-07,
+    "a12": 0.95
+   },
+   {
+    "m": "RFUZZ",
+    "p": 4.541331386826553e-07,
+    "a12": 0.9325
+   },
+   {
+    "m": "DirectFuzz",
+    "p": 1.1200959998972881e-06,
+    "a12": 0.9175
+   },
+   {
+    "m": "Uniform",
+    "p": 0.22792934923062635,
+    "a12": 0.6125
+   },
+   {
+    "m": "Abl-noDiff",
+    "p": 0.45686615896182114,
+    "a12": 0.43
+   },
+   {
+    "m": "Abl-noDeps",
+    "p": 0.25020790871121057,
+    "a12": 0.3925
+   },
+   {
+    "m": "Abl-noBandit",
+    "p": 0.1894609167695379,
+    "a12": 0.6225
+   },
+   {
+    "m": "Abl-noPrefix",
+    "p": 0.09060427135814708,
+    "a12": 0.6575
+   }
+  ],
+  "bug_class": {
+   "BUG_1": "điều kiện chấp nhận cấu hình",
+   "BUG_2": "tràn FIFO TX",
+   "BUG_3": "parity lẻ",
+   "BUG_4": "stop bit ở baud cao",
+   "BUG_5": "lọc start giả",
+   "BUG_6": "phát hiện break 7 bit",
+   "BUG_7": "ưu tiên overrun/đọc",
+   "BUG_8": "xóa cờ lỗi",
+   "BUG_9": "stop bit thứ 2 (sâu)",
+   "BUG_10": "back-to-back baud cao (sâu)",
+   "BUG_11": "cấu hình trong cửa sổ start (sâu)",
+   "BUG_12": "xóa cờ trùng lỗi mới (sâu)"
+  },
+  "deep": [
+   "BUG_9",
+   "BUG_10",
+   "BUG_11",
+   "BUG_12"
+  ],
+  "wall": {
+   "CRT": 0.36,
+   "RFUZZ": 0.23,
+   "DirectFuzz": 0.22,
+   "Uniform": 0.23,
+   "Proposed": 0.18,
+   "Abl-noDiff": 0.17,
+   "Abl-noDeps": 0.13,
+   "Abl-noBandit": 0.24,
+   "Abl-noPrefix": 0.2
+  },
+  "tsim": {
+   "CRT": 0.11,
+   "RFUZZ": 0.1,
+   "DirectFuzz": 0.1,
+   "Uniform": 0.06,
+   "Proposed": 0.05,
+   "Abl-noDiff": 0.04,
+   "Abl-noDeps": 0.04,
+   "Abl-noBandit": 0.06,
+   "Abl-noPrefix": 0.06
+  }
+ }
+}

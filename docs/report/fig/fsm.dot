@@ -1,0 +1,5 @@
+digraph F { rankdir=LR; node [shape=circle, fixedsize=true, width=1.0, style=filled, fillcolor="#eef4fc", color="#257de0", fontname="DejaVu Sans", fontsize=11]; edge [fontname="DejaVu Sans", fontsize=9];
+ IDLE -> IDLE [label="hit / inv"]; IDLE -> WB [label="miss, nạn nhân dirty"]; IDLE -> REFILL [label="miss, nạn nhân sạch/rỗng"];
+ WB -> REFILL [label="đủ 4 ack"]; REFILL -> IDLE [label="đủ 4 ack"];
+ IDLE -> FLUSH [label="flush"]; FLUSH -> FWB [label="line dirty"]; FWB -> FLUSH [label="đủ 4 ack"]; FLUSH -> IDLE [label="hết 16 line"]; FWB -> IDLE [label="line cuối"];
+}

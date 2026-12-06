@@ -1,0 +1,466 @@
+// Sinh báo cáo đồ án (.docx) theo mẫu thuyết minh Khoa Điện - Điện tử, ĐH Bách khoa TP.HCM.
+// Chạy: node docs/report/build_report.js  (cần docs/report/data.json và docs/report/fig/*.png)
+const fs = require("fs");
+const path = require("path");
+const D = require("docx");
+const {
+  Document, Packer, Paragraph, TextRun, ImageRun, Table, TableRow, TableCell, WidthType, AlignmentType,
+  HeadingLevel, PageBreak, Footer, PageNumber, NumberFormat, TableOfContents, StyleLevel, BorderStyle,
+  ShadingType, LevelFormat, SectionType, VerticalAlign, LineRuleType,
+} = D;
+
+const HERE = __dirname;
+const data = JSON.parse(fs.readFileSync(path.join(HERE, "data.json"), "utf8"));
+const FONT = "Times New Roman";
+const mm = (x) => Math.round((x * 1440) / 25.4);
+const LINE = 312; // 1.3 dòng
+const TEXT_W = mm(210 - 40 - 25); // bề rộng vùng chữ (DXA)
+
+// ---------------------------------------------------------------- helpers
+function runs(text, base = {}) {
+  // hỗ trợ **đậm** và *nghiêng* đơn giản
+  const out = [];
+  const re = /(\*\*[^*]+\*\*|\*[^*]+\*)/g;
+  let last = 0, m;
+  while ((m = re.exec(text))) {
+    if (m.index > last) out.push(new TextRun({ text: text.slice(last, m.index), ...base }));
+    const t = m[0];
+    if (t.startsWith("**")) out.push(new TextRun({ text: t.slice(2, -2), bold: true, ...base }));
+    else out.push(new TextRun({ text: t.slice(1, -1), italics: true, ...base }));
+    last = m.index + t.length;
+  }
+  if (last < text.length) out.push(new TextRun({ text: text.slice(last), ...base }));
+  return out;
+}
+const P = (text, o = {}) => new Paragraph({ children: runs(text), alignment: AlignmentType.JUSTIFIED,
+  indent: o.noIndent ? undefined : { firstLine: mm(10) }, ...o.p });
+const C = (text, o = {}) => new Paragraph({ children: runs(text, o.run || {}), alignment: AlignmentType.CENTER, ...o.p });
+let firstH1 = true;
+const H1 = (text) => { const pb = !firstH1; firstH1 = false; return new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun(text.toUpperCase())], pageBreakBefore: pb }); };
+const H2 = (text) => new Paragraph({ heading: HeadingLevel.HEADING_2, children: [new TextRun(text)] });
+const H3 = (text) => new Paragraph({ heading: HeadingLevel.HEADING_3, children: [new TextRun(text)] });
+const B = (text, level = 0) => new Paragraph({ children: runs(text), numbering: { reference: "bul", level }, alignment: AlignmentType.JUSTIFIED });
+const N = (text, ref) => new Paragraph({ children: runs(text), numbering: { reference: ref, level: 0 }, alignment: AlignmentType.JUSTIFIED });
+const EQ = (text) => new Paragraph({ children: [new TextRun({ text, italics: true })], alignment: AlignmentType.CENTER });
+const CODE = (lines) => lines.map((l) => new Paragraph({ children: [new TextRun({ text: l || " ", font: "Courier New", size: 16 })],
+  spacing: { before: 0, after: 0, line: 240 }, indent: { left: mm(5) } }));
+
+let figNo = {}, tabNo = {};
+function chap() { return state.chapter; }
+const state = { chapter: 0 };
+function figure(file, caption, widthMm) {
+  const ch = chap(); figNo[ch] = (figNo[ch] || 0) + 1;
+  const buf = fs.readFileSync(path.join(HERE, "fig", file));
+  const { w, h } = pngSize(buf);
+  const wpx = Math.round((Math.min(widthMm, 145) / 25.4) * 96);
+  const hpx = Math.round((wpx * h) / w);
+  const label = `Hình ${ch}-${figNo[ch]}`;
+  return { label, nodes: [
+    new Paragraph({ children: [new ImageRun({ type: "png", data: buf, transformation: { width: wpx, height: hpx },
+      altText: { title: label, description: caption, name: file } })], alignment: AlignmentType.CENTER, keepNext: true }),
+    new Paragraph({ style: "FigCaption", children: [new TextRun(`${label} ${caption}`)] }),
+  ] };
+}
+function pngSize(buf) { return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) }; }
+function table(caption, header, rows, widthsMm, o = {}) {
+  const ch = chap(); tabNo[ch] = (tabNo[ch] || 0) + 1;
+  const label = `Bảng ${ch}-${tabNo[ch]}`;
+  const total = widthsMm.reduce((a, b) => a + b, 0);
+  const cw = widthsMm.map((x) => Math.round((x / total) * TEXT_W));
+  cw[cw.length - 1] = TEXT_W - cw.slice(0, -1).reduce((a, b) => a + b, 0);
+  const border = { style: BorderStyle.SINGLE, size: 4, color: "808080" };
+  const borders = { top: border, bottom: border, left: border, right: border };
+  const fs_ = o.size || 22;
+  const cell = (t, i, head) => new TableCell({
+    width: { size: cw[i], type: WidthType.DXA }, borders, verticalAlign: VerticalAlign.CENTER,
+    shading: head ? { fill: "E8EEF7", type: ShadingType.CLEAR, color: "auto" } : undefined,
+    margins: { top: 40, bottom: 40, left: 80, right: 80 },
+    children: [new Paragraph({ children: runs(String(t), { size: fs_, bold: head || undefined }),
+      alignment: (o.alignLeft || []).includes(i) ? AlignmentType.LEFT : AlignmentType.CENTER, spacing: { before: 0, after: 0, line: 260 } })],
+  });
+  const trs = [new TableRow({ tableHeader: true, children: header.map((t, i) => cell(t, i, true)) })]
+    .concat(rows.map((r) => new TableRow({ children: r.map((t, i) => cell(t, i, false)) })));
+  return { label, nodes: [
+    new Paragraph({ style: "TabCaption", children: [new TextRun(`${label} ${caption}`)], keepNext: true }),
+    new Table({ width: { size: TEXT_W, type: WidthType.DXA }, columnWidths: cw, rows: trs }),
+    new Paragraph({ children: [], spacing: { before: 0, after: 60 } }),
+  ] };
+}
+
+// ---------------------------------------------------------------- nội dung
+const body = [];
+const add = (...xs) => xs.forEach((x) => (x && x.nodes ? body.push(...x.nodes) : Array.isArray(x) ? body.push(...x) : body.push(x)));
+const SUP = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
+const vn = (x) => String(x).replace(".", ",");
+const fmtP = (p) => { if (p >= 1e-3) return vn(p.toFixed(3)); const [m, e] = p.toExponential(1).split("e-"); return `${vn(m)}·10⁻${e.split("").map((c) => SUP[c]).join("")}`; };
+const NAME = { CRT: "CRT", RFUZZ: "RFUZZ", DirectFuzz: "DirectFuzz", Uniform: "Uniform", Proposed: "Đề xuất",
+  "Abl-noDiff": "Bỏ độ khó", "Abl-noDeps": "Bỏ đồ thị phụ thuộc", "Abl-noBandit": "Bỏ bandit", "Abl-noPrefix": "Bỏ cắt tiền tố" };
+
+// ===== CHƯƠNG 1
+state.chapter = 1;
+add(H1("1. Giới thiệu"));
+add(H2("1.1 Tổng quan"));
+add(P("Kiểm chứng thiết kế (Design Verification, DV) là bước kiểm tra một thiết kế RTL có hoạt động đúng theo đặc tả hay không trước khi chế tạo. Ở các thiết kế số hiện nay, công sức kiểm chứng thường chiếm phần lớn chu kỳ phát triển, và kiểm chứng dựa trên mô phỏng vẫn là phương pháp chủ đạo vì áp dụng được cho thiết kế lớn."));
+add(P("Trong kiểm chứng dựa trên mô phỏng, kỹ sư định nghĩa một **coverage plan** gồm các **bin** chức năng, mỗi bin là một tình huống cần được thử (ví dụ FIFO đầy và có đồng thời push, pop). Công việc kết thúc khi đạt **coverage closure**, tức là mọi bin có thể đạt đều đã được phủ. Phương pháp phổ biến trong công nghiệp là sinh stimulus ngẫu nhiên có ràng buộc (constrained-random testing, CRT). CRT phủ rất nhanh phần lớn bin, nhưng những bin khó ở phần đuôi đòi hỏi tổ hợp hiếm giữa cấu hình và trạng thái, nên tốn nhiều chu kỳ mô phỏng hoặc phải viết test có hướng bằng tay."));
+add(P("Đồ án này nghiên cứu câu hỏi của đề tài M19 trong danh mục đề tài ICSLab: **chọn mục tiêu và thay đổi ràng buộc stimulus theo các coverage bin còn thiếu có giảm thời gian đóng coverage trên các IP điều khiển hay không**. Đồ án xây dựng một khung kiểm chứng mở cho ba IP (FIFO, cache controller, UART), cài đặt bốn phương pháp đối chứng và một phương pháp đề xuất, rồi so sánh trên cùng simulator, cùng ngân sách chu kỳ và nhiều seed."));
+add(H2("1.2 Tình hình nghiên cứu trong và ngoài nước"));
+add(P("**Sinh test hướng coverage (coverage-directed generation, CDG).** Hướng này dùng thông tin coverage để điều chỉnh bộ sinh stimulus. Fine và Ziv [4] dùng mạng Bayes để học quan hệ giữa tham số stimulus và các sự kiện coverage, sau đó suy ngược tham số cho sự kiện còn thiếu. Ý tưởng học quan hệ giữa knob của bộ sinh và bin được kế thừa trong đồ án ở dạng thống kê đơn giản hơn."));
+add(P("**Fuzzing RTL có phản hồi coverage.** RFUZZ [1] áp dụng kỹ thuật fuzzing kiểu AFL cho RTL. Đầu vào là chuỗi bit gồm các chân input theo từng chu kỳ, và phản hồi là *mux control coverage*: mỗi tín hiệu chọn của bộ mux 2:1 là một điểm phủ. Bài báo cho thấy fuzzing có phản hồi vượt kiểm thử ngẫu nhiên, và có thể tăng tốc mô phỏng bằng FPGA. DirectFuzz [2] bổ sung tính có hướng cho RFUZZ. Kỹ sư chọn một module instance mục tiêu, và input càng gần mục tiêu trên đồ thị kết nối instance càng được cấp nhiều năng lượng đột biến. Trên 12 mục tiêu thuộc 8 thiết kế, DirectFuzz phủ mục tiêu nhanh hơn RFUZZ trung bình 2,23 lần, tối đa 17,5 lần."));
+add(P("**Sinh stimulus có cấu trúc.** Luo và cộng sự [3] chỉ ra rằng đột biến mức bit gần như không tạo được lệnh hợp lệ cho vi xử lý. Công cụ MPFuzz của nhóm kết hợp mô phỏng ký hiệu với bộ giải SMT Z3 để nhắm từng mux chưa phủ, rồi đột biến theo văn phạm lệnh. Cùng số chu kỳ, coverage đạt được cao hơn fuzzing thuần ít nhất 4 lần. Ngoài ra, các công trình fuzzing phần cứng khác như DifuzzRTL [5] và *Fuzzing Hardware Like Software* [6] tập trung vào tìm lỗi vi xử lý bằng kiểm thử vi sai hoặc dùng lại fuzzer phần mềm."));
+add(P("Các công trình trên chủ yếu dùng coverage cấu trúc sinh tự động (mux toggle) và nhắm vào vi xử lý hoặc module cố định. Ở trong nước, đồ án chưa tìm thấy công bố về sinh stimulus có hướng cho functional coverage do người dùng định nghĩa. Bảng 1-1 tóm tắt vị trí của đồ án so với ba bài tham khảo chính của đề tài."));
+add(table("So sánh đồ án với các công trình tham khảo chính",
+  ["", "RFUZZ [1]", "DirectFuzz [2]", "MPFuzz [3]", "Đồ án"],
+  [["Phản hồi", "mux toggle", "mux toggle trong instance mục tiêu", "FMTC (chuỗi toggle của mux)", "functional coverage do người dùng định nghĩa"],
+   ["Mục tiêu", "toàn thiết kế", "một module instance", "từng mux chưa phủ", "từng bin chưa phủ, chọn động"],
+   ["Sinh đầu vào", "đột biến mức bit", "đột biến mức bit + năng lượng theo khoảng cách", "SMT + đột biến theo văn phạm lệnh", "ràng buộc học được + đột biến + tái dùng tiền tố"],
+   ["Phân bổ ngân sách", "đều", "theo khoảng cách", "xen kẽ hai pha", "Thompson sampling và bandit"],
+   ["Bin unreachable", "không xét", "không xét", "không xét", "chứng minh bằng formal, báo cáo riêng"]],
+  [22, 25, 30, 30, 38], { size: 20, alignLeft: [0] }));
+add(H2("1.3 Nhiệm vụ đồ án"));
+add(P("Đồ án là bản thu gọn của đề tài M19 (lộ trình gốc dành cho luận văn khoảng 18 tháng), thực hiện từ 06/12 đến 25/12/2026. Các nhiệm vụ cụ thể:"));
+add(N("**Nhiệm vụ 1:** Tìm hiểu kiểm chứng dựa trên mô phỏng, functional coverage, constrained-random và fuzzing RTL. Đọc ba bài tham khảo R64, R65, R66 của đề tài.", "nv"));
+add(N("**Nhiệm vụ 2:** Thiết kế ba IP điều khiển bằng Verilog (FIFO, cache controller, UART). Mỗi IP có mô hình tham chiếu, scoreboard, coverage plan cố định trước thí nghiệm và 12 lỗi cấy giữ lại.", "nv"));
+add(N("**Nhiệm vụ 3:** Chứng minh các bin không thể đạt bằng phương pháp hình thức và báo cáo riêng.", "nv"));
+add(N("**Nhiệm vụ 4:** Cài đặt các phương pháp đối chứng (constrained-random, chọn mục tiêu đều, RFUZZ, DirectFuzz) và phương pháp đề xuất. Phương pháp đề xuất chọn mục tiêu theo độ khó và quan hệ phụ thuộc trạng thái, kết hợp bandit phân bổ ngân sách.", "nv"));
+add(N("**Nhiệm vụ 5:** Đánh giá trên cùng simulator, ngân sách và 20 seed: thời gian đạt ngưỡng coverage, bin còn thiếu, lỗi cấy phát hiện, chi phí học. Kèm kiểm định thống kê và ablation.", "nv"));
+add(N("**Nhiệm vụ 6:** Xây dựng testbench SystemVerilog chạy được trên ModelSim song song với luồng mã nguồn mở.", "nv"));
+add(P("**Giới hạn đề tài:** dùng môi trường mở (Python, Verilator, Icarus, ModelSim) thay cho UVM đầy đủ. IP do đồ án tự viết, kích thước nhỏ. Lỗi được cấy thủ công, không có lỗi thật. RFUZZ và DirectFuzz là bản tái hiện ý tưởng, không dùng mã nguồn gốc."));
+
+// ===== CHƯƠNG 2
+state.chapter = 2;
+add(H1("2. Lý thuyết"));
+add(H2("2.1 Kiểm chứng dựa trên mô phỏng"));
+add(P("Một testbench mô phỏng gồm các thành phần sau:"));
+add(B("**Bộ sinh stimulus** tạo chuỗi giá trị input cho DUT (Design Under Test) theo từng chu kỳ clock."));
+add(B("**Monitor** ghi lại output và các tín hiệu cần quan sát thành một trace."));
+add(B("**Mô hình tham chiếu** mô tả hành vi đúng theo đặc tả ở mức trừu tượng."));
+add(B("**Scoreboard** so sánh output của DUT với mô hình tham chiếu để phát hiện lỗi."));
+add(B("**Coverage** đo những tình huống đã được thử."));
+add(P("Scoreboard trả lời câu hỏi \"những gì đã thử có đúng không\", còn coverage trả lời câu hỏi \"đã thử đủ chưa\". Một lần chạy dài không báo lỗi chỉ có ý nghĩa khi coverage cho thấy các tình huống quan trọng đã được thử."));
+add(H2("2.2 Functional coverage và coverage closure"));
+add(P("Code coverage (dòng, nhánh, toggle) được công cụ đo tự động nhưng không phản ánh ý nghĩa chức năng. Functional coverage do kỹ sư định nghĩa từ đặc tả dưới dạng các bin. Trong SystemVerilog, bin được khai báo bằng covergroup, coverpoint và cross. Ví dụ, với FIFO 32 phần tử, các bin *cnt_0* đến *cnt_32* biểu diễn mức đầy, còn bin *op_pushpop@full* biểu diễn việc push và pop đồng thời khi FIFO đầy."));
+add(P("Tỉ lệ coverage thường tăng rất nhanh lúc đầu rồi chững lại ở phần đuôi, tương tự bài toán sưu tập phiếu (coupon collector). Một số bin không thể đạt do ràng buộc của thiết kế (unreachable). Nếu không loại ra, các bin này khiến coverage không bao giờ đạt 100%. Vì vậy chúng cần được xác minh và báo cáo riêng."));
+add(H2("2.3 Sinh stimulus ngẫu nhiên có ràng buộc"));
+add(P("Trong CRT, kỹ sư mô tả không gian stimulus bằng các ràng buộc, ví dụ xác suất push mỗi chu kỳ là 0,5. Đồ án gọi các tham số này là **knob**. Mỗi knob có một tập mức rời rạc, và một bộ giá trị knob xác định một phân phối stimulus. CRT dùng một bộ knob mặc định cố định. Sinh test hướng coverage (CDG) thay đổi bộ knob theo các bin còn thiếu."));
+add(H2("2.4 Fuzzing RTL"));
+add(P("Fuzzing có phản hồi coverage duy trì một **corpus** gồm các test từng làm tăng coverage. Ở mỗi bước, fuzzer chọn một test trong corpus, đột biến nó (lật bit, ghi đè khối, nhân bản, xóa, ghép hai test) rồi chạy. Test mới được giữ lại nếu tạo thêm coverage. Fuzzing có hướng gán cho mỗi test một **năng lượng**, tức là số lần đột biến, tỉ lệ nghịch với khoảng cách tới mục tiêu. Kết hợp với lịch annealing, fuzzer khám phá rộng lúc đầu rồi khai thác dần về phía mục tiêu [2]."));
+add(H2("2.5 Bài toán bandit và Thompson sampling"));
+add(P("Bài toán multi-armed bandit cần phân bổ lượt thử giữa K lựa chọn có xác suất thưởng chưa biết, sao cho cân bằng giữa khám phá và khai thác. Với thưởng nhị phân, niềm tin về xác suất thưởng θ của một lựa chọn được biểu diễn bằng phân phối Beta. Sau s lần thành công và f lần thất bại, xuất phát từ tiên nghiệm Beta(1, 1):"));
+add(EQ("θ | s, f  ~  Beta(1 + s, 1 + f)"));
+add(P("Thompson sampling rút một mẫu θ̃ từ phân phối của mỗi lựa chọn và chọn lựa chọn có θ̃ lớn nhất. Lựa chọn còn ít dữ liệu có phân phối rộng nên vẫn có cơ hội được chọn, còn lựa chọn thất bại nhiều có phân phối dồn về 0. Khi môi trường thay đổi theo thời gian, các bộ đếm được chiết khấu bằng hệ số γ < 1 sau mỗi vòng để quên dần dữ liệu cũ."));
+add(H2("2.6 Kiểm chứng hình thức: BMC và k-induction"));
+add(P("Bounded model checking (BMC) mã hóa hệ chuyển trạng thái trong k bước kể từ reset thành công thức SAT/SMT và tìm phản ví dụ vi phạm tính chất P. k-induction bổ sung bước quy nạp: nếu P đúng ở k trạng thái liên tiếp bất kỳ thì P cũng đúng ở trạng thái thứ k+1. Khi cả bước cơ sở (BMC) và bước quy nạp đều thành công, P đúng với mọi trạng thái đạt được. Do đó một bin vi phạm P là unreachable."));
+add(H2("2.7 Kiểm định thống kê"));
+add(P("Kết quả của các phương pháp ngẫu nhiên dao động theo seed, nên đồ án dùng kiểm định phi tham số Mann-Whitney U (hai phía) để so sánh phân phối thời gian đạt 100% coverage giữa hai phương pháp. Lần chạy không đạt trong ngân sách B được gán giá trị B + 1. Độ lớn hiệu ứng được đo bằng chỉ số Vargha-Delaney:"));
+add(EQ("A12 = P(X < Y) + 0,5 · P(X = Y)"));
+add(P("Trong đó X là thời gian của phương pháp đề xuất và Y là thời gian của phương pháp đối chứng. A12 = 0,5 nghĩa là hai phương pháp ngang nhau. A12 ≥ 0,71 thường được xem là hiệu ứng lớn."));
+
+// ===== CHƯƠNG 3
+state.chapter = 3;
+add(H1("3. Thiết kế và thực hiện phần cứng"));
+add(P("Chương này trình bày ba IP được dùng làm DUT, bộ lỗi cấy, testbench SystemVerilog và phần chứng minh bin unreachable. Các IP được viết bằng Verilog-2005 tổng hợp được, có thêm tín hiệu quan sát nội bộ (trạng thái FSM, bộ đếm) để đo coverage."));
+add(H2("3.1 Yêu cầu thiết kế"));
+add(table("Yêu cầu đối với các IP thử nghiệm",
+  ["Yêu cầu", "Cụ thể"],
+  [["Số IP", "3, thuộc ba loại khác nhau: hàng đợi, bộ nhớ đệm, giao tiếp nối tiếp"],
+   ["Tính điều khiển", "mỗi IP có cấu hình chạy được lúc hoạt động, FSM hoặc bộ đếm, và cờ lỗi"],
+   ["Coverage plan", "60–170 bin mỗi IP, cố định trước thí nghiệm, có bin khó ở dạng tổ hợp cấu hình × trạng thái và chuỗi sự kiện"],
+   ["Kiểm tra đúng sai", "mô hình tham chiếu độc lập, so từng chu kỳ hoặc từng giao dịch"],
+   ["Lỗi cấy", "12 lỗi mỗi IP, có phân loại, trong đó 3–4 lỗi chỉ lộ ra ở tình huống hiếm"],
+   ["Tính tất định", "reset đưa mọi thanh ghi điều khiển về giá trị xác định; trace giống nhau trên mọi simulator"]],
+  [35, 110], { alignLeft: [0, 1] }));
+add(H2("3.2 IP1: FIFO đồng bộ có ngưỡng cấu hình"));
+add(P("FIFO có độ sâu 32 phần tử, dữ liệu 8 bit. Ngưỡng almost-full (cfg_af) và almost-empty (cfg_ae) cấu hình được trong khoảng 0–31. FIFO có lệnh flush, cờ lỗi sticky overflow và underflow, và lệnh clr_err để xóa cờ lỗi. Khi FIFO đầy, push được chấp nhận nếu có pop đồng thời. Bảng 3-2 liệt kê giao diện của FIFO."));
+add(table("Giao diện của IP FIFO",
+  ["Tín hiệu", "Hướng", "Mô tả"],
+  [["push, pop, flush, clr_err", "vào", "lệnh ghi, đọc, xóa hàng đợi, xóa cờ lỗi"],
+   ["din[7:0]", "vào", "dữ liệu ghi"], ["cfg_af[4:0], cfg_ae[4:0]", "vào", "ngưỡng almost-full (count ≥ cfg_af+1), almost-empty (count ≤ cfg_ae)"],
+   ["dout[7:0]", "ra", "phần tử đầu hàng"], ["full, empty, almost_full, almost_empty", "ra", "cờ trạng thái"],
+   ["overflow, underflow", "ra", "cờ lỗi sticky (push khi đầy, pop khi rỗng)"], ["count[5:0]", "ra", "số phần tử hiện có"]],
+  [45, 15, 85], { alignLeft: [0, 2] }));
+add(P(`Coverage plan của FIFO có ${data.fifo.bins} bin, gồm: 33 bin mức đầy; 20 bin thao tác (idle, push, pop, push+pop, flush) × vùng (rỗng, thấp, cao, đầy); 8 bin sự kiện cờ; 96 bin cờ almost-full hoặc almost-empty theo từng giá trị cấu hình; và 7 bin chuỗi như rút cạn từ đầy về rỗng, 8 lần push+pop liên tiếp khi đầy, hay con trỏ quay vòng 3 lần. Bin khó nhất là tổ hợp ngưỡng cao với mức đầy cao, ví dụ cờ almost-full bật lên khi cfg_af = 28.`));
+add(H2("3.3 IP2: Cache controller 2-way write-back"));
+add(P("Cache có 8 set, 2 way, mỗi line 4 word 8 bit, chính sách write-back và write-allocate, thay thế LRU. Giao diện CPU gồm req, we, addr và wdata. Truy cập trúng (hit) được trả lời ngay trong chu kỳ đó qua ready và rdata. Giao diện bộ nhớ truyền từng word với tín hiệu mem_ack do testbench điều khiển, nhờ đó tạo được backpressure có độ dài tùy ý. Lệnh flush ghi lại mọi line dirty, lệnh inv vô hiệu hóa toàn bộ cache và bỏ dữ liệu dirty. Hình 3-1 là FSM điều khiển của cache."));
+add(figure("fsm.png", "FSM của cache controller", 145));
+add(P(`Coverage plan của cache có ${data.cache.bins} bin: trạng thái và chuyển trạng thái; hit/miss × đọc/ghi × way; loại line bị đuổi (rỗng, sạch, dirty) theo đọc/ghi; đuổi line dirty ở từng set; độ dài chờ ack trong WB và REFILL (0, 1, 2–3, 4–7, ≥ 8 chu kỳ); số line dirty khi flush (0 đến 16) và khi inv; yêu cầu CPU khi cache bận; và các tình huống tổng hợp như mọi line đều dirty, ba lần miss liên tiếp cùng set khác tag, hit ngay sau refill. Bin khó nhất là flush khi cả 16 line đều dirty.`));
+add(P("Scoreboard của cache theo dõi hai bản bộ nhớ: *giá trị kiến trúc* (lần ghi gần nhất của CPU vào mỗi địa chỉ) và *bộ nhớ thật* (cập nhật từ các lần ghi quan sát được trên bus). Có ba quy tắc. Mọi lần đọc được chấp nhận phải trả về giá trị kiến trúc. Sau inv, giá trị kiến trúc được đặt lại bằng bộ nhớ thật. Khi flush kết thúc, bộ nhớ thật phải bằng giá trị kiến trúc."));
+add(H2("3.4 IP3: UART cấu hình được"));
+add(P("UART có bộ phát (TX) và bộ thu (RX) độc lập, mỗi bên có FIFO 4 phần tử. Cấu hình gồm: số chu kỳ mỗi bit (2, 4, 8, 16), parity (không, chẵn, lẻ), 1 hoặc 2 stop bit, 7 hoặc 8 bit dữ liệu. Cấu hình chỉ được chấp nhận khi cả TX và RX rảnh; nếu đang bận thì cờ cfg_err bật. Bộ thu phát hiện cạnh xuống, lấy mẫu giữa bit và lọc start giả. Các cờ lỗi sticky gồm parity error, framing error, break và overrun."));
+add(P(`Coverage plan của UART có ${data.uart.bins} bin: khung phát và thu theo từng tốc độ × parity và theo từng định dạng; từng loại lỗi đường truyền (parity chẵn, lẻ, framing, break ở 7 bit, overrun, start giả, lỗi ở stop bit thứ hai); mức FIFO TX và RX; phát liên tiếp không nghỉ ở từng tốc độ; đổi cấu hình khi RX bận; và các tình huống đồng thời. Mô hình tham chiếu của UART được viết lại theo đặc tả ở mức chu kỳ, so sánh đường TX, dữ liệu RX và mọi cờ ở từng chu kỳ.`));
+add(H2("3.5 Bộ lỗi cấy giữ lại"));
+add(P("Mỗi IP có 12 lỗi, được bật bằng macro BUG_1 đến BUG_12 khi biên dịch. Lỗi được thiết kế theo các nhóm lỗi thường gặp: điều kiện biên, so sánh ngưỡng, xử lý đồng thời, reset/flush, handshake, cờ lỗi. Các lỗi đánh dấu \"sâu\" chỉ lộ ra ở tình huống hiếm. Bộ lỗi **không** được dùng khi tinh chỉnh phương pháp mà chỉ dùng để đánh giá cuối cùng. Bảng 3-3 liệt kê đầy đủ."));
+const bugRows = [];
+for (let i = 1; i <= 12; i++) { const k = `BUG_${i}`; bugRows.push([String(i), data.fifo.bug_class[k], data.cache.bug_class[k], data.uart.bug_class[k]]); }
+add(table("Phân loại 36 lỗi cấy", ["#", "FIFO", "Cache", "UART"], bugRows, [8, 45, 45, 47], { size: 20, alignLeft: [1, 2, 3] }));
+add(H2("3.6 Testbench SystemVerilog cho ModelSim"));
+add(P("Để chạy được trên ModelSim, đồ án viết testbench tb_top.sv dùng chung cho ba IP. Mỗi IP có một file include mô tả cách nối chân. Testbench đọc file stimulus dạng văn bản do Python sinh: dòng đầu là số test, mỗi test gồm số chu kỳ và các word input. Mỗi test bắt đầu bằng reset 2 chu kỳ. Ở mỗi chu kỳ, testbench áp input, lấy mẫu output trước cạnh lên rồi tạo cạnh clock. Trace được ghi ở dạng nhị phân; bit X hoặc Z, ví dụ ô nhớ FIFO chưa ghi, được quy về 0 khi đọc. Script run_modelsim.do biên dịch và chạy ở chế độ dòng lệnh."));
+add(P("Functional coverage và scoreboard được cài trong Python và áp lên trace, thay cho covergroup. Có hai lý do. Thứ nhất, ModelSim bản Intel/Starter thường không hỗ trợ covergroup. Thứ hai, cách này giúp mọi simulator dùng chung đúng một định nghĩa coverage. Kiểm chéo trên Icarus Verilog 12 cho kết quả trace trùng khớp từng bit với luồng Verilator trên cả ba IP, ở bản đúng và ở cả 36 bản lỗi cấy."));
+add(H2("3.7 Chứng minh bin unreachable"));
+add(P("Mỗi bin nghi là unreachable được viết thành một assertion trong khối `ifdef FORMAL` của RTL, kèm một số bất biến phụ trợ (ví dụ count ≤ 32) để bước quy nạp hội tụ, và giả thiết bắt đầu từ reset. Luồng chứng minh dùng Yosys 0.33 để chuyển RTL sang SMT-LIB2, sau đó yosys-smtbmc với Z3 chạy BMC và k-induction. Bảng 3-4 cho kết quả."));
+add(table("Kết quả chứng minh các bin unreachable",
+  ["IP", "Bin", "Tính chất chứng minh", "BMC", "k-induction"],
+  [["FIFO", "full_and_empty", "¬(full ∧ empty)", "PASS", "PASS"],
+   ["FIFO", "ae_cfg_0", "¬(almost_empty ∧ cfg_ae = 0 ∧ count ≠ 0)", "PASS", "PASS"],
+   ["FIFO", "ovf_not_full", "overflow vừa bật ⇒ chu kỳ trước full", "PASS", "PASS"],
+   ["Cache", "ready_not_idle", "ready ⇒ state = IDLE", "PASS", "PASS"],
+   ["Cache", "memwrite_in_refill", "¬(state = REFILL ∧ mem_we)", "PASS", "PASS"],
+   ["UART", "tx_low_idle", "2 chu kỳ liền ở IDLE ⇒ tx_line = 1", "PASS", "PASS"],
+   ["UART", "rx_push_full_no_ovr", "khung xong khi FIFO RX đầy, không đọc, không xóa ⇒ ovr", "PASS", "PASS"]],
+  [15, 35, 65, 15, 20], { size: 20, alignLeft: [1, 2] }));
+add(P("Để kiểm tra công cụ không báo PASS sai, đồ án thay một assertion bằng tính chất sai (count ≤ 2 với FIFO, ¬ready với cache). Solver đều tìm được phản ví dụ. Các bin unreachable được tách khỏi mẫu số khi tính tỉ lệ coverage, và các phương pháp sinh test không được biết trước danh sách này."));
+
+// ===== CHƯƠNG 4
+state.chapter = 4;
+add(H1("4. Thiết kế và thực hiện phần mềm"));
+add(H2("4.1 Yêu cầu đặt ra cho phần mềm"));
+add(B("Mọi phương pháp dùng chung giao diện propose (sinh một lô test) và update (nhận coverage của lô vừa chạy), chạy trên cùng simulator và cùng ngân sách chu kỳ."));
+add(B("Định nghĩa coverage và scoreboard chỉ có một bản duy nhất, dùng được cho Verilator, Icarus và ModelSim."));
+add(B("Kết quả tái lập được theo seed. Seed dùng để tinh chỉnh (100 trở lên) tách khỏi seed đánh giá (1000–1019)."));
+add(B("Tốc độ đủ để chạy 3 IP × 9 phương pháp × 20 seed × 600.000 chu kỳ trong thời gian ngắn."));
+add(H2("4.2 Kiến trúc tổng quát"));
+add(P("Hình 4-1 là kiến trúc của khung kiểm chứng. Một test là một mảng số 32 bit, mỗi phần tử là giá trị các chân input trong một chu kỳ. Với Verilator, một harness C++ chung đọc lô test ở dạng nhị phân, reset DUT trước mỗi test và ghi trace. Lô 100 test × 1.000 chu kỳ của FIFO chạy trong khoảng 10 ms. Python tính coverage và chạy scoreboard trên trace, rồi đưa thông tin phản hồi về cho phương pháp sinh test."));
+add(figure("arch.png", "Kiến trúc khung kiểm chứng", 150));
+add(H2("4.3 Lưu đồ giải thuật tổng quát"));
+add(P("Mọi phương pháp chạy theo cùng một vòng lặp (Hình 4-2). Mỗi vòng sinh một lô 20 test, mô phỏng lô test, tính coverage và các bin mới, rồi cập nhật thống kê. Vòng lặp dừng khi hết ngân sách B = 600.000 chu kỳ hoặc khi đã phủ hết bin reachable. Sau đó toàn bộ tập test đã sinh được chạy lại theo đúng thứ tự trên 12 bản lỗi cấy để đo số chu kỳ cần để phát hiện từng lỗi."));
+add(figure("loop.png", "Lưu đồ vòng lặp sinh test và đánh giá", 75));
+add(H2("4.4 Các phương pháp đối chứng"));
+add(table("Các phương pháp đối chứng",
+  ["Phương pháp", "Mô tả"],
+  [["CRT", "constrained-random với bộ knob mặc định cố định, không dùng phản hồi"],
+   ["Uniform", "mỗi test chọn ngẫu nhiên đều một bin biên còn thiếu làm mục tiêu, chọn toán tử đều; dùng chung bộ toán tử, thống kê knob và cơ chế tiền tố với phương pháp đề xuất, nên chỉ khác ở cách chọn mục tiêu và phân bổ ngân sách"],
+   ["RFUZZ", "tái hiện ý tưởng [1]: corpus các test tăng coverage, chọn seed đều, đột biến mức bit và mức trường input (lật bit, ghi đè khối, nhân bản, xóa, ghép)"],
+   ["DirectFuzz", "tái hiện ý tưởng [2]: như RFUZZ nhưng năng lượng seed tỉ lệ nghịch với khoảng cách trung bình tới các bin chưa phủ trên đồ thị phụ thuộc, có lịch annealing"]],
+  [25, 120], { alignLeft: [0, 1] }));
+add(P("RFUZZ và DirectFuzz trong đồ án dùng functional coverage làm phản hồi thay cho mux toggle, để mọi phương pháp được so trên cùng thước đo. Bản DirectFuzz chưa cài hàng đợi ưu tiên và cơ chế xen input ngẫu nhiên sau 10 lần không tiến triển của bài gốc."));
+add(H2("4.5 Phương pháp đề xuất"));
+add(H3("4.5.1 Đồ thị phụ thuộc giữa các bin"));
+add(P("Khi viết coverage plan, kỹ sư khai báo thêm tiền điều kiện trạng thái cho mỗi bin: những bin phải đạt trước thì mới có thể đạt bin này. Ví dụ, muốn có op_pushpop@full thì phải có cnt_32 trước. Các quan hệ này tạo thành đồ thị phụ thuộc (Hình 4-3). Một bin được gọi là **bin biên** nếu chưa phủ nhưng mọi tiền điều kiện của nó đã phủ. Gọi H(b) là tập hậu duệ bắc cầu của b trong đồ thị."));
+add(figure("deps.png", "Một phần đồ thị phụ thuộc của FIFO", 150));
+add(H3("4.5.2 Chọn mục tiêu theo độ khó và giá trị mở khóa"));
+add(P("Với mỗi bin b, gọi n_b là số lần một test nhắm vào b đã đạt đủ tiền điều kiện của b mà vẫn không chạm b. n_b là bằng chứng về độ khó của b khi đã ở đúng trạng thái. Xác suất đạt p_b được ước lượng bằng hậu nghiệm Beta, và mục tiêu được chọn bằng Thompson sampling:"));
+add(EQ("p̃_b ~ Beta(1, 1 + n_b),     điểm(b) = p̃_b × (1 + |H(b) ∩ U|),     b* = argmax_{b ∈ F} điểm(b)"));
+add(P("Trong đó U là tập bin chưa phủ và F là tập bin biên. Thừa số thứ hai ưu tiên các bin \"cửa ngõ\" mở khóa được nhiều bin khác. Các bin thử nhiều lần mà vẫn trượt, bao gồm cả bin unreachable chưa biết, sẽ tự giảm ưu tiên. Chỉ những lần đã đạt tiền điều kiện mới được tính vào n_b, nên bin không bị phạt chỉ vì test không đi tới đúng trạng thái."));
+add(H3("4.5.3 Tái dùng tiền tố theo trạng thái"));
+add(P("Phương pháp lưu tối đa 8 test đã chạm mỗi bin, kèm trace của test đó. Để nhắm b*, phương pháp lấy một test đã chạm một tổ tiên a của b*, rồi cắt test đúng tại chu kỳ đầu tiên chạm a. Chu kỳ này được tìm bằng tìm kiếm nhị phân trên trace sẵn có. Vì DUT là tất định và nhân quả, coverage của tiền tố [0, t) bằng coverage tính trên t chu kỳ đầu của trace, nên không cần mô phỏng lại. Với test dài 2.000 chu kỳ, chỉ cần khoảng 11 lần tính coverage. Phần sau điểm cắt được sinh mới, nhờ đó DUT bắt đầu khám phá từ đúng trạng thái tiền điều kiện."));
+add(H3("4.5.4 Bộ toán tử và bandit phân bổ ngân sách"));
+add(P("Phương pháp có bốn toán tử sinh test. **randknob** sinh test từ một bộ knob ngẫu nhiên. **knobopt** chọn từng knob theo Thompson sampling trên thống kê \"mức knob đã chạm bin\" của b*, hoặc của tổ tiên đã phủ nếu b* chưa có dữ liệu. **mut_havoc** đột biến các trường input chỉ ở phần sau điểm cắt. **mut_suffix** ghép tiền tố tới tổ tiên với hậu tố sinh theo knob của knobopt. Toán tử được chọn bằng bandit Thompson với thưởng bằng 1 nếu test tạo bin mới. Bộ đếm được chiết khấu với γ = 0,98 sau mỗi lô, vì toán tử hiệu quả ở đầu quá trình chưa chắc còn hiệu quả ở phần đuôi. Hình 4-4 là lưu đồ chi tiết."));
+add(figure("prop.png", "Lưu đồ chi tiết của phương pháp đề xuất cho một test", 140));
+add(H2("4.6 Thí nghiệm loại bỏ thành phần (ablation)"));
+add(table("Các biến thể ablation",
+  ["Biến thể", "Thay đổi so với phương pháp đề xuất"],
+  [["Bỏ độ khó", "chọn mục tiêu đều trong tập bin biên (giữ bandit và tiền tố)"],
+   ["Bỏ đồ thị phụ thuộc", "không lọc bin biên, không dùng tổ tiên khi suy knob và chọn seed, không tính giá trị mở khóa"],
+   ["Bỏ bandit", "chọn đều giữa bốn toán tử"],
+   ["Bỏ cắt tiền tố", "điểm cắt ngẫu nhiên trong khoảng 50–100% độ dài test thay vì đúng tại tiền điều kiện"]],
+  [35, 110], { alignLeft: [0, 1] }));
+
+// ===== CHƯƠNG 5
+state.chapter = 5;
+add(H1("5. Kết quả thực hiện"));
+add(H2("5.1 Môi trường và cách thức thí nghiệm"));
+add(table("Môi trường và thiết lập thí nghiệm",
+  ["Mục", "Giá trị"],
+  [["Simulator chính", "Verilator 5.020 (biên dịch -O3), harness C++ chung"],
+   ["Simulator kiểm chéo", "Icarus Verilog 12.0; ModelSim qua tb/run_modelsim.do"],
+   ["Formal", "Yosys 0.33, yosys-smtbmc, Z3"],
+   ["Phần mềm", "Python 3.13, NumPy 2.5, SciPy 1.18, Matplotlib"],
+   ["Ngân sách", "600.000 chu kỳ mô phỏng mỗi lần chạy, lô 20 test"],
+   ["Seed", "tinh chỉnh: 100–109; đánh giá: 1000–1019 (20 seed)"],
+   ["Phương pháp", "9 phương pháp: 4 đối chứng, đề xuất, 4 ablation"],
+   ["Chỉ số", "số seed đạt 100%; chu kỳ tới 95% và 100% bin reachable (trung vị); bin còn thiếu; lỗi cấy phát hiện; thời gian chạy"]],
+  [35, 110], { alignLeft: [0, 1] }));
+add(P("Thí nghiệm được tiến hành theo các bước sau. Đầu tiên, xác nhận bản RTL đúng qua được scoreboard. Tiếp theo, chứng minh các bin unreachable. Sau đó, phương pháp chỉ được tinh chỉnh trên seed 100–109. Cuối cùng, cấu hình được cố định và chạy đánh giá trên 20 seed 1000–1019 chưa từng dùng. Các bước này tránh việc phương pháp khớp riêng với seed đánh giá."));
+add(H2("5.2 Kiểm tra khung kiểm chứng"));
+add(B("Bản RTL đúng của ba IP không có sai lệch nào với mô hình tham chiếu trên các lô test kiểm tra."));
+add(B("Trace của Icarus trùng khớp từng bit với Verilator trên ba IP, cả bản đúng lẫn 36 bản lỗi cấy."));
+add(B("Bảy bin unreachable được chứng minh bằng k-induction (Bảng 3-4)."));
+add(H2("5.3 Kết quả đóng coverage"));
+add(P("Bảng 5-2 đến Bảng 5-4 tổng hợp kết quả của từng IP trên 20 seed đánh giá. Ô \"–\" nghĩa là trung vị không đạt được trong ngân sách, tức là quá nửa số seed không chạm ngưỡng đó."));
+for (const ip of ["fifo", "cache", "uart"]) {
+  const d = data[ip];
+  add(table(`Kết quả trên ${ip.toUpperCase()} (${d.reach} bin reachable, ${d.unreach.length} bin unreachable)`,
+    ["Phương pháp", "Đạt 100% (seed)", "Chu kỳ tới 95%", "Chu kỳ tới 100%", "Bin còn thiếu (TB)", "Lỗi bắt được (/12)", `Lỗi sâu (/${d.deep.length})`],
+    d.rows.map((r) => [r.m === "Proposed" ? "**Đề xuất**" : NAME[r.m], `${r.n100}/${r.n}`, r.t95, r.t100, vn(r.miss.toFixed(1)), vn(r.bugs.toFixed(1)), vn(r.deep.toFixed(1))]),
+    [34, 18, 18, 18, 18, 18, 18], { size: 20, alignLeft: [0] }));
+}
+add(P("Hình 5-1 là đường coverage theo số chu kỳ của các phương pháp chính, lấy trung vị và khoảng tứ phân vị trên 20 seed. Hình 5-2 so sánh số seed đạt 100% của tất cả các phương pháp."));
+add(figure("coverage_curves.png", "Đường đóng coverage theo số chu kỳ mô phỏng (trung vị và khoảng tứ phân vị, 20 seed)", 160));
+add(figure("seeds100.png", "Số seed đạt 100% coverage reachable trong ngân sách 600.000 chu kỳ", 160));
+add(P("**Nhận xét.** Trong ngân sách 600.000 chu kỳ, CRT, RFUZZ và DirectFuzz không đóng được coverage ở IP nào; nhiều nhất chỉ 1/20 seed đạt 100% trên UART. Đường coverage của ba phương pháp này đi ngang ở 82–95%. Với CRT, nguyên nhân là bộ knob cố định gần như không bao giờ tạo được tổ hợp hiếm, ví dụ mức đầy cao kèm ngưỡng cao. Với RFUZZ và DirectFuzz, đột biến mức bit phá cấu trúc giao dịch. Chẳng hạn, ghi đè khối ngẫu nhiên làm bit flush của FIFO bật ở khoảng một nửa số chu kỳ nên FIFO không bao giờ đầy. Kết quả này phù hợp với nhận định của [3]. DirectFuzz chỉ nhỉnh hơn RFUZZ không đáng kể. Các phương pháp có chọn mục tiêu và sinh có cấu trúc (Uniform, Đề xuất và các ablation) đều đóng được coverage ở phần lớn seed."));
+add(P(`So với Uniform, phương pháp đề xuất có nhiều seed đạt 100% hơn trên cả ba IP (FIFO 13 so với 8, cache 19 so với 17, UART 18 so với 16). Trung vị thời gian đạt 100% cũng ngắn hơn: trên cache là 144k so với 244k chu kỳ, tức nhanh hơn khoảng 1,7 lần; trên UART là 243k so với 334k chu kỳ; trên FIFO là 484k so với không đạt trung vị.`));
+add(H2("5.4 Kiểm định thống kê"));
+const stRows = [];
+for (const ip of ["fifo", "cache", "uart"]) for (const s of data[ip].stats)
+  stRows.push([ip.toUpperCase(), NAME[s.m], fmtP(s.p), vn(s.a12.toFixed(2)), s.p < 0.05 ? (s.a12 >= 0.5 ? "Đề xuất tốt hơn" : "Đề xuất kém hơn") : "chưa có ý nghĩa"]);
+add(table("Kiểm định Mann-Whitney U và A12 cho thời gian đạt 100% (Đề xuất so với từng phương pháp)",
+  ["IP", "So với", "p-value", "A12", "Kết luận (α = 0,05)"], stRows, [15, 40, 25, 15, 35], { size: 20 }));
+add(P("Phương pháp đề xuất tốt hơn có ý nghĩa thống kê so với CRT, RFUZZ và DirectFuzz trên cả ba IP (p ≤ 3·10⁻⁵, A12 từ 0,82 đến 0,97, hiệu ứng lớn). So với Uniform, khác biệt có ý nghĩa trên cache (p = 0,012, A12 = 0,73). Trên FIFO (p = 0,083, A12 = 0,65) và UART (p = 0,23, A12 = 0,61), phương pháp đề xuất nhanh hơn nhưng với 20 seed chưa đủ bằng chứng để kết luận."));
+add(H2("5.5 Phát hiện lỗi cấy"));
+const det = [];
+for (const ip of ["fifo", "cache", "uart"]) for (const b of data[ip].deep)
+  det.push([ip.toUpperCase(), `${b.replace("BUG_", "#")}: ${data[ip].bug_class[b].replace(" (sâu)", "")}`, ...["CRT", "RFUZZ", "DirectFuzz", "Uniform", "Proposed"].map((m) => `${data[ip].det[m][b]}/20`)]);
+add(table("Số seed phát hiện từng lỗi sâu", ["IP", "Lỗi", "CRT", "RFUZZ", "DirectFuzz", "Uniform", "Đề xuất"], det, [18, 50, 14, 14, 18, 16, 16], { size: 20, alignLeft: [1] }));
+add(P("Các lỗi thông thường được mọi phương pháp phát hiện sớm. Lỗi sâu tách các phương pháp rõ hơn. Trên FIFO và cache, CRT, RFUZZ và DirectFuzz chỉ bắt được khoảng 1/3 số lỗi sâu, vì các lỗi này nằm đúng ở vùng coverage mà các phương pháp đó không với tới (ví dụ flush khi mọi line dirty, chờ ack ≥ 8 chu kỳ). Uniform và Đề xuất bắt gần đủ. Giữa hai phương pháp này, số lỗi phát hiện gần như bằng nhau. Riêng lỗi watchdog ack của cache, Đề xuất bắt ở 14/20 seed so với 17/20 của Uniform. Kết quả này cho thấy coverage cao hơn không tự động đồng nghĩa với phát hiện nhiều lỗi hơn, đúng như lưu ý của đề tài."));
+add(H2("5.6 Phân tích ablation và chi phí"));
+add(P("Theo Bảng 5-2 đến 5-4 và Bảng 5-5, phần lớn so sánh giữa phương pháp đề xuất và từng biến thể ablation chưa có ý nghĩa thống kê, và chiều của khác biệt thay đổi theo IP:"));
+add(B("**Bỏ độ khó:** kém hơn rõ trên cache (243k so với 144k, p = 0,006) và kém hơn trên FIFO (9 so với 13 seed), nhưng tốt ngang hoặc hơn trên UART."));
+add(B("**Bỏ đồ thị phụ thuộc:** tốt hơn trên FIFO (16 so với 13 seed, trung vị 479k) và ngang trên UART. Trên FIFO, việc chỉ nhắm bin biên có thể làm chậm các bin cấu hình vốn đạt được bằng knob trực tiếp."));
+add(B("**Bỏ bandit:** chậm hơn trên UART (402k so với 243k) và cache (183k so với 144k)."));
+add(B("**Bỏ cắt tiền tố:** chậm hơn trên cả ba IP (FIFO 8 so với 13 seed, UART 388k so với 243k, cache 203k so với 144k)."));
+add(P("Như vậy, cắt tiền tố đúng tại trạng thái tiền điều kiện và bandit là hai thành phần có xu hướng giúp ổn định nhất. Chọn mục tiêu theo độ khó giúp rõ trên cache, nơi có chuỗi phụ thuộc sâu (mọi line dirty dẫn tới flush khi mọi line dirty). Với 20 seed, đồ án chưa khẳng định được đóng góp riêng của từng thành phần."));
+add(P(`Về chi phí, một lần chạy trọn ngân sách của phương pháp đề xuất mất trung bình ${data.fifo.wall.Proposed} s (FIFO), ${data.cache.wall.Proposed} s (cache) và ${data.uart.wall.Proposed} s (UART) thời gian thực, gồm cả mô phỏng, tính coverage và học. Uniform mất ${data.fifo.wall.Uniform}, ${data.cache.wall.Uniform} và ${data.uart.wall.Uniform} s. Chi phí học và chọn mục tiêu của phương pháp đề xuất không lớn hơn Uniform. Ở quy mô IP này, phần Python (coverage và học) chiếm phần lớn thời gian, còn bản thân mô phỏng Verilator rất nhanh.`));
+add(H2("5.7 Thảo luận"));
+add(P("Kết quả trả lời câu hỏi nghiên cứu theo hai mức. Ở mức thứ nhất, chọn mục tiêu theo bin còn thiếu kết hợp với sinh stimulus có cấu trúc rút ngắn rõ rệt thời gian đóng coverage so với constrained-random và fuzzing mức bit: các phương pháp này không đóng được coverage trong ngân sách, còn các phương pháp có mục tiêu thì đóng được. Ở mức thứ hai, cách chọn mục tiêu cụ thể (độ khó × giá trị mở khóa) cùng bandit cải thiện thêm so với chọn mục tiêu đều. Cải thiện này có ý nghĩa thống kê trên cache, nhưng mới là xu hướng trên FIFO và UART. Các yếu tố có thể ảnh hưởng đến kết luận gồm: IP nhỏ và do đồ án tự viết; lỗi cấy do chính đồ án thiết kế; đồ thị phụ thuộc do người viết coverage plan khai báo; RFUZZ và DirectFuzz là bản tái hiện; số seed còn hạn chế."));
+
+// ===== CHƯƠNG 6
+state.chapter = 6;
+add(H1("6. Kết luận và hướng phát triển"));
+add(H2("6.1 Kết luận"));
+add(P("Đối chiếu với các nhiệm vụ đặt ra ở Mục 1.3:"));
+add(B("**Nhiệm vụ 1 và 2:** đã đọc ba bài tham khảo và xây dựng được ba IP. Mỗi IP có scoreboard, coverage plan cố định (164, 66 và 65 bin) và 12 lỗi cấy có phân loại."));
+add(B("**Nhiệm vụ 3:** đã chứng minh 7 bin unreachable bằng k-induction và báo cáo riêng."));
+add(B("**Nhiệm vụ 4:** đã cài đặt 4 phương pháp đối chứng, phương pháp đề xuất và 4 biến thể ablation trên cùng một giao diện."));
+add(B("**Nhiệm vụ 5:** đã đánh giá 3 IP × 9 phương pháp × 20 seed, có kiểm định thống kê. Phương pháp đề xuất đóng coverage ở 13/20, 19/20 và 18/20 seed, trong khi CRT, RFUZZ và DirectFuzz gần như không đóng được. So với chọn mục tiêu đều, phương pháp nhanh hơn khoảng 1,7 lần trên cache (có ý nghĩa thống kê) và có xu hướng nhanh hơn trên hai IP còn lại."));
+add(B("**Nhiệm vụ 6:** đã có testbench SystemVerilog chạy trên ModelSim. Kết quả kiểm chéo trên Icarus trùng khớp từng bit với luồng Verilator."));
+add(P("**Ưu điểm:** khung kiểm chứng hoàn toàn mở và tái lập được. Phương pháp không cần biết trước bin unreachable mà tự giảm ưu tiên các bin này. Cơ chế tái dùng tiền tố không cần mô phỏng lại. **Khuyết điểm:** đồ thị phụ thuộc phải khai báo tay, quy mô IP còn nhỏ, và đóng góp riêng của từng thành phần chưa được khẳng định bằng thống kê."));
+add(P("Qua đồ án, người thực hiện rút ra hai kinh nghiệm. Thứ nhất, cần tách seed tinh chỉnh khỏi seed đánh giá. Thứ hai, coverage cần được đánh giá cùng với khả năng phát hiện lỗi, vì coverage cao không tự động đồng nghĩa với phát hiện được nhiều lỗi hơn."));
+add(H2("6.2 Hướng phát triển"));
+add(B("Tự học đồ thị phụ thuộc từ trace: bin nào luôn xuất hiện trước bin nào."));
+add(B("Dùng BMC/SMT, mô hình đã có sẵn ở phần formal, để sinh tiền tố cho các bin khó, theo tinh thần của [3]."));
+add(B("Áp dụng cho IP lớn hơn như bộ điều khiển AXI hay cache nhiều cấp, và tích hợp vào môi trường UVM qua covergroup trên Questa."));
+add(B("Đánh giá bằng lỗi thật từ lịch sử sửa lỗi của các IP mã nguồn mở, tăng số seed và so sánh với mã nguồn gốc của RFUZZ và DirectFuzz."));
+
+// ===== TÀI LIỆU THAM KHẢO
+add(new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun("TÀI LIỆU THAM KHẢO")], pageBreakBefore: true }));
+const refs = [
+  "[1] K. Laeufer, J. Koenig, D. Kim, J. Bachrach, K. Sen, \"RFUZZ: Coverage-Directed Fuzz Testing of RTL on FPGAs,\" in Proc. IEEE/ACM Int. Conf. Computer-Aided Design (ICCAD), 2018. doi:10.1145/3240765.3240842.",
+  "[2] S. Canakci, L. Delshadtehrani, F. Eris, M. B. Taylor, M. Egele, A. Joshi, \"DirectFuzz: Automated Test Generation for RTL Designs using Directed Graybox Fuzzing,\" in Proc. 58th ACM/IEEE Design Automation Conf. (DAC), 2021.",
+  "[3] D. Luo, T. Li, L. Chen, H. Zou, M. Shi, \"Grammar-based fuzz testing for microprocessor RTL design,\" Integration, the VLSI Journal, vol. 86, pp. 64–73, 2022. doi:10.1016/j.vlsi.2022.05.001.",
+  "[4] S. Fine, A. Ziv, \"Coverage directed test generation for functional verification using Bayesian networks,\" in Proc. 40th Design Automation Conf. (DAC), 2003.",
+  "[5] J. Hur, S. Song, D. Kwon, E. Baek, J. Kim, B. Lee, \"DifuzzRTL: Differential Fuzz Testing to Find CPU Bugs,\" in Proc. IEEE Symp. Security and Privacy (S&P), 2021.",
+  "[6] T. Trippel, K. G. Shin, A. Chernyakhovsky, G. Kelly, D. Rizzo, M. Hicks, \"Fuzzing Hardware Like Software,\" in Proc. 31st USENIX Security Symp., 2022.",
+  "[7] W. Snyder, \"Verilator,\" https://www.veripool.org/verilator/.",
+  "[8] C. Wolf, \"Yosys Open SYnthesis Suite,\" https://yosyshq.net/yosys/.",
+  "[9] A. Vargha, H. D. Delaney, \"A critique and improvement of the CL common language effect size statistics of McGraw and Wong,\" Journal of Educational and Behavioral Statistics, vol. 25, no. 2, pp. 101–132, 2000.",
+  "[10] ICSLab, Trường ĐH Bách khoa – ĐHQG TP.HCM, \"Danh mục đề tài luận văn thạc sĩ 2026,\" đề tài M19.",
+];
+refs.forEach((r) => add(new Paragraph({ children: [new TextRun(r)], alignment: AlignmentType.JUSTIFIED, indent: { left: mm(8), hanging: mm(8) } })));
+
+// ===== PHỤ LỤC
+add(new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun("PHỤ LỤC")], pageBreakBefore: true }));
+add(H2("A. Mã nguồn và cách chạy"));
+add(P("Mã nguồn được lưu trong kho GitHub riêng của sinh viên (m19-coverage-closure). Cấu trúc thư mục:"));
+add(CODE(["duts/{fifo,cache,uart}/   RTL (.v), harness Verilator, dut.py: coverage, scoreboard, knob",
+  "methods/strategies.py     CRT, Uniform, RFUZZ, DirectFuzz, phương pháp đề xuất",
+  "core/                     runner, sim (Verilator/Icarus/ModelSim), bugeval, exp_full, plots",
+  "tb/                       tb_top.sv, io_*.svh, run_modelsim.do, crosscheck.py",
+  "formal/run_formal.sh      chứng minh bin unreachable",
+  "results/                  kết quả JSON, SUMMARY.md, STATS.md, hình"]));
+add(P("Lệnh chạy chính:", { noIndent: true }));
+add(CODE(["python core/exp_full.py 20 600000 \"\" 1000      # thí nghiệm chính",
+  "python core/summarize.py && python core/plots.py",
+  "bash formal/run_formal.sh",
+  "python tb/crosscheck.py icarus 10",
+  "SIM_BACKEND=modelsim python core/exp_smoke.py uart 200000 3",
+  "vsim -c -do \"do tb/run_modelsim.do fifo stim.txt trace.txt\""]));
+add(H2("B. Trích mã chọn mục tiêu"));
+add(CODE(["def pick_target(self):",
+  "    unc = [b for b in bins if b not in covered]",
+  "    F = [b for b in unc if all(p in covered for p in DEPS.get(b, []))] or unc",
+  "    best, bv = None, -1",
+  "    for b in F:",
+  "        pb  = rng.beta(1, 1 + opp[b])          # opp[b] = n_b",
+  "        val = 1 + len(desc[b] & set(unc))      # giá trị mở khóa",
+  "        if pb * val > bv: best, bv = b, pb * val",
+  "    return best"]));
+add(H2("C. Knob của bộ sinh stimulus"));
+state.chapter = "PL";
+add(table("Knob và các mức của từng IP",
+  ["IP", "Knob (mức)"],
+  [["FIFO", "p_push, p_pop {0,1; 0,3; 0,5; 0,7; 0,9}; p_flush {0; 0,002; 0,01; 0,05}; p_clr {0; 0,01; 0,05}; cfg {ngẫu nhiên theo test, theo chu kỳ, thấp, cao}; burst {0, 1}; len {100, 400, 1600}"],
+   ["Cache", "p_req {0,3; 0,6; 0,9}; hold {1, 4, 16}; p_we {0,1; 0,3; 0,6; 0,9}; addr {uniform, local, conflict, seq}; p_ack {0,15; 0,4; 0,8; 1}; p_flush, p_inv {0; 0,003; 0,02}; len {200, 800, 2000}"],
+   ["UART", "cfg_mode {keep, once, often}; div {ngẫu nhiên, 0–3}; par {ngẫu nhiên, 0–2}; fmt {ngẫu nhiên, 4 định dạng}; p_tx {0; 0,01; 0,05; 0,3}; rx_mode {idle, frames, noisy, random}; p_err {0; 0,1; 0,4}; p_rd {0,005; 0,05; 0,5}; p_clr {0; 0,002; 0,02}; len {500, 2000, 6000}"]],
+  [18, 127], { size: 20, alignLeft: [1] }));
+
+// ---------------------------------------------------------------- trang sơ bộ
+const cover = [
+  C("ĐẠI HỌC QUỐC GIA TP. HỒ CHÍ MINH", { run: { bold: true } }),
+  C("TRƯỜNG ĐẠI HỌC BÁCH KHOA", { run: { bold: true } }),
+  C("KHOA ĐIỆN – ĐIỆN TỬ", { run: { bold: true } }),
+  C("---------------o0o---------------"),
+  ...Array(3).fill(new Paragraph({ children: [] })),
+  C("ĐỒ ÁN 2", { run: { bold: true, size: 32 } }),
+  new Paragraph({ children: [] }),
+  C("SINH STIMULUS HƯỚNG MỤC TIÊU ĐỂ ĐÓNG FUNCTIONAL COVERAGE CHO CÁC IP ĐIỀU KHIỂN", { run: { bold: true, size: 30 } }),
+  C("(Goal-directed stimulus generation for functional coverage closure of control IPs)", { run: { italics: true } }),
+  ...Array(3).fill(new Paragraph({ children: [] })),
+  new Paragraph({ children: [new TextRun("SVTH: [Họ và tên sinh viên]")], indent: { left: mm(65) } }),
+  new Paragraph({ children: [new TextRun("MSSV: [Mã số sinh viên]")], indent: { left: mm(65) } }),
+  new Paragraph({ children: [new TextRun("GVHD: [Họ và tên giảng viên hướng dẫn]")], indent: { left: mm(65) } }),
+  ...Array(3).fill(new Paragraph({ children: [] })),
+  C("TP. HỒ CHÍ MINH, THÁNG 12 NĂM 2026", { run: { bold: true } }),
+];
+const taskPage = [
+  new Paragraph({ children: [] }),
+  C("(Dán phiếu nhiệm vụ đồ án có chữ ký vào đây, nếu khoa yêu cầu)", { run: { italics: true } }),
+];
+const pre = [
+  new Paragraph({ style: "PreTitle", children: [new TextRun("LỜI CẢM ƠN")] }),
+  P("[Sinh viên tự viết lời cảm ơn: giảng viên hướng dẫn, phòng thí nghiệm ICSLab, gia đình, bạn bè.]"),
+  new Paragraph({ children: [] }),
+  new Paragraph({ children: [new TextRun("Tp. Hồ Chí Minh, ngày     tháng 12 năm 2026")], alignment: AlignmentType.RIGHT }),
+  new Paragraph({ children: [new TextRun("Sinh viên")], alignment: AlignmentType.RIGHT, indent: { right: mm(20) } }),
+  new Paragraph({ style: "PreTitle", children: [new TextRun("TÓM TẮT ĐỒ ÁN")], pageBreakBefore: true }),
+  P("Đóng functional coverage là một trong những công việc tốn kém nhất của kiểm chứng thiết kế, vì phần đuôi gồm các bin khó cần những tổ hợp cấu hình và trạng thái hiếm. Đồ án nghiên cứu câu hỏi của đề tài M19: chọn mục tiêu và thay đổi ràng buộc stimulus theo các bin còn thiếu có rút ngắn thời gian đóng coverage hay không."),
+  P("Đồ án xây dựng một khung kiểm chứng mở (Verilator, Icarus, ModelSim, Python) cho ba IP điều khiển tự thiết kế: FIFO 32 phần tử có ngưỡng cấu hình, cache controller 2-way write-back và UART cấu hình được. Mỗi IP có scoreboard theo mô hình tham chiếu, coverage plan cố định (164, 66 và 65 bin) và 12 lỗi cấy giữ lại. Bảy bin unreachable được chứng minh bằng k-induction. Phương pháp đề xuất gồm ba thành phần: chọn bin mục tiêu bằng Thompson sampling theo xác suất đạt bin khi đã ở trạng thái tiền điều kiện, nhân với số bin được mở khóa trên đồ thị phụ thuộc; tái dùng tiền tố test cắt đúng tại chu kỳ đạt tiền điều kiện, tìm bằng tìm kiếm nhị phân trên trace; và bandit có chiết khấu phân bổ ngân sách giữa bốn toán tử sinh test."),
+  P("Trên 20 seed đánh giá với ngân sách 600.000 chu kỳ, constrained-random, RFUZZ và DirectFuzz (bản tái hiện) gần như không đóng được coverage ở IP nào, trong khi phương pháp đề xuất đạt 100% ở 13/20 (FIFO), 19/20 (cache) và 18/20 (UART) seed. Phương pháp cũng phát hiện các lỗi sâu mà ba phương pháp kia bỏ sót. So với chọn mục tiêu ngẫu nhiên đều, phương pháp đề xuất đóng coverage nhanh hơn khoảng 1,7 lần trên cache (p = 0,012) và có xu hướng nhanh hơn trên FIFO và UART, nhưng chưa có ý nghĩa thống kê. Ablation cho thấy đóng góp của từng thành phần phụ thuộc vào IP."),
+  new Paragraph({ style: "PreTitle", children: [new TextRun("MỤC LỤC")], pageBreakBefore: true }),
+  new TableOfContents("MỤC LỤC", { hyperlink: true, headingStyleRange: "1-2" }),
+  new Paragraph({ style: "PreTitle", children: [new TextRun("DANH SÁCH HÌNH MINH HỌA")], pageBreakBefore: true }),
+  new TableOfContents("Hình", { hyperlink: true, stylesWithLevels: [new StyleLevel("FigCaption", 1)] }),
+  new Paragraph({ style: "PreTitle", children: [new TextRun("DANH SÁCH BẢNG SỐ LIỆU")], pageBreakBefore: true }),
+  new TableOfContents("Bảng", { hyperlink: true, stylesWithLevels: [new StyleLevel("TabCaption", 1)] }),
+];
+
+const pageProps = { page: { size: { width: mm(210), height: mm(297) }, margin: { left: mm(40), right: mm(25), top: mm(40), bottom: mm(25), footer: mm(12) } } };
+const footer = new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ children: [PageNumber.CURRENT] })] })] });
+
+const doc = new Document({
+  creator: "SVTH", title: "Đồ án 2 – M19: Sinh stimulus hướng mục tiêu để đóng functional coverage",
+  features: { updateFields: true },
+  styles: {
+    default: { document: { run: { font: FONT, size: 26 }, paragraph: { spacing: { before: 120, after: 120, line: LINE, lineRule: LineRuleType.AUTO } } } },
+    paragraphStyles: [
+      { id: "Heading1", name: "Heading 1", basedOn: "Normal", next: "Normal", quickFormat: true,
+        run: { font: FONT, size: 28, bold: true, allCaps: true }, paragraph: { alignment: AlignmentType.CENTER, spacing: { before: 0, after: 360 }, keepNext: true, outlineLevel: 0 } },
+      { id: "Heading2", name: "Heading 2", basedOn: "Normal", next: "Normal", quickFormat: true,
+        run: { font: FONT, size: 26, bold: true }, paragraph: { spacing: { before: 240, after: 120 }, keepNext: true, outlineLevel: 1 } },
+      { id: "Heading3", name: "Heading 3", basedOn: "Normal", next: "Normal", quickFormat: true,
+        run: { font: FONT, size: 26, bold: true, italics: true }, paragraph: { spacing: { before: 180, after: 100 }, keepNext: true, outlineLevel: 2 } },
+      { id: "FigCaption", name: "Figure Caption", basedOn: "Normal", next: "Normal",
+        run: { font: FONT, size: 24, italics: true }, paragraph: { alignment: AlignmentType.CENTER, spacing: { before: 60, after: 200 } } },
+      { id: "TabCaption", name: "Table Caption", basedOn: "Normal", next: "Normal",
+        run: { font: FONT, size: 24, italics: true }, paragraph: { alignment: AlignmentType.CENTER, spacing: { before: 200, after: 60 }, keepNext: true } },
+      { id: "PreTitle", name: "Prelim Title", basedOn: "Normal", next: "Normal",
+        run: { font: FONT, size: 28, bold: true }, paragraph: { alignment: AlignmentType.CENTER, spacing: { before: 0, after: 360 } } },
+    ],
+  },
+  numbering: { config: [
+    { reference: "bul", levels: [
+      { level: 0, format: LevelFormat.BULLET, text: "–", alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: mm(10), hanging: mm(5) } } } },
+      { level: 1, format: LevelFormat.BULLET, text: "o", alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: mm(18), hanging: mm(5) } } } }] },
+    { reference: "nv", levels: [{ level: 0, format: LevelFormat.DECIMAL, text: "%1.", alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: mm(10), hanging: mm(6) } } } }] },
+  ] },
+  sections: [
+    { properties: { ...pageProps }, children: cover },
+    { properties: { ...pageProps, type: SectionType.NEXT_PAGE }, children: taskPage },
+    { properties: { ...pageProps, type: SectionType.NEXT_PAGE, page: { ...pageProps.page, pageNumbers: { start: 1, formatType: NumberFormat.LOWER_ROMAN } } },
+      footers: { default: footer }, children: pre },
+    { properties: { ...pageProps, type: SectionType.NEXT_PAGE, page: { ...pageProps.page, pageNumbers: { start: 1, formatType: NumberFormat.DECIMAL } } },
+      footers: { default: footer }, children: body.map((x, i) => (i === 0 && x instanceof Paragraph ? x : x)) },
+  ],
+});
+Packer.toBuffer(doc).then((buf) => {
+  const out = process.argv[2] || path.join(HERE, "BaoCao_DoAn2_M19.docx");
+  fs.writeFileSync(out, buf); console.log("wrote", out);
+});
