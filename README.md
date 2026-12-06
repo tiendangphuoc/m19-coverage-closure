@@ -11,7 +11,7 @@ bandit phân bổ ngân sách giữa các toán tử sinh test, có rút ngắn 
 |---|---|
 | `duts/fifo`, `duts/cache`, `duts/uart` | 3 IP (Verilog), lỗi cấy `BUG_1..BUG_12` (`ifdef`), mô hình tham chiếu + scoreboard, coverage plan cố định, bộ sinh stimulus có ràng buộc (`dut.py`) |
 | `core/` | harness Verilator, runner, đánh giá lỗi cấy, thí nghiệm, tổng hợp, biểu đồ |
-| `methods/strategies.py` | CRT, Uniform target, DirectFuzz (tái hiện rút gọn), phương pháp đề xuất và các ablation |
+| `methods/strategies.py` | CRT, Uniform target, RFUZZ và DirectFuzz (tái hiện rút gọn), phương pháp đề xuất và các ablation |
 | `tb/` | testbench SystemVerilog cho **ModelSim/Questa** (và Icarus), script `.do`, kiểm tra chéo |
 | `formal/` | chứng minh các bin unreachable bằng k-induction (yosys + yosys-smtbmc + z3) |
 | `results/` | kết quả JSON, `SUMMARY.md`, `STATS.md`, `coverage_curves.png` |

@@ -234,8 +234,10 @@ class DirectFuzz:
     tới các bin mục tiêu chưa phủ, lịch annealing như AFLGo; mutation mức bit/trường input."""
     name = "DirectFuzz"
 
-    def __init__(self, dut, ctx, rng, n_init=20):
+    def __init__(self, dut, ctx, rng, n_init=20, directed=True):
         self.dut, self.ctx, self.rng = dut, ctx, rng
+        self.directed = directed            # False -> RFUZZ: coverage-guided, năng lượng đều
+        if not directed: self.name = "RFUZZ"
         self.corpus = []        # (test, hitset)
         self.n_init = n_init
         self.dist = dep_distance(dut.DEPS, dut.BINS)
@@ -274,6 +276,9 @@ class DirectFuzz:
     def propose(self, k):
         if len(self.corpus) < 1 or self.ctx.ntests < self.n_init:
             return [self.dut.gen(self.dut.DEFAULT, self.rng) for _ in range(k)]
+        if not self.directed:   # RFUZZ: chọn seed đều trong corpus, không khoảng cách
+            idx = self.rng.integers(len(self.corpus), size=k)
+            return [self.mutate(self.corpus[i][0]) for i in idx]
         # năng lượng: 1/(1+d) pha trộn annealing với ngẫu nhiên đều
         T = max(0.05, 1 - self.ctx.ntests / 3000)
         ds = np.array([self.seed_distance(h) for _, h in self.corpus])

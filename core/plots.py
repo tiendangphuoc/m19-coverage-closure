@@ -5,7 +5,7 @@ import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from scipy.stats import mannwhitneyu
 R = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results")
-MAIN = [("Proposed", "#257de0"), ("Uniform", "#f47230"), ("DirectFuzz", "#00b894"), ("CRT", "#f2a600")]
+MAIN = [("Proposed", "#257de0"), ("Uniform", "#f47230"), ("DirectFuzz", "#00b894"), ("CRT", "#f2a600"), ("RFUZZ", "#ee7fac")]
 IPS = ["fifo", "cache", "uart"]
 plt.rcParams.update({"font.size": 10, "axes.spines.top": False, "axes.spines.right": False})
 fig, axs = plt.subplots(1, 3, figsize=(13, 3.8))
@@ -30,7 +30,7 @@ for ax, ip in zip(axs, IPS):
     def t100(m):
         return np.array([r["t100"][0] if r["t100"][0] is not None else B + 1 for r in d["runs"] if r["method"] == m])
     p = t100("Proposed")
-    for m in ["CRT", "Uniform", "DirectFuzz", "Abl-noDiff", "Abl-noDeps", "Abl-noBandit", "Abl-noPrefix"]:
+    for m in ["CRT", "Uniform", "RFUZZ", "DirectFuzz", "Abl-noDiff", "Abl-noDeps", "Abl-noBandit", "Abl-noPrefix"]:
         q = t100(m)
         if np.array_equal(np.unique(np.r_[p, q]), [B + 1]): pv = 1.0
         else: pv = mannwhitneyu(p, q, alternative="two-sided").pvalue

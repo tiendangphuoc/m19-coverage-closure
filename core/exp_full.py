@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
 from core import runner, bugeval
 
-METHODS = ["CRT", "Uniform", "DirectFuzz", "Proposed", "Abl-noDiff", "Abl-noDeps", "Abl-noBandit", "Abl-noPrefix"]
+METHODS = os.environ.get("METHODS", "").split(",") if os.environ.get("METHODS") else ["CRT", "Uniform", "RFUZZ", "DirectFuzz", "Proposed", "Abl-noDiff", "Abl-noDeps", "Abl-noBandit", "Abl-noPrefix"]
 NS = int(sys.argv[1]) if len(sys.argv) > 1 else 10
 BUDGET = int(sys.argv[2]) if len(sys.argv) > 2 else 600000
 IPS = sys.argv[3].split(",") if len(sys.argv) > 3 and sys.argv[3] else ["fifo", "cache", "uart"]
@@ -33,5 +33,11 @@ for ip in IPS:
                             curve=[[int(c[i, 0]), int(c[i, 1])] for i in idx]))
             print(ip, m, s, res[-1]["final"], res[-1]["t100"], sum(v is not None for v in bugs.values()),
                   f"{time.time() - t0:.0f}s", flush=True)
+        prev = os.path.join(OUT, f"{ip}.json")
+        if os.environ.get("APPEND") and os.path.exists(prev):
+            old = json.load(open(prev))["runs"]
+            res_all = [r for r in old if r["method"] not in METHODS] + res
+        else:
+            res_all = res
         json.dump(dict(ip=ip, budget=BUDGET, bins=len(dut.BINS), unreachable=sorted(dut.UNREACHABLE),
-                       bug_class=dut.BUG_CLASS, runs=res), open(os.path.join(OUT, f"{ip}.json"), "w"))
+                       bug_class=dut.BUG_CLASS, runs=res_all), open(os.path.join(OUT, f"{ip}.json"), "w"))

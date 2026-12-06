@@ -10,6 +10,7 @@ def make(method, dut, ctx, rng):
     if method == "CRT": return S.CRT(dut, ctx, rng)
     if method == "Uniform": return S.Targeted(dut, ctx, rng, target="uniform", bandit=False, name="Uniform")
     if method == "DirectFuzz": return S.DirectFuzz(dut, ctx, rng)
+    if method == "RFUZZ": return S.DirectFuzz(dut, ctx, rng, directed=False)
     if method == "Proposed": return S.Targeted(dut, ctx, rng)
     if method == "Abl-noDiff": return S.Targeted(dut, ctx, rng, target="uniform", name=method)
     if method == "Abl-noDeps": return S.Targeted(dut, ctx, rng, frontier=False, use_deps=False, name=method)
