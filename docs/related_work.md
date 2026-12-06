@@ -47,27 +47,45 @@ bật khoảng 50% số chu kỳ, nên DUT bị reset trạng thái liên tục.
 
 ## 2.3 Fuzzing dựa trên văn phạm cho RTL vi xử lý (R66)
 
-Luo, Li và cộng sự công bố trên tạp chí *Integration, the VLSI Journal* (2022) [R66]. Hướng này sinh stimulus **có cấu trúc**
-bằng một văn phạm (grammar) mô tả chương trình hoặc lệnh hợp lệ cho vi xử lý. Nhờ vậy mutation không phá tính hợp lệ của
-đầu vào như mutation mức bit của RFUZZ. *(Chưa đọc được bản đầy đủ do tường phí; chi tiết phương pháp và kết quả cần bổ sung sau.)*
+Luo, Li, Chen, Zou và Shi (Đại học Quốc phòng Công nghệ, Trung Quốc) công bố trên *Integration, the VLSI Journal*,
+tập 86 (2022), trang 64–73 [R66]. Bài đề xuất công cụ **MPFuzz** sinh test cho RTL vi xử lý viết bằng PyRTL:
 
-**Quan hệ với đồ án:** đề M19 ghi rõ hướng này "khác functional coverage do người dùng định nghĩa". Đồ án không dùng R66
-làm baseline vì 3 IP không phải vi xử lý, nên không có văn phạm lệnh. Tuy vậy, ý tưởng "sinh có cấu trúc thay vì mutation
+- **Bài toán:** RFUZZ mutation mức bit nên gần như không tạo được lệnh hợp lệ cho vi xử lý có định dạng lệnh cố định.
+- **Coverage:** định nghĩa *Full Multiplexer Toggle Coverage* (FMTC), chặt hơn mux toggle của RFUZZ. Một mux đạt FMTC
+  khi tín hiệu điều khiển đổi theo một chuỗi cụ thể, ví dụ "0-1-0" hoặc "1-0-1".
+- **Phương pháp lai, hai pha xen kẽ:**
+  1. Mô phỏng ký hiệu theo chu kỳ (cycle-based symbolic simulation), rồi dùng bộ giải SMT Z3 để sinh test lái một mux
+     mục tiêu chưa phủ theo chuỗi mong muốn.
+  2. *Grammar-based fuzzing* (GBF): lời giải SMT được mutation theo **văn phạm lệnh trích từ DUT** (trường opcode và
+     toán hạng), dùng một phần toán tử của AFL và RFUZZ. Nhờ vậy mutation không phá định dạng lệnh.
+- **Nén test:** bỏ các lệnh dư thừa nhưng giữ trạng thái mạch, ví dụ 12 lệnh còn 7 lệnh mà vẫn phủ đủ 4 mux.
+- **Đánh giá:** 4 thiết kế (Simple ALU, OpenCore ALU, một lõi RISC-V, OpenCore), 8 đến 654 mux, cùng số chu kỳ mô phỏng.
+  - GBF so với fuzzing thuần: trên OpenCore phủ 44,5% so với 10,2% (hơn 4 lần); trên Simple ALU đạt 100% so với 0%.
+  - Kết hợp GBF với mô phỏng ký hiệu: 98,2% (OpenCore ALU), 100% (RISC-V), 96,3% (OpenCore). Mỗi kỹ thuật dùng riêng
+    chỉ đạt 44–73%.
+  - Tác giả nhận xét: thiết kế càng phức tạp thì coverage của GBF càng thấp.
+
+**Quan hệ với đồ án:** đề M19 ghi rõ hướng này "khác functional coverage do người dùng định nghĩa". Thật vậy, FMTC vẫn là
+coverage cấu trúc, sinh tự động từ mux. Đồ án không dùng R66 làm baseline vì hai lý do: 3 IP không phải vi xử lý nên
+không có văn phạm lệnh, và MPFuzz cần mô phỏng ký hiệu trên PyRTL IR. Tuy vậy, ý tưởng "sinh có cấu trúc thay vì mutation
 mức bit" có mặt trong đồ án ở hai chỗ:
 
 - bộ sinh có ràng buộc (knob) của từng IP: giao dịch cache, khung UART có cấy lỗi parity/frame, pha nạp/xả của FIFO;
 - toán tử *mut_suffix*: giữ tiền tố hợp lệ rồi nối hậu tố sinh theo ràng buộc.
 
-Kết quả thí nghiệm ủng hộ ý này: các phương pháp có sinh cấu trúc (Uniform, Đề xuất) vượt xa RFUZZ và DirectFuzz.
+Kết quả thí nghiệm của đồ án ủng hộ cùng kết luận với R66: các phương pháp sinh có cấu trúc (Uniform, Đề xuất) vượt xa
+RFUZZ và DirectFuzz mutation mức bit. Khác biệt là R66 dùng SMT để "giải" mục tiêu khó, còn đồ án tiếp cận mục tiêu khó bằng
+cách tái dùng tiền tố đã đạt trạng thái tiền điều kiện, không cần solver. Kết hợp hai hướng (dùng BMC/SMT sinh tiền tố cho
+bin khó, vì đồ án đã có sẵn mô hình formal ở `formal/`) là một hướng mở rộng hợp lý.
 
 ## 2.4 Vị trí của đồ án
 
 | | RFUZZ [R65] | DirectFuzz [R64] | Grammar-based [R66] | Đồ án (Đề xuất) |
 |---|---|---|---|---|
-| Phản hồi | mux toggle (tự động) | mux toggle trong instance mục tiêu | coverage (theo bài) | functional coverage do người dùng định nghĩa |
-| Mục tiêu | toàn thiết kế | một module instance | toàn thiết kế | từng bin còn thiếu, chọn động |
-| Sinh đầu vào | mutation mức bit | mutation mức bit + năng lượng theo khoảng cách | văn phạm lệnh | ràng buộc học được + mutation + tái dùng tiền tố theo trạng thái |
-| Phân bổ ngân sách | đều | theo khoảng cách | không áp dụng | Thompson sampling (độ khó × giá trị mở khóa) + bandit toán tử |
+| Phản hồi | mux toggle (tự động) | mux toggle trong instance mục tiêu | FMTC: chuỗi toggle của mux (tự động) | functional coverage do người dùng định nghĩa |
+| Mục tiêu | toàn thiết kế | một module instance | từng mux chưa phủ (giải bằng SMT) | từng bin còn thiếu, chọn động |
+| Sinh đầu vào | mutation mức bit | mutation mức bit + năng lượng theo khoảng cách | mô phỏng ký hiệu + SMT, rồi mutation theo văn phạm lệnh | ràng buộc học được + mutation + tái dùng tiền tố theo trạng thái |
+| Phân bổ ngân sách | đều | theo khoảng cách | xen kẽ hai pha | Thompson sampling (độ khó × giá trị mở khóa) + bandit toán tử |
 | Bin unreachable | không xét | không xét | không xét | chứng minh bằng formal, báo cáo riêng, tự hạ ưu tiên |
 
 Điểm mới cần kiểm lại với các công bố gần nhất trước khi chốt đề cương (yêu cầu của danh mục đề tài):
@@ -82,4 +100,4 @@ mới hơn như DifuzzRTL và "Fuzzing Hardware Like Software".
 ## Tài liệu tham khảo
 - [R64] S. Canakci, L. Delshadtehrani, F. Eris, M. B. Taylor, M. Egele, A. Joshi, "DirectFuzz: Automated Test Generation for RTL Designs using Directed Graybox Fuzzing," DAC 2021. https://seclab.bu.edu/papers/targeted-hw-fuzzer.pdf
 - [R65] K. Laeufer, J. Koenig, D. Kim, J. Bachrach, K. Sen, "RFUZZ: Coverage-Directed Fuzz Testing of RTL on FPGAs," ICCAD 2018. https://people.eecs.berkeley.edu/~ksen/papers/rfuzz.pdf ; mã: https://github.com/ekiwi/rfuzz
-- [R66] Luo, Li và cộng sự, "Grammar-based fuzz testing for microprocessor RTL design," Integration, the VLSI Journal, 2022. https://www.sciencedirect.com/science/article/abs/pii/S0167926022000529
+- [R66] D. Luo, T. Li, L. Chen, H. Zou, M. Shi, "Grammar-based fuzz testing for microprocessor RTL design," Integration, the VLSI Journal, vol. 86, pp. 64–73, 2022. doi:10.1016/j.vlsi.2022.05.001
