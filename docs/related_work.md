@@ -11,11 +11,17 @@ công trình đầu tiên áp dụng coverage-guided fuzzing kiểu AFL cho RTL:
 - **Mutation** theo AFL: lật bit, số học 8/16/32 bit, giá trị "thú vị", rồi havoc (xóa, nhân bản, ghi đè khối).
 - **Meta-reset** đưa mọi thanh ghi về 0 trước mỗi test để chạy tất định. Bộ nhớ được thay bằng bản thưa để reset nhanh.
 - Mô phỏng có thể tăng tốc trên **FPGA** (nhanh hơn Verilator 4,9 đến 212 lần tùy thiết kế).
+- **Mã nguồn** (https://github.com/ekiwi/rfuzz, giấy phép BSD-3): thiết kế ở dạng FIRRTL được chèn điểm đo rồi biên dịch bằng
+  Verilator thành một "fuzz server"; bộ fuzzer `kfuzz` kiểu AFL viết bằng Rust, không phụ thuộc thiết kế, trao đổi với server
+  qua bộ nhớ dùng chung. Fuzzer có giai đoạn mutation tất định và giai đoạn không tất định. Luồng FPGA chỉ còn ở nhánh `iccad18`.
 - Đánh giá trên I2C, SPI, FFT, các lõi Sodor RISC-V và Rocket Chip. Kết quả: fuzzing có phản hồi coverage vượt random testing.
 
 **Quan hệ với đồ án:** RFUZZ là baseline coverage-guided. Đồ án cài lại *ý tưởng* RFUZZ (corpus, chọn seed đều,
 các toán tử mutation mức bit và trường input), nhưng dùng **functional coverage do người dùng định nghĩa** làm phản hồi,
 thay cho mux toggle coverage, để so sánh cùng metric với các phương pháp khác. Không dùng mã gốc (FIRRTL/Chisel) và không tăng tốc FPGA.
+Bản tái hiện chỉ có 5 toán tử mutation ngẫu nhiên (lật bit, ghi đè khối, nhân bản khối, xóa khối, ghép hai test), không có
+giai đoạn mutation tất định của AFL, và corpus được khởi tạo bằng 20 test constrained-random. Vì vậy kết quả của nó không đại
+diện cho công cụ RFUZZ gốc.
 
 ## 2.2 DirectFuzz: fuzzing graybox có hướng mục tiêu (R64)
 
@@ -41,8 +47,8 @@ rút gọn trong đồ án:
 
 Báo cáo phải nêu rõ các điểm khác này. Ở cùng ngân sách 600k chu kỳ, cả RFUZZ lẫn DirectFuzz (bản tái hiện) đều không
 đóng được functional coverage trên cả 3 IP: chỉ 1/20 seed đạt 100% trên UART, 0/20 trên FIFO và cache. Nguyên nhân chính
-là mutation mức bit trên chân input phá cấu trúc giao dịch. Ví dụ, ghi đè khối ngẫu nhiên làm bit `flush` hoặc `inv`
-bật khoảng 50% số chu kỳ, nên DUT bị reset trạng thái liên tục. DirectFuzz chỉ nhỉnh hơn RFUZZ chút ít, khác biệt không
+là mutation mức bit trên chân input phá cấu trúc giao dịch. Ví dụ, trong khối bị ghi đè ngẫu nhiên, bit `flush` hoặc `inv`
+bật khoảng 50% số chu kỳ, nên DUT bị xóa trạng thái nhiều lần. DirectFuzz chỉ nhỉnh hơn RFUZZ chút ít, khác biệt không
 đáng kể. Điều này khớp với nhận xét của chính các tác giả: mức tăng tốc phụ thuộc mạnh vào thiết kế (từ 1,08 đến 17,5 lần).
 
 ## 2.3 Fuzzing dựa trên văn phạm cho RTL vi xử lý (R66)

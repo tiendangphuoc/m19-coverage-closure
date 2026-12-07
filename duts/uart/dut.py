@@ -6,7 +6,7 @@ BUGS = [f"BUG_{i}" for i in range(1, 13)]
 BUG_CLASS = {"BUG_1": "điều kiện chấp nhận cấu hình", "BUG_2": "tràn FIFO TX", "BUG_3": "parity lẻ",
              "BUG_4": "stop bit ở baud cao", "BUG_5": "lọc start giả", "BUG_6": "phát hiện break 7 bit",
              "BUG_7": "ưu tiên overrun/đọc", "BUG_8": "xóa cờ lỗi",
-             "BUG_9": "stop bit thứ 2 (sâu)", "BUG_10": "back-to-back baud cao (sâu)",
+             "BUG_9": "stop bit thứ 2 (sâu)", "BUG_10": "back-to-back baud cao",
              "BUG_11": "cấu hình trong cửa sổ start (sâu)", "BUG_12": "xóa cờ trùng lỗi mới (sâu)"}
 I_, ST, DA, PA, SP = range(5)
 

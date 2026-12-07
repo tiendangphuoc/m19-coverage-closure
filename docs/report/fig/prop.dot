@@ -1,11 +1,12 @@
 digraph P { node [shape=box, style="rounded,filled", fillcolor="#eef4fc", color="#257de0", fontname="DejaVu Sans", fontsize=10]; edge [fontname="DejaVu Sans", fontsize=9];
- a [label="Tập bin chưa phủ U"]; f [label="Lọc bin biên F ⊆ U:\nmọi tiền điều kiện đã phủ"];
- t [label="Với mỗi b ∈ F: rút p_b ~ Beta(1, 1 + n_b)\nđiểm(b) = p_b × (1 + |hậu duệ chưa phủ của b|)\nchọn b* có điểm lớn nhất"];
+ a [label="Tập bin chưa phủ U"];
+ f [label="Độ sâu d(b): số bước tới tổ tiên đã phủ gần nhất\ntrên đồ thị phụ thuộc trạng thái"];
+ t [label="Với mỗi b ∈ U: rút p_b ~ Beta(1, 1 + n_b)\nđiểm(b) = p_b × (1 + |hậu duệ chưa phủ của b|) × 0,5^d(b)\nchọn b* có điểm lớn nhất"];
  o [label="Bandit Thompson có chiết khấu\nchọn toán tử k ∈ {randknob, knobopt,\nmut_havoc, mut_suffix}", fillcolor="#fff3e8", color="#f47230"];
- k1 [label="randknob:\nknob ngẫu nhiên"]; k2 [label="knobopt:\nknob học được cho b*\n(hoặc tổ tiên đã phủ)"];
- k3 [label="mut_havoc:\nseed đã đạt tổ tiên,\nđột biến sau điểm cắt"]; k4 [label="mut_suffix:\ntiền tố tới tổ tiên +\nhậu tố sinh theo knob"];
- cut [label="Điểm cắt = chu kỳ đầu tiên đạt tổ tiên\n(tìm nhị phân trên trace có sẵn)", fillcolor="#f5f5f5", color="#888888"];
- out [label="Test mới"]; up [label="Sau mô phỏng: n_b* += 1 nếu đạt tiền điều kiện mà trượt b*;\nthưởng toán tử k nếu có bin mới; cập nhật thống kê knob, seed"];
+ k1 [label="randknob:\nknob ngẫu nhiên"]; k2 [label="knobopt:\nknob học được cho b*\n(hoặc bin nguồn a)"];
+ k3 [label="mut_havoc:\nseed đã chạm a,\nđột biến sau điểm cắt"]; k4 [label="mut_suffix:\ntiền tố tới a +\nhậu tố sinh theo knob"];
+ cut [label="Điểm cắt = chu kỳ đầu tiên chạm a\n(tìm nhị phân trên trace có sẵn)", fillcolor="#f5f5f5", color="#888888"];
+ out [label="Test mới"]; up [label="Sau mô phỏng: n_b* += 1 nếu đạt tiền điều kiện mà trượt b* (near-miss);\nthưởng toán tử k nếu có bin mới; cập nhật thống kê knob, seed"];
  a -> f -> t -> o; o -> k1; o -> k2; o -> k3; o -> k4; k3 -> cut [style=dashed, arrowhead=none]; k4 -> cut [style=dashed, arrowhead=none];
  k1 -> out; k2 -> out; k3 -> out; k4 -> out; out -> up;
 }

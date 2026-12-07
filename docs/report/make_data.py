@@ -2,7 +2,7 @@
 import json, os, numpy as np
 from scipy.stats import mannwhitneyu
 R = "results"; out = {}
-M = ["CRT", "RFUZZ", "DirectFuzz", "Uniform", "Proposed", "Abl-noDiff", "Abl-noDeps", "Abl-noBandit", "Abl-noPrefix"]
+M = ["CRT", "RFUZZ", "DirectFuzz", "Uniform", "Proposed", "Var-UCB1", "Var-NearMiss", "Abl-noDiff", "Abl-noDeps", "Abl-noBandit", "Abl-noPrefix", "Proposed-v2", "Uniform-v3"]
 for ip in ["fifo", "cache", "uart"]:
     d = json.load(open(f"{R}/{ip}.json")); runs = d["runs"]; B = d["budget"]
     deep = [k for k, v in d["bug_class"].items() if "sâu" in v]
@@ -28,9 +28,26 @@ for ip in ["fifo", "cache", "uart"]:
         pv = 1.0 if np.array_equal(np.unique(np.r_[p, q]), [B + 1]) else mannwhitneyu(p, q, alternative="two-sided").pvalue
         a12 = (np.sum(p[:, None] < q[None, :]) + 0.5 * np.sum(p[:, None] == q[None, :])) / (len(p) * len(q))
         st.append(dict(m=m, p=float(pv), a12=float(a12)))
+    # so sánh phụ: biến thể chọn mục tiêu đều trên cùng bộ máy v3 (Abl-noDiff) và bản v2 so với baseline Uniform
+    def vs(m1, m2):
+        x, y = t100(m1), t100(m2)
+        return dict(p=float(mannwhitneyu(x, y, alternative="two-sided").pvalue),
+                    a12=float((np.sum(x[:, None] < y[None, :]) + 0.5 * np.sum(x[:, None] == y[None, :])) / (len(x) * len(y))))
+    extra = {"noDiff_vs_Uniform": vs("Abl-noDiff", "Uniform"), "v2_vs_Uniform": vs("Proposed-v2", "Uniform")}
     wall = {m: round(float(np.mean([r["wall"] for r in runs if r["method"] == m])), 2) for m in M}
     tsim = {m: round(float(np.mean([r["t_sim"] for r in runs if r["method"] == m])), 2) for m in M}
-    out[ip] = dict(bins=d["bins"], unreach=d["unreachable"], reach=runs[0]["reach"], rows=rows, det=det, stats=st,
+    # chi phí theo chu kỳ mô phỏng (µs/chu kỳ): các lần chạy dừng sớm khi đóng coverage nên không so trực tiếp wall-time
+    def per_cycle(m, key):
+        rs = [r for r in runs if r["method"] == m]
+        return round(1e6 * sum(key(r) for r in rs) / sum(r["curve"][-1][0] for r in rs), 2)
+    us_total = {m: per_cycle(m, lambda r: r["wall"]) for m in M}
+    us_sim = {m: per_cycle(m, lambda r: r["t_sim"]) for m in M}
+    # hiệu chỉnh Holm cho 3 so sánh chính (Đề xuất so với Uniform trên 3 IP) được tính ở cuối
+    out[ip] = dict(extra=extra, us_total=us_total, us_sim=us_sim, bins=d["bins"], unreach=d["unreachable"], reach=runs[0]["reach"], rows=rows, det=det, stats=st,
                    bug_class=d["bug_class"], deep=deep, wall=wall, tsim=tsim)
+pu = sorted((next(x["p"] for x in out[ip]["stats"] if x["m"] == "Uniform"), ip) for ip in out)
+adj = 0.0
+for i, (pv, ip) in enumerate(pu):
+    adj = max(adj, min(1.0, (len(pu) - i) * pv)); out[ip]["holm_uniform"] = adj
 json.dump(out, open("docs/report/data.json", "w"), ensure_ascii=False, indent=1)
 for ip in out: print(ip, out[ip]["wall"]["Proposed"], out[ip]["tsim"]["Proposed"], out[ip]["wall"]["Uniform"], out[ip]["det"]["Proposed"])

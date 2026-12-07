@@ -8,7 +8,7 @@ bug = len(sys.argv) > 4
 dut = importlib.import_module(f"duts.{name}.dut")
 for m in ["CRT", "Uniform", "DirectFuzz", "Proposed", "Abl-noDiff", "Abl-noDeps", "Abl-noBandit", "Abl-noPrefix"]:
     res = []; bugs = []
-    for s in range(100, 100 + ns):  # seed 100+ để tinh chỉnh; seed 0-9 dành cho đánh giá cuối
+    for s in range(100, 100 + ns):  # seed 100+ để tinh chỉnh; seed đánh giá cuối là 1000-1019 (core/exp_full.py)
         r = runner.run(dut, m, s, budget, keep_tests=bug); c = r['curve']
         def t2(f):
             i = (c[:, 1] >= f * r['reach']).nonzero()[0]; return c[i[0], 0] if len(i) else np.inf

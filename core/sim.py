@@ -1,5 +1,5 @@
 """Build Verilator theo DUT/biến thể lỗi và chạy batch stimulus."""
-import os, subprocess, tempfile, hashlib, time
+import os, subprocess, tempfile, hashlib, time, threading
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -26,8 +26,49 @@ def build(dut, top, bug=None):
     return exe
 
 
+_SERVERS = {}
+
+
+class Server:
+    """Tiến trình Verilator thường trú: gửi batch qua stdin, nhận trace qua stdout."""
+    def __init__(self, exe):
+        self.p = subprocess.Popen([exe, "--server"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0)
+
+    def _read(self, n):
+        buf = bytearray()
+        while len(buf) < n:
+            b = self.p.stdout.read(n - len(buf))
+            if not b: raise RuntimeError("Verilator server đóng bất ngờ")
+            buf += b
+        return bytes(buf)
+
+    def run(self, tests, nout):
+        parts = [np.uint32(len(tests)).tobytes()]
+        for t in tests:
+            t = np.asarray(t, dtype=np.uint32)
+            parts.append(np.uint32(len(t)).tobytes()); parts.append(t.tobytes())
+        # ghi stdin trong luồng riêng để tránh nghẽn khi bộ đệm stdout của server đầy
+        data = b"".join(parts)
+        def _w():
+            self.p.stdin.write(data); self.p.stdin.flush()
+        th = threading.Thread(target=_w); th.start()
+        out = []
+        for _ in tests:
+            nc = int(np.frombuffer(self._read(4), dtype=np.uint32)[0])
+            k = (nc + 1) * nout
+            out.append(np.frombuffer(self._read(4 * k), dtype=np.uint32).reshape(nc + 1, nout))
+        th.join()
+        return out
+
+
+MODE = os.environ.get("SIM_MODE", "server")   # server (thường trú) | file (mỗi batch một tiến trình)
+
+
 def run(exe, tests, nout):
     """tests: list mảng uint32 (input mỗi chu kỳ). Trả về list trace (nc+1, nout)."""
+    if MODE == "server":
+        if exe not in _SERVERS: _SERVERS[exe] = Server(exe)
+        return _SERVERS[exe].run(tests, nout)
     with tempfile.TemporaryDirectory() as td:
         fi, fo = os.path.join(td, "in.bin"), os.path.join(td, "out.bin")
         with open(fi, "wb") as f:
@@ -92,3 +133,54 @@ def run_text(dut_name, tests, nout, simulator="icarus", bug=None):
             subprocess.run(["vsim", "-c", "-lib", w, "tb_top", f"+STIM={fi}", f"+TRACE={fo}",
                             "-do", "run -all; quit -f"], check=True, capture_output=True)
         return read_trace_txt(fo, nout)
+
+
+# ---------------- Backend UVM (uvm/): Verilator >= 5.054 + thư viện UVM ----------------
+# Môi trường UVM nhận stimulus dạng text (giống ModelSim), tự chạy scoreboard (mô hình tham chiếu SV)
+# và functional coverage (covergroup SV + bin theo tên), ghi trace để thuật toán Python dùng tiếp.
+UVM_VERILATOR = os.environ.get("UVM_VERILATOR", "verilator")
+UVM_HOME = os.environ.get("UVM_HOME", "")
+
+
+def build_uvm(dut_name, bug=None):
+    name = f"uvm_{dut_name}_{bug or 'golden'}"
+    os.makedirs(BUILD, exist_ok=True)
+    mdir = os.path.join(BUILD, name)
+    exe = os.path.join(mdir, "Vm19_top")
+    if os.path.exists(exe):
+        return exe
+    if not UVM_HOME:
+        raise RuntimeError("Cần đặt UVM_HOME (thư mục chứa src/uvm_pkg.sv), xem uvm/README.md")
+    u = os.path.join(UVM_HOME, "src")
+    cmd = [UVM_VERILATOR, "--binary", "--timing", "-j", str(os.cpu_count() or 2), "-O3",
+           "-Wno-fatal", "-Wno-lint", "-Wno-style", "--timescale", "1ns/1ps", "--top-module", "m19_top", "-Mdir", mdir,
+           "+define+UVM_NO_DPI", f"+define+IP_{dut_name.upper()}", f"+incdir+{u}",
+           f"+incdir+{os.path.join(ROOT, 'uvm')}", f"+incdir+{os.path.join(ROOT, 'tb')}",
+           os.path.join(u, "uvm_pkg.sv"), os.path.join(ROOT, "duts", dut_name, f"{dut_name}.v"),
+           os.path.join(ROOT, "uvm", "m19_if.sv"), os.path.join(ROOT, "uvm", "m19_pkg.sv"),
+           os.path.join(ROOT, "uvm", "m19_top.sv")]
+    if bug:
+        cmd.append(f"+define+{bug}")
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode != 0:
+        raise RuntimeError(r.stdout[-3000:] + r.stderr[-3000:])
+    return exe
+
+
+def run_uvm(dut_name, tests, nout, bug=None, full=False):
+    """Chạy batch stimulus trên môi trường UVM. Trả về list trace; full=True trả thêm
+    (kết quả scoreboard SV: list chu kỳ lỗi hoặc -1, coverage SV: list tập bin theo test, log)."""
+    exe = build_uvm(dut_name, bug)
+    with tempfile.TemporaryDirectory() as td:
+        fi, fo, fs, fc = (os.path.join(td, x) for x in ("stim.txt", "trace.txt", "sb.txt", "cov.txt"))
+        write_stim_txt(fi, tests)
+        r = subprocess.run([exe, f"+STIM={fi}", f"+TRACE={fo}", f"+SB={fs}", f"+COV={fc}",
+                            "+UVM_VERBOSITY=UVM_LOW"], capture_output=True, text=True, cwd=td)
+        if r.returncode != 0:
+            raise RuntimeError(r.stdout[-3000:] + r.stderr[-3000:])
+        tr = read_trace_txt(fo, nout)
+        if not full:
+            return tr
+        sb = [int(l.split()[1]) for l in open(fs) if l.strip()]
+        cov = [set(l.split()[1:]) for l in open(fc) if l.strip()]
+        return tr, sb, cov, r.stdout

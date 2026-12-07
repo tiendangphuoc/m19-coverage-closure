@@ -1,6 +1,6 @@
 # M19: Sinh stimulus hướng mục tiêu để đóng functional coverage
 
-Đồ án thạc sĩ (bản thu gọn, hạn 25/12/2026), đề tài M19 trong danh mục ICSLab.
+Đồ án 2 (đồ án môn học, bản thu gọn của đề tài M19 trong danh mục ICSLab, hạn 25/12/2026).
 
 **Câu hỏi:** chọn mục tiêu (coverage bin còn thiếu) theo độ khó và quan hệ phụ thuộc trạng thái, kết hợp
 bandit phân bổ ngân sách giữa các toán tử sinh test, có rút ngắn thời gian đóng coverage không?
@@ -12,10 +12,11 @@ bandit phân bổ ngân sách giữa các toán tử sinh test, có rút ngắn 
 | `duts/fifo`, `duts/cache`, `duts/uart` | 3 IP (Verilog), lỗi cấy `BUG_1..BUG_12` (`ifdef`), mô hình tham chiếu + scoreboard, coverage plan cố định, bộ sinh stimulus có ràng buộc (`dut.py`) |
 | `core/` | harness Verilator, runner, đánh giá lỗi cấy, thí nghiệm, tổng hợp, biểu đồ |
 | `methods/strategies.py` | CRT, Uniform target, RFUZZ và DirectFuzz (tái hiện rút gọn), phương pháp đề xuất và các ablation |
-| `tb/` | testbench SystemVerilog cho **ModelSim/Questa** (và Icarus), script `.do`, kiểm tra chéo |
+| `uvm/` | **môi trường SystemVerilog/UVM**: agent (driver, monitor), scoreboard SV, covergroup SV cho 3 IP; thuật toán Python điều khiển stimulus vào UVM (xem `uvm/README.md`) |
+| `tb/` | testbench SystemVerilog đơn giản cho **ModelSim/Questa** (và Icarus), script `.do`, kiểm tra chéo |
 | `formal/` | chứng minh các bin unreachable bằng k-induction (yosys + yosys-smtbmc + z3) |
 | `results/` | kết quả JSON, `SUMMARY.md`, `STATS.md`, `coverage_curves.png` |
-| `docs/` | kế hoạch |
+| `docs/` | kế hoạch, related work, hướng dẫn hiểu đồ án, báo cáo (`docs/report/`: `make_data.py` gom số liệu, `build_report.js` sinh file Word) |
 
 ## Phương pháp đề xuất
 
@@ -29,17 +30,36 @@ bandit phân bổ ngân sách giữa các toán tử sinh test, có rút ngắn 
 
 ```bash
 pip install -r requirements.txt         # cần thêm: verilator (>=5), iverilog, yosys
+# Lưu ý: dùng z3 của gói pip z3-solver. Bản z3 4.8.12 của apt (Ubuntu 24.04) bị treo ở bước BMC của FIFO.
 python core/exp_smoke.py cache 600000 5  # chạy nhanh (seed tinh chỉnh 100+)
-python core/exp_full.py 20 600000 "" 1000  # thí nghiệm chính (seed đánh giá 1000-1019)
+python core/exp_full.py 20 600000 "" 2000  # thí nghiệm chính (seed đánh giá 2000-2019; vòng v2 ở results/v2_seed1000)
 python core/summarize.py && python core/plots.py
 bash formal/run_formal.sh               # chứng minh bin unreachable
 ```
 
-### ModelSim / Questa
+### SystemVerilog/UVM
+
+Thư mục `uvm/` là môi trường UVM đặt **bên cạnh** luồng Python (giả định: thêm lớp UVM, không thay thế
+luồng cũ). Python sinh stimulus, UVM áp stimulus qua sequence/driver, scoreboard và covergroup viết bằng
+SystemVerilog, coverage của UVM được đưa ngược lại cho thuật toán chọn mục tiêu.
+
+Đã chạy thật trên Verilator 5.054 + UVM 2020-3.1 (bản cho Verilator): trace, kết quả scoreboard và danh sách
+bin của UVM trùng với luồng Python trên 3 IP, bản đúng và 36 bản lỗi cấy; phương pháp đề xuất điều khiển UVM
+đóng 100% coverage trên cả 3 IP với đường coverage trùng hệt luồng gốc (cùng seed). Chưa chạy trên
+Questa/VCS/Xcelium. Chi tiết và lệnh chạy: `uvm/README.md`, log: `results/uvm/`.
+
+```bash
+bash uvm/setup_tools.sh ~/m19-tools && export UVM_VERILATOR=~/m19-tools/verilator-5.054/bin/verilator UVM_HOME=~/m19-tools/uvm
+python uvm/crosscheck_uvm.py 30 --bugs
+python uvm/run_closure_uvm.py fifo Proposed 2000 600000
+SIM_BACKEND=uvm python core/exp_smoke.py fifo 200000 2
+```
+
+### ModelSim / Questa (testbench đơn giản, không UVM)
 
 Testbench `tb/tb_top.sv` đọc stimulus (text) do Python sinh và ghi trace; scoreboard và coverage chạy trong
 Python trên trace đó, nên kết quả trùng khớp từng bit với luồng Verilator (`python tb/crosscheck.py icarus`
-đã kiểm: 3 IP, golden và 36 mutant đều trùng).
+đã kiểm: 3 IP, golden và 36 mutant đều trùng). Luồng ModelSim chưa được chạy thử trên ModelSim thật.
 
 ```bash
 # chạy toàn bộ vòng lặp phương pháp bằng ModelSim (vlog/vsim trong PATH)
@@ -48,10 +68,13 @@ SIM_BACKEND=modelsim python core/exp_smoke.py uart 200000 3
 vsim -c -do "do tb/run_modelsim.do fifo stim.txt trace.txt"
 ```
 
-Lưu ý: ModelSim bản Intel/Starter thường không hỗ trợ `covergroup`, vì vậy coverage được định nghĩa trong
-Python (một nguồn duy nhất cho mọi simulator) thay vì covergroup SystemVerilog.
+Lưu ý: ModelSim bản Intel/Starter thường không hỗ trợ `covergroup`, vì vậy testbench này để coverage trong
+Python. Bản có covergroup nằm ở `uvm/` (cần simulator hỗ trợ UVM: Verilator >= 5.054 hoặc Questa).
 
 ## Giới hạn (so với lộ trình 18 tháng gốc)
-- Môi trường mở (Python + Verilator/ModelSim) thay cho UVM đầy đủ; IP nhỏ tự viết; lỗi cấy thủ công, không có lỗi thật.
+- Thí nghiệm chính (20 seed × 12 cấu hình) chạy trên luồng Python + Verilator vì nhanh hơn luồng UVM khoảng 15-70 lần;
+  luồng UVM (`uvm/`) cho cùng kết quả trên các lần đã đối chiếu nhưng chưa chạy lại toàn bộ thí nghiệm, và chưa chạy trên simulator thương mại.
+- Coverage plan có hai bản cài đặt (Python `duts/<ip>/dut.py` và SV `uvm/<ip>_cov.svh`), được giữ khớp bằng `uvm/crosscheck_uvm.py`.
+- IP nhỏ tự viết; lỗi cấy thủ công, không có lỗi thật.
 - DirectFuzz là bản tái hiện rút gọn ý tưởng (mutation mức bit/trường input, năng lượng theo khoảng cách trên đồ thị phụ thuộc), không dùng mã gốc.
 - Đồ thị phụ thuộc giữa các bin do người viết coverage plan khai báo.
