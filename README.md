@@ -14,6 +14,7 @@ bandit phân bổ ngân sách giữa các toán tử sinh test, có rút ngắn 
 | `methods/strategies.py` | CRT, Uniform target, RFUZZ và DirectFuzz (tái hiện rút gọn), phương pháp đề xuất và các ablation |
 | `uvm/` | **môi trường SystemVerilog/UVM**: agent (driver, monitor), scoreboard SV, covergroup SV cho 3 IP; thuật toán Python điều khiển stimulus vào UVM (xem `uvm/README.md`) |
 | `tb/` | testbench SystemVerilog đơn giản cho **ModelSim/Questa** (và Icarus), script `.do`, kiểm tra chéo |
+| `sim/` | **script chạy mô phỏng**: `install.sh`, `setup.sh`, `Makefile` (smoke, full, tb trên ModelSim/Icarus, formal, UVM); hướng dẫn `sim/README.md` |
 | `formal/` | chứng minh các bin unreachable bằng k-induction (yosys + yosys-smtbmc + z3) |
 | `results/` | kết quả JSON, `SUMMARY.md`, `STATS.md`, `coverage_curves.png` |
 | `docs/` | kế hoạch, related work, hướng dẫn hiểu đồ án, báo cáo (`docs/report/`: `make_data.py` gom số liệu, `build_report.js` sinh file Word) |
@@ -27,6 +28,19 @@ bandit phân bổ ngân sách giữa các toán tử sinh test, có rút ngắn 
 3. **Bandit:** Thompson sampling có chiết khấu chọn giữa 4 toán tử (random knob, knob tối ưu cho mục tiêu, havoc, nối hậu tố).
 
 ## Chạy
+
+**Cách dễ nhất: dùng thư mục `sim/`** (hướng dẫn từng bước cho Windows/WSL và Linux ở `sim/README.md`):
+
+```bash
+bash sim/install.sh        # một lần: Verilator, Icarus, Yosys, venv Python
+source sim/setup.sh        # mỗi terminal: dò công cụ (cả ModelSim), in bảng trạng thái
+cd sim
+make smoke                 # kiểm nhanh ~1 phút -> TB_RESULT: PASS
+make full                  # thí nghiệm chính (13 phương pháp x 20 seed x 3 IP) -> results/local/
+make tb-all                # testbench SV trên ModelSim cho 3 IP (SIM=icarus nếu không có ModelSim)
+```
+
+Các lệnh Python gốc bên dưới vẫn dùng được trực tiếp.
 
 ```bash
 pip install -r requirements.txt         # cần thêm: verilator (>=5), iverilog, yosys

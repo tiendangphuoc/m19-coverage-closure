@@ -113,7 +113,11 @@ def read_trace_txt(path, nout):
 def run_text(dut_name, tests, nout, simulator="icarus", bug=None):
     """Chạy cùng stimulus bằng testbench SV (tb/tb_top.sv) trên Icarus hoặc ModelSim (vsim)."""
     d = os.path.join(ROOT, "duts", dut_name)
-    with tempfile.TemporaryDirectory() as td:
+    win = simulator != "icarus" and os.environ.get("M19_MSIM_WIN") == "1"
+    if win: os.makedirs(BUILD, exist_ok=True)
+    # ModelSim cho Windows gọi từ WSL (sim/setup.sh đặt M19_MSIM_WIN=1): thư mục tạm phải nằm trong repo
+    # (ổ Windows) và mọi đường dẫn truyền cho vlog/vsim là đường dẫn tương đối.
+    with tempfile.TemporaryDirectory(dir=BUILD if win else None) as td:
         fi, fo = os.path.join(td, "stim.txt"), os.path.join(td, "trace.txt")
         write_stim_txt(fi, tests)
         defs = [f"IP_{dut_name.upper()}"] + ([bug] if bug else [])
@@ -123,15 +127,20 @@ def run_text(dut_name, tests, nout, simulator="icarus", bug=None):
                   [f"-D{x}" for x in defs] + [os.path.join(d, f"{dut_name}.v"), os.path.join(ROOT, "tb", "tb_top.sv")]
             subprocess.run(cmd, check=True, capture_output=True)
             subprocess.run(["vvp", "-n", exe, f"+STIM={fi}", f"+TRACE={fo}"], check=True, capture_output=True)
-        else:  # modelsim / questa
-            w = os.path.join(td, "work")
-            subprocess.run(["vlib", w], check=True, capture_output=True)
-            subprocess.run(["vlog", "-work", w, "-sv", f"+incdir+{os.path.join(ROOT, 'tb')}"] +
-                           [f"+define+{x}" for x in defs] +
-                           [os.path.join(d, f"{dut_name}.v"), os.path.join(ROOT, "tb", "tb_top.sv")],
-                           check=True, capture_output=True)
-            subprocess.run(["vsim", "-c", "-lib", w, "tb_top", f"+STIM={fi}", f"+TRACE={fo}",
-                            "-do", "run -all; quit -f"], check=True, capture_output=True)
+        else:  # modelsim / questa; tên lệnh lấy từ biến môi trường vlib/vlog/vsim nếu có (sim/setup.sh)
+            vlib, vlog, vsim = (os.environ.get(x) or x for x in ("vlib", "vlog", "vsim"))
+            ini = os.environ.get("M19_MSIM_INI")
+            if win and ini:   # modelsim.ini của bản cài, thay $MODEL_TECH/.. bằng đường dẫn Windows tuyệt đối
+                txt = open(ini, errors="replace").read().replace("$MODEL_TECH/..", os.environ["M19_MSIM_ROOT"])
+                open(os.path.join(td, "modelsim.ini"), "w").write(txt)
+            rel = lambda p: os.path.relpath(p, td).replace(os.sep, "/")
+            run = lambda cmd: subprocess.run(cmd, check=True, capture_output=True, cwd=td)
+            run([vlib, "work"])
+            run([vlog, "-work", "work", "-sv", f"+incdir+{rel(os.path.join(ROOT, 'tb'))}"] +
+                [f"+define+{x}" for x in defs] +
+                [rel(os.path.join(d, f"{dut_name}.v")), rel(os.path.join(ROOT, "tb", "tb_top.sv"))])
+            run([vsim, "-c", "-lib", "work", "tb_top", "+STIM=stim.txt", "+TRACE=trace.txt",
+                 "-do", "run -all; quit -f"])
         return read_trace_txt(fo, nout)
 
 

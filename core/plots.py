@@ -4,7 +4,7 @@ import numpy as np
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from scipy.stats import mannwhitneyu
-R = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results")
+R = os.environ.get("M19_RESULTS") or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results")   # M19_RESULTS: thư mục kết quả khác (sim/Makefile dùng results/local)
 MAIN = [("Proposed", "#257de0"), ("Uniform", "#f47230"), ("DirectFuzz", "#00b894"), ("CRT", "#f2a600"), ("RFUZZ", "#ee7fac")]
 IPS = ["fifo", "cache", "uart"]
 plt.rcParams.update({"font.size": 10, "axes.spines.top": False, "axes.spines.right": False})
