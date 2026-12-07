@@ -1,26 +1,32 @@
 {
  "fifo": {
   "us_total": {
-   "CRT": 1.18,
-   "RFUZZ": 1.1,
-   "DirectFuzz": 1.67,
-   "Uniform": 1.45,
-   "Proposed": 1.44,
-   "Abl-noDiff": 1.33,
-   "Abl-noDeps": 1.36,
-   "Abl-noBandit": 1.45,
-   "Abl-noPrefix": 1.14
+   "CRT": 1.5,
+   "RFUZZ": 1.46,
+   "DirectFuzz": 2.13,
+   "Uniform": 2.23,
+   "Proposed": 2.18,
+   "Var-UCB1": 1.92,
+   "Var-NearMiss": 2.29,
+   "Abl-noDiff": 2.07,
+   "Abl-noDeps": 1.82,
+   "Abl-noBandit": 2.12,
+   "Abl-noPrefix": 1.43,
+   "Proposed-v2": 1.95
   },
   "us_sim": {
-   "CRT": 0.4,
-   "RFUZZ": 0.37,
-   "DirectFuzz": 0.4,
-   "Uniform": 0.23,
-   "Proposed": 0.24,
-   "Abl-noDiff": 0.22,
-   "Abl-noDeps": 0.26,
-   "Abl-noBandit": 0.24,
-   "Abl-noPrefix": 0.25
+   "CRT": 0.21,
+   "RFUZZ": 0.22,
+   "DirectFuzz": 0.24,
+   "Uniform": 0.18,
+   "Proposed": 0.2,
+   "Var-UCB1": 0.2,
+   "Var-NearMiss": 0.19,
+   "Abl-noDiff": 0.19,
+   "Abl-noDeps": 0.17,
+   "Abl-noBandit": 0.16,
+   "Abl-noPrefix": 0.15,
+   "Proposed-v2": 0.15
   },
   "bins": 164,
   "unreach": [
@@ -37,8 +43,8 @@
     "t95": "–",
     "t100": "–",
     "miss": 10.6,
-    "bugs": 9.6,
-    "deep": 1.0
+    "bugs": 9.8,
+    "deep": 1.3
    },
    {
     "m": "RFUZZ",
@@ -46,9 +52,9 @@
     "n": 20,
     "t95": "–",
     "t100": "–",
-    "miss": 29.2,
-    "bugs": 9.8,
-    "deep": 0.9
+    "miss": 27.3,
+    "bugs": 9.9,
+    "deep": 1.0
    },
    {
     "m": "DirectFuzz",
@@ -56,47 +62,67 @@
     "n": 20,
     "t95": "–",
     "t100": "–",
-    "miss": 28.4,
-    "bugs": 10.1,
-    "deep": 1.1
+    "miss": 24.8,
+    "bugs": 10.3,
+    "deep": 1.3
    },
    {
     "m": "Uniform",
     "n100": 8,
     "n": 20,
-    "t95": "187k",
+    "t95": "174k",
     "t100": "–",
-    "miss": 1.4,
-    "bugs": 11.9,
+    "miss": 1.2,
+    "bugs": 12.0,
     "deep": 3.0
    },
    {
     "m": "Proposed",
-    "n100": 13,
+    "n100": 17,
     "n": 20,
-    "t95": "141k",
-    "t100": "484k",
-    "miss": 0.8,
+    "t95": "109k",
+    "t100": "408k",
+    "miss": 0.1,
+    "bugs": 12.0,
+    "deep": 3.0
+   },
+   {
+    "m": "Var-UCB1",
+    "n100": 17,
+    "n": 20,
+    "t95": "103k",
+    "t100": "468k",
+    "miss": 0.1,
+    "bugs": 12.0,
+    "deep": 3.0
+   },
+   {
+    "m": "Var-NearMiss",
+    "n100": 14,
+    "n": 20,
+    "t95": "134k",
+    "t100": "478k",
+    "miss": 0.4,
     "bugs": 12.0,
     "deep": 3.0
    },
    {
     "m": "Abl-noDiff",
-    "n100": 9,
+    "n100": 20,
     "n": 20,
-    "t95": "133k",
-    "t100": "–",
-    "miss": 0.8,
-    "bugs": 11.9,
+    "t95": "103k",
+    "t100": "396k",
+    "miss": 0.0,
+    "bugs": 12.0,
     "deep": 3.0
    },
    {
     "m": "Abl-noDeps",
-    "n100": 19,
+    "n100": 15,
     "n": 20,
-    "t95": "97k",
-    "t100": "413k",
-    "miss": 0.1,
+    "t95": "131k",
+    "t100": "411k",
+    "miss": 0.3,
     "bugs": 12.0,
     "deep": 3.0
    },
@@ -104,21 +130,31 @@
     "m": "Abl-noBandit",
     "n100": 11,
     "n": 20,
-    "t95": "178k",
-    "t100": "573k",
-    "miss": 0.9,
+    "t95": "153k",
+    "t100": "596k",
+    "miss": 0.6,
     "bugs": 12.0,
     "deep": 3.0
    },
    {
     "m": "Abl-noPrefix",
-    "n100": 8,
+    "n100": 14,
     "n": 20,
-    "t95": "172k",
-    "t100": "–",
-    "miss": 1.1,
-    "bugs": 11.9,
-    "deep": 2.9
+    "t95": "122k",
+    "t100": "505k",
+    "miss": 0.3,
+    "bugs": 12.0,
+    "deep": 3.0
+   },
+   {
+    "m": "Proposed-v2",
+    "n100": 12,
+    "n": 20,
+    "t95": "143k",
+    "t100": "486k",
+    "miss": 0.7,
+    "bugs": 12.0,
+    "deep": 3.0
    }
   ],
   "det": {
@@ -128,10 +164,10 @@
     "BUG_3": 20,
     "BUG_4": 20,
     "BUG_5": 20,
-    "BUG_6": 11,
+    "BUG_6": 10,
     "BUG_7": 20,
     "BUG_8": 20,
-    "BUG_9": 2,
+    "BUG_9": 8,
     "BUG_10": 0,
     "BUG_11": 20,
     "BUG_12": 18
@@ -145,10 +181,10 @@
     "BUG_6": 18,
     "BUG_7": 20,
     "BUG_8": 20,
-    "BUG_9": 4,
+    "BUG_9": 5,
     "BUG_10": 0,
     "BUG_11": 20,
-    "BUG_12": 14
+    "BUG_12": 15
    },
    "DirectFuzz": {
     "BUG_1": 20,
@@ -159,7 +195,7 @@
     "BUG_6": 20,
     "BUG_7": 20,
     "BUG_8": 20,
-    "BUG_9": 6,
+    "BUG_9": 10,
     "BUG_10": 0,
     "BUG_11": 20,
     "BUG_12": 16
@@ -174,7 +210,7 @@
     "BUG_7": 20,
     "BUG_8": 20,
     "BUG_9": 20,
-    "BUG_10": 19,
+    "BUG_10": 20,
     "BUG_11": 20,
     "BUG_12": 20
    },
@@ -196,43 +232,58 @@
   "stats": [
    {
     "m": "CRT",
-    "p": 2.5658810724658614e-05,
-    "a12": 0.825
+    "p": 3.505488659030368e-07,
+    "a12": 0.925
    },
    {
     "m": "RFUZZ",
-    "p": 2.5658810724658614e-05,
-    "a12": 0.825
+    "p": 3.505488659030368e-07,
+    "a12": 0.925
    },
    {
     "m": "DirectFuzz",
-    "p": 2.5658810724658614e-05,
-    "a12": 0.825
+    "p": 3.505488659030368e-07,
+    "a12": 0.925
    },
    {
     "m": "Uniform",
-    "p": 0.08331879039315564,
-    "a12": 0.6525
+    "p": 0.0014629169626622477,
+    "a12": 0.7875
+   },
+   {
+    "m": "Var-UCB1",
+    "p": 0.20285966044422854,
+    "a12": 0.61875
+   },
+   {
+    "m": "Var-NearMiss",
+    "p": 0.2589185047432452,
+    "a12": 0.605
    },
    {
     "m": "Abl-noDiff",
-    "p": 0.26853640294659453,
-    "a12": 0.59875
+    "p": 0.5074256308044278,
+    "a12": 0.4375
    },
    {
     "m": "Abl-noDeps",
-    "p": 0.03415226256309559,
-    "a12": 0.30375
+    "p": 0.5870292912461446,
+    "a12": 0.55125
    },
    {
     "m": "Abl-noBandit",
-    "p": 0.5385270421598023,
-    "a12": 0.55625
+    "p": 0.01582193298834198,
+    "a12": 0.72125
    },
    {
     "m": "Abl-noPrefix",
-    "p": 0.19278394887396721,
-    "a12": 0.615
+    "p": 0.05176773852906164,
+    "a12": 0.68
+   },
+   {
+    "m": "Proposed-v2",
+    "p": 0.08757126034980853,
+    "a12": 0.6575
    }
   ],
   "bug_class": {
@@ -255,51 +306,63 @@
    "BUG_12"
   ],
   "wall": {
-   "CRT": 0.71,
-   "RFUZZ": 0.66,
-   "DirectFuzz": 1.0,
-   "Uniform": 0.79,
-   "Proposed": 0.71,
-   "Abl-noDiff": 0.69,
-   "Abl-noDeps": 0.58,
-   "Abl-noBandit": 0.75,
-   "Abl-noPrefix": 0.61
+   "CRT": 0.9,
+   "RFUZZ": 0.88,
+   "DirectFuzz": 1.28,
+   "Uniform": 1.21,
+   "Proposed": 0.92,
+   "Var-UCB1": 0.9,
+   "Var-NearMiss": 1.08,
+   "Abl-noDiff": 0.82,
+   "Abl-noDeps": 0.79,
+   "Abl-noBandit": 1.09,
+   "Abl-noPrefix": 0.71,
+   "Proposed-v2": 0.95
   },
   "tsim": {
-   "CRT": 0.24,
-   "RFUZZ": 0.22,
-   "DirectFuzz": 0.24,
-   "Uniform": 0.13,
-   "Proposed": 0.12,
-   "Abl-noDiff": 0.11,
-   "Abl-noDeps": 0.11,
-   "Abl-noBandit": 0.12,
-   "Abl-noPrefix": 0.13
+   "CRT": 0.13,
+   "RFUZZ": 0.13,
+   "DirectFuzz": 0.14,
+   "Uniform": 0.1,
+   "Proposed": 0.08,
+   "Var-UCB1": 0.09,
+   "Var-NearMiss": 0.09,
+   "Abl-noDiff": 0.07,
+   "Abl-noDeps": 0.07,
+   "Abl-noBandit": 0.08,
+   "Abl-noPrefix": 0.07,
+   "Proposed-v2": 0.07
   },
-  "holm_uniform": 0.16663758078631127
+  "holm_uniform": 0.0043887508879867435
  },
  "cache": {
   "us_total": {
-   "CRT": 1.88,
-   "RFUZZ": 1.08,
-   "DirectFuzz": 1.1,
-   "Uniform": 2.54,
-   "Proposed": 2.77,
-   "Abl-noDiff": 2.6,
-   "Abl-noDeps": 2.18,
-   "Abl-noBandit": 2.66,
-   "Abl-noPrefix": 2.07
+   "CRT": 3.07,
+   "RFUZZ": 1.71,
+   "DirectFuzz": 1.79,
+   "Uniform": 4.29,
+   "Proposed": 4.24,
+   "Var-UCB1": 3.48,
+   "Var-NearMiss": 3.82,
+   "Abl-noDiff": 3.4,
+   "Abl-noDeps": 3.32,
+   "Abl-noBandit": 3.33,
+   "Abl-noPrefix": 2.62,
+   "Proposed-v2": 3.87
   },
   "us_sim": {
-   "CRT": 0.29,
-   "RFUZZ": 0.26,
-   "DirectFuzz": 0.28,
+   "CRT": 0.22,
+   "RFUZZ": 0.24,
+   "DirectFuzz": 0.24,
    "Uniform": 0.21,
-   "Proposed": 0.23,
-   "Abl-noDiff": 0.23,
-   "Abl-noDeps": 0.23,
-   "Abl-noBandit": 0.23,
-   "Abl-noPrefix": 0.23
+   "Proposed": 0.22,
+   "Var-UCB1": 0.2,
+   "Var-NearMiss": 0.21,
+   "Abl-noDiff": 0.19,
+   "Abl-noDeps": 0.18,
+   "Abl-noBandit": 0.16,
+   "Abl-noPrefix": 0.16,
+   "Proposed-v2": 0.16
   },
   "bins": 66,
   "unreach": [
@@ -314,7 +377,7 @@
     "n": 20,
     "t95": "–",
     "t100": "–",
-    "miss": 4.1,
+    "miss": 4.2,
     "bugs": 10.0,
     "deep": 1.0
    },
@@ -324,8 +387,8 @@
     "n": 20,
     "t95": "–",
     "t100": "–",
-    "miss": 3.6,
-    "bugs": 10.1,
+    "miss": 4.0,
+    "bugs": 10.0,
     "deep": 1.1
    },
    {
@@ -334,69 +397,99 @@
     "n": 20,
     "t95": "–",
     "t100": "–",
-    "miss": 3.9,
-    "bugs": 9.9,
+    "miss": 3.6,
+    "bugs": 10.0,
     "deep": 1.0
    },
    {
     "m": "Uniform",
     "n100": 18,
     "n": 20,
-    "t95": "18k",
-    "t100": "244k",
-    "miss": 0.2,
-    "bugs": 11.8,
-    "deep": 2.8
+    "t95": "17k",
+    "t100": "243k",
+    "miss": 0.1,
+    "bugs": 11.7,
+    "deep": 2.6
    },
    {
     "m": "Proposed",
-    "n100": 19,
+    "n100": 18,
     "n": 20,
-    "t95": "18k",
-    "t100": "144k",
+    "t95": "20k",
+    "t100": "169k",
     "miss": 0.1,
     "bugs": 11.6,
     "deep": 2.6
    },
    {
-    "m": "Abl-noDiff",
+    "m": "Var-UCB1",
+    "n100": 19,
+    "n": 20,
+    "t95": "15k",
+    "t100": "176k",
+    "miss": 0.1,
+    "bugs": 11.8,
+    "deep": 2.8
+   },
+   {
+    "m": "Var-NearMiss",
     "n100": 18,
     "n": 20,
     "t95": "20k",
-    "t100": "243k",
+    "t100": "203k",
+    "miss": 0.1,
+    "bugs": 11.7,
+    "deep": 2.7
+   },
+   {
+    "m": "Abl-noDiff",
+    "n100": 17,
+    "n": 20,
+    "t95": "18k",
+    "t100": "170k",
     "miss": 0.1,
     "bugs": 11.7,
     "deep": 2.7
    },
    {
     "m": "Abl-noDeps",
-    "n100": 17,
+    "n100": 18,
     "n": 20,
-    "t95": "16k",
-    "t100": "176k",
+    "t95": "21k",
+    "t100": "215k",
     "miss": 0.1,
-    "bugs": 11.6,
-    "deep": 2.5
+    "bugs": 11.7,
+    "deep": 2.6
    },
    {
     "m": "Abl-noBandit",
-    "n100": 19,
+    "n100": 15,
     "n": 20,
-    "t95": "18k",
-    "t100": "184k",
-    "miss": 0.1,
-    "bugs": 11.6,
-    "deep": 2.6
+    "t95": "15k",
+    "t100": "203k",
+    "miss": 0.3,
+    "bugs": 11.5,
+    "deep": 2.5
    },
    {
     "m": "Abl-noPrefix",
-    "n100": 18,
+    "n100": 10,
     "n": 20,
-    "t95": "18k",
-    "t100": "203k",
+    "t95": "20k",
+    "t100": "–",
+    "miss": 0.5,
+    "bugs": 11.4,
+    "deep": 2.5
+   },
+   {
+    "m": "Proposed-v2",
+    "n100": 19,
+    "n": 20,
+    "t95": "20k",
+    "t100": "152k",
     "miss": 0.1,
-    "bugs": 11.5,
-    "deep": 2.6
+    "bugs": 11.6,
+    "deep": 2.5
    }
   ],
   "det": {
@@ -425,7 +518,7 @@
     "BUG_8": 20,
     "BUG_9": 1,
     "BUG_10": 0,
-    "BUG_11": 20,
+    "BUG_11": 19,
     "BUG_12": 20
    },
    "DirectFuzz": {
@@ -439,7 +532,7 @@
     "BUG_8": 20,
     "BUG_9": 0,
     "BUG_10": 0,
-    "BUG_11": 19,
+    "BUG_11": 20,
     "BUG_12": 20
    },
    "Uniform": {
@@ -451,8 +544,8 @@
     "BUG_6": 20,
     "BUG_7": 20,
     "BUG_8": 20,
-    "BUG_9": 17,
-    "BUG_10": 18,
+    "BUG_9": 18,
+    "BUG_10": 15,
     "BUG_11": 20,
     "BUG_12": 20
    },
@@ -465,8 +558,8 @@
     "BUG_6": 20,
     "BUG_7": 20,
     "BUG_8": 20,
-    "BUG_9": 14,
-    "BUG_10": 19,
+    "BUG_9": 16,
+    "BUG_10": 17,
     "BUG_11": 19,
     "BUG_12": 20
    }
@@ -474,43 +567,58 @@
   "stats": [
    {
     "m": "CRT",
-    "p": 2.991981957389033e-08,
-    "a12": 0.975
+    "p": 1.0535988555212771e-07,
+    "a12": 0.95
    },
    {
     "m": "RFUZZ",
-    "p": 2.991981957389033e-08,
-    "a12": 0.975
+    "p": 1.0535988555212771e-07,
+    "a12": 0.95
    },
    {
     "m": "DirectFuzz",
-    "p": 2.991981957389033e-08,
-    "a12": 0.975
+    "p": 1.0535988555212771e-07,
+    "a12": 0.95
    },
    {
     "m": "Uniform",
-    "p": 0.011417376260649132,
-    "a12": 0.735
+    "p": 0.1476564793822906,
+    "a12": 0.635
+   },
+   {
+    "m": "Var-UCB1",
+    "p": 0.8817032494795217,
+    "a12": 0.485
+   },
+   {
+    "m": "Var-NearMiss",
+    "p": 0.2790027703502447,
+    "a12": 0.60125
    },
    {
     "m": "Abl-noDiff",
-    "p": 0.005551576209689202,
-    "a12": 0.7575
+    "p": 0.6550586436843919,
+    "a12": 0.5425
    },
    {
     "m": "Abl-noDeps",
-    "p": 0.2912201874437963,
-    "a12": 0.59875
+    "p": 0.273060036754488,
+    "a12": 0.6025
    },
    {
     "m": "Abl-noBandit",
-    "p": 0.17619371485201418,
-    "a12": 0.62625
+    "p": 0.5417081515605092,
+    "a12": 0.5575
    },
    {
     "m": "Abl-noPrefix",
-    "p": 0.24465641804816995,
-    "a12": 0.60875
+    "p": 0.02368597255420991,
+    "a12": 0.7075
+   },
+   {
+    "m": "Proposed-v2",
+    "p": 0.8817087594707631,
+    "a12": 0.485
    }
   ],
   "bug_class": {
@@ -533,51 +641,63 @@
    "BUG_12"
   ],
   "wall": {
-   "CRT": 1.13,
-   "RFUZZ": 0.65,
-   "DirectFuzz": 0.66,
-   "Uniform": 0.77,
-   "Proposed": 0.52,
-   "Abl-noDiff": 0.79,
-   "Abl-noDeps": 0.6,
-   "Abl-noBandit": 0.65,
-   "Abl-noPrefix": 0.56
+   "CRT": 1.84,
+   "RFUZZ": 1.03,
+   "DirectFuzz": 1.07,
+   "Uniform": 1.37,
+   "Proposed": 0.89,
+   "Var-UCB1": 0.77,
+   "Var-NearMiss": 0.99,
+   "Abl-noDiff": 0.95,
+   "Abl-noDeps": 0.91,
+   "Abl-noBandit": 0.98,
+   "Abl-noPrefix": 1.05,
+   "Proposed-v2": 0.77
   },
   "tsim": {
-   "CRT": 0.17,
-   "RFUZZ": 0.15,
-   "DirectFuzz": 0.17,
-   "Uniform": 0.06,
-   "Proposed": 0.04,
-   "Abl-noDiff": 0.07,
-   "Abl-noDeps": 0.06,
-   "Abl-noBandit": 0.06,
-   "Abl-noPrefix": 0.06
+   "CRT": 0.13,
+   "RFUZZ": 0.14,
+   "DirectFuzz": 0.14,
+   "Uniform": 0.07,
+   "Proposed": 0.05,
+   "Var-UCB1": 0.04,
+   "Var-NearMiss": 0.05,
+   "Abl-noDiff": 0.05,
+   "Abl-noDeps": 0.05,
+   "Abl-noBandit": 0.05,
+   "Abl-noPrefix": 0.07,
+   "Proposed-v2": 0.03
   },
-  "holm_uniform": 0.034252128781947395
+  "holm_uniform": 0.2953129587645812
  },
  "uart": {
   "us_total": {
-   "CRT": 0.56,
-   "RFUZZ": 0.39,
-   "DirectFuzz": 0.42,
-   "Uniform": 0.54,
-   "Proposed": 0.53,
-   "Abl-noDiff": 0.59,
-   "Abl-noDeps": 0.51,
-   "Abl-noBandit": 0.66,
-   "Abl-noPrefix": 0.44
+   "CRT": 0.79,
+   "RFUZZ": 0.49,
+   "DirectFuzz": 0.53,
+   "Uniform": 0.82,
+   "Proposed": 0.83,
+   "Var-UCB1": 0.71,
+   "Var-NearMiss": 0.78,
+   "Abl-noDiff": 0.73,
+   "Abl-noDeps": 0.75,
+   "Abl-noBandit": 0.69,
+   "Abl-noPrefix": 0.64,
+   "Proposed-v2": 0.75
   },
   "us_sim": {
-   "CRT": 0.17,
-   "RFUZZ": 0.17,
-   "DirectFuzz": 0.18,
-   "Uniform": 0.14,
-   "Proposed": 0.14,
-   "Abl-noDiff": 0.15,
-   "Abl-noDeps": 0.15,
-   "Abl-noBandit": 0.16,
-   "Abl-noPrefix": 0.13
+   "CRT": 0.16,
+   "RFUZZ": 0.16,
+   "DirectFuzz": 0.17,
+   "Uniform": 0.15,
+   "Proposed": 0.17,
+   "Var-UCB1": 0.16,
+   "Var-NearMiss": 0.16,
+   "Abl-noDiff": 0.16,
+   "Abl-noDeps": 0.16,
+   "Abl-noBandit": 0.15,
+   "Abl-noPrefix": 0.15,
+   "Proposed-v2": 0.15
   },
   "bins": 65,
   "unreach": [
@@ -590,91 +710,121 @@
     "m": "CRT",
     "n100": 0,
     "n": 20,
-    "t95": "73k",
+    "t95": "85k",
     "t100": "–",
     "miss": 3.0,
-    "bugs": 9.0,
-    "deep": 3.0
+    "bugs": 8.9,
+    "deep": 1.9
    },
    {
     "m": "RFUZZ",
-    "n100": 1,
+    "n100": 0,
     "n": 20,
     "t95": "–",
     "t100": "–",
-    "miss": 5.0,
-    "bugs": 10.3,
-    "deep": 3.0
+    "miss": 4.4,
+    "bugs": 10.5,
+    "deep": 2.1
    },
    {
     "m": "DirectFuzz",
-    "n100": 1,
+    "n100": 0,
     "n": 20,
     "t95": "–",
     "t100": "–",
-    "miss": 4.8,
+    "miss": 4.0,
     "bugs": 10.4,
-    "deep": 3.1
+    "deep": 2.1
    },
    {
     "m": "Uniform",
-    "n100": 16,
+    "n100": 18,
     "n": 20,
-    "t95": "176k",
-    "t100": "334k",
-    "miss": 0.2,
+    "t95": "160k",
+    "t100": "309k",
+    "miss": 0.1,
     "bugs": 11.9,
-    "deep": 3.9
+    "deep": 2.9
    },
    {
     "m": "Proposed",
-    "n100": 18,
+    "n100": 20,
     "n": 20,
-    "t95": "128k",
-    "t100": "274k",
-    "miss": 0.2,
+    "t95": "125k",
+    "t100": "270k",
+    "miss": 0.0,
+    "bugs": 11.8,
+    "deep": 2.9
+   },
+   {
+    "m": "Var-UCB1",
+    "n100": 19,
+    "n": 20,
+    "t95": "108k",
+    "t100": "291k",
+    "miss": 0.1,
+    "bugs": 11.8,
+    "deep": 2.9
+   },
+   {
+    "m": "Var-NearMiss",
+    "n100": 20,
+    "n": 20,
+    "t95": "145k",
+    "t100": "253k",
+    "miss": 0.0,
     "bugs": 11.9,
-    "deep": 3.9
+    "deep": 2.9
    },
    {
     "m": "Abl-noDiff",
     "n100": 19,
     "n": 20,
-    "t95": "126k",
-    "t100": "221k",
+    "t95": "149k",
+    "t100": "245k",
     "miss": 0.1,
     "bugs": 12.0,
-    "deep": 4.0
+    "deep": 3.0
    },
    {
     "m": "Abl-noDeps",
-    "n100": 20,
+    "n100": 19,
     "n": 20,
-    "t95": "145k",
-    "t100": "220k",
-    "miss": 0.0,
+    "t95": "139k",
+    "t100": "259k",
+    "miss": 0.1,
     "bugs": 11.8,
-    "deep": 3.8
+    "deep": 2.9
    },
    {
     "m": "Abl-noBandit",
-    "n100": 19,
+    "n100": 20,
     "n": 20,
-    "t95": "161k",
-    "t100": "401k",
-    "miss": 0.1,
+    "t95": "137k",
+    "t100": "281k",
+    "miss": 0.0,
     "bugs": 11.9,
-    "deep": 4.0
+    "deep": 2.9
    },
    {
     "m": "Abl-noPrefix",
-    "n100": 17,
+    "n100": 20,
     "n": 20,
-    "t95": "190k",
-    "t100": "388k",
-    "miss": 0.3,
-    "bugs": 11.8,
-    "deep": 3.9
+    "t95": "143k",
+    "t100": "248k",
+    "miss": 0.0,
+    "bugs": 11.9,
+    "deep": 3.0
+   },
+   {
+    "m": "Proposed-v2",
+    "n100": 19,
+    "n": 20,
+    "t95": "143k",
+    "t100": "317k",
+    "miss": 0.1,
+    "bugs": 11.9,
+    "deep": 3.0
    }
   ],
   "det": {
@@ -690,30 +840,30 @@
     "BUG_9": 20,
     "BUG_10": 20,
     "BUG_11": 0,
-    "BUG_12": 20
+    "BUG_12": 19
    },
    "RFUZZ": {
-    "BUG_1": 13,
+    "BUG_1": 14,
     "BUG_2": 20,
     "BUG_3": 20,
-    "BUG_4": 18,
+    "BUG_4": 19,
     "BUG_5": 20,
     "BUG_6": 20,
     "BUG_7": 14,
     "BUG_8": 20,
     "BUG_9": 20,
     "BUG_10": 20,
-    "BUG_11": 1,
+    "BUG_11": 3,
     "BUG_12": 20
    },
    "DirectFuzz": {
-    "BUG_1": 15,
+    "BUG_1": 12,
     "BUG_2": 20,
     "BUG_3": 20,
-    "BUG_4": 18,
+    "BUG_4": 19,
     "BUG_5": 20,
     "BUG_6": 20,
-    "BUG_7": 14,
+    "BUG_7": 15,
     "BUG_8": 20,
     "BUG_9": 20,
     "BUG_10": 20,
@@ -745,50 +895,65 @@
     "BUG_8": 20,
     "BUG_9": 20,
     "BUG_10": 20,
-    "BUG_11": 18,
+    "BUG_11": 17,
     "BUG_12": 20
    }
   },
   "stats": [
    {
     "m": "CRT",
-    "p": 1.0535988555212771e-07,
-    "a12": 0.95
+    "p": 8.006545033944715e-09,
+    "a12": 1.0
    },
    {
     "m": "RFUZZ",
-    "p": 4.541331386826553e-07,
-    "a12": 0.9325
+    "p": 8.006545033944715e-09,
+    "a12": 1.0
    },
    {
     "m": "DirectFuzz",
-    "p": 1.2982079124648735e-06,
-    "a12": 0.915
+    "p": 8.006545033944715e-09,
+    "a12": 1.0
    },
    {
     "m": "Uniform",
-    "p": 0.30960666947598425,
-    "a12": 0.595
+    "p": 0.1555505435968249,
+    "a12": 0.6325
+   },
+   {
+    "m": "Var-UCB1",
+    "p": 0.7149798814655983,
+    "a12": 0.535
+   },
+   {
+    "m": "Var-NearMiss",
+    "p": 0.7971974192691748,
+    "a12": 0.525
    },
    {
     "m": "Abl-noDiff",
-    "p": 0.3103114622692137,
-    "a12": 0.405
+    "p": 0.5978625674290079,
+    "a12": 0.45
    },
    {
     "m": "Abl-noDeps",
-    "p": 0.03150913206512166,
-    "a12": 0.3
+    "p": 0.8604309737352772,
+    "a12": 0.4825
    },
    {
     "m": "Abl-noBandit",
-    "p": 0.23923554158311044,
-    "a12": 0.61
+    "p": 0.5978625674290079,
+    "a12": 0.55
    },
    {
     "m": "Abl-noPrefix",
-    "p": 0.10718141007174803,
-    "a12": 0.65
+    "p": 0.4734806277722057,
+    "a12": 0.4325
+   },
+   {
+    "m": "Proposed-v2",
+    "p": 0.4734806277722057,
+    "a12": 0.5675
    }
   ],
   "bug_class": {
@@ -801,38 +966,43 @@
    "BUG_7": "ưu tiên overrun/đọc",
    "BUG_8": "xóa cờ lỗi",
    "BUG_9": "stop bit thứ 2 (sâu)",
-   "BUG_10": "back-to-back baud cao (sâu)",
+   "BUG_10": "back-to-back baud cao",
    "BUG_11": "cấu hình trong cửa sổ start (sâu)",
    "BUG_12": "xóa cờ trùng lỗi mới (sâu)"
   },
   "deep": [
    "BUG_9",
-   "BUG_10",
    "BUG_11",
    "BUG_12"
   ],
   "wall": {
-   "CRT": 0.34,
-   "RFUZZ": 0.23,
-   "DirectFuzz": 0.25,
-   "Uniform": 0.21,
-   "Proposed": 0.19,
-   "Abl-noDiff": 0.17,
-   "Abl-noDeps": 0.12,
-   "Abl-noBandit": 0.26,
-   "Abl-noPrefix": 0.18
+   "CRT": 0.47,
+   "RFUZZ": 0.3,
+   "DirectFuzz": 0.32,
+   "Uniform": 0.3,
+   "Proposed": 0.25,
+   "Var-UCB1": 0.22,
+   "Var-NearMiss": 0.24,
+   "Abl-noDiff": 0.21,
+   "Abl-noDeps": 0.23,
+   "Abl-noBandit": 0.22,
+   "Abl-noPrefix": 0.19,
+   "Proposed-v2": 0.25
   },
   "tsim": {
-   "CRT": 0.1,
+   "CRT": 0.09,
    "RFUZZ": 0.1,
-   "DirectFuzz": 0.11,
-   "Uniform": 0.05,
+   "DirectFuzz": 0.1,
+   "Uniform": 0.06,
    "Proposed": 0.05,
-   "Abl-noDiff": 0.04,
-   "Abl-noDeps": 0.04,
-   "Abl-noBandit": 0.06,
-   "Abl-noPrefix": 0.05
+   "Var-UCB1": 0.05,
+   "Var-NearMiss": 0.05,
+   "Abl-noDiff": 0.05,
+   "Abl-noDeps": 0.05,
+   "Abl-noBandit": 0.05,
+   "Abl-noPrefix": 0.05,
+   "Proposed-v2": 0.05
   },
-  "holm_uniform": 0.30960666947598425
+  "holm_uniform": 0.2953129587645812
  }
 }

@@ -31,7 +31,7 @@ bandit phân bổ ngân sách giữa các toán tử sinh test, có rút ngắn 
 pip install -r requirements.txt         # cần thêm: verilator (>=5), iverilog, yosys
 # Lưu ý: dùng z3 của gói pip z3-solver. Bản z3 4.8.12 của apt (Ubuntu 24.04) bị treo ở bước BMC của FIFO.
 python core/exp_smoke.py cache 600000 5  # chạy nhanh (seed tinh chỉnh 100+)
-python core/exp_full.py 20 600000 "" 1000  # thí nghiệm chính (seed đánh giá 1000-1019)
+python core/exp_full.py 20 600000 "" 2000  # thí nghiệm chính (seed đánh giá 2000-2019; vòng v2 ở results/v2_seed1000)
 python core/summarize.py && python core/plots.py
 bash formal/run_formal.sh               # chứng minh bin unreachable
 ```

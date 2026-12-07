@@ -30,7 +30,7 @@ for ax, ip in zip(axs, IPS):
     def t100(m):
         return np.array([r["t100"][0] if r["t100"][0] is not None else B + 1 for r in d["runs"] if r["method"] == m])
     p = t100("Proposed")
-    for m in ["CRT", "Uniform", "RFUZZ", "DirectFuzz", "Abl-noDiff", "Abl-noDeps", "Abl-noBandit", "Abl-noPrefix"]:
+    for m in [x for x in ["CRT", "Uniform", "RFUZZ", "DirectFuzz", "Var-UCB1", "Var-NearMiss", "Abl-noDiff", "Abl-noDeps", "Abl-noBandit", "Abl-noPrefix", "Proposed-v2"] if any(r["method"] == x for r in d["runs"])]:
         q = t100(m)
         if np.array_equal(np.unique(np.r_[p, q]), [B + 1]): pv = 1.0
         else: pv = mannwhitneyu(p, q, alternative="two-sided").pvalue
@@ -45,8 +45,9 @@ print("\n".join(stat_lines))
 
 # Biểu đồ số seed đạt 100% của mọi phương pháp (Hình 5-2 của báo cáo)
 ALL = [("CRT", "CRT"), ("RFUZZ", "RFUZZ"), ("DirectFuzz", "DirectFuzz"), ("Uniform", "Uniform"), ("Proposed", "Đề xuất"),
-       ("Abl-noDiff", "−độ khó"), ("Abl-noDeps", "−phụ thuộc"), ("Abl-noBandit", "−bandit"), ("Abl-noPrefix", "−tiền tố")]
-fig, ax = plt.subplots(figsize=(10.5, 3.8))
+       ("Var-UCB1", "UCB1"), ("Var-NearMiss", "near-miss"),
+       ("Abl-noDiff", "−độ khó"), ("Abl-noDeps", "−phụ thuộc"), ("Abl-noBandit", "−bandit"), ("Abl-noPrefix", "−tiền tố"), ("Proposed-v2", "bản v2")]
+fig, ax = plt.subplots(figsize=(12.5, 3.8))
 for k, (ip, col) in enumerate(zip(IPS, ["#257de0", "#f47230", "#00b894"])):
     runs = json.load(open(os.path.join(R, f"{ip}.json")))["runs"]
     n = [sum(r["t100"][0] is not None for r in runs if r["method"] == m) for m, _ in ALL]

@@ -69,9 +69,18 @@ class Targeted:
     OPS = ["randknob", "knobopt", "mut_havoc", "mut_suffix"]
 
     def __init__(self, dut, ctx, rng, target="difficulty", frontier=True, use_deps=True,
-                 bandit=True, name="Proposed"):
+                 bandit=True, name="Proposed", selector="ts", depth_w=0.0, eta=0.0, use_val=True, mix=0.0):
+        """selector: 'ts' (Thompson sampling) | 'ucb' (UCB1) | 'greedy' (không bandit: chọn theo
+        trung bình hậu nghiệm, toán tử chọn đều).
+        depth_w : hệ số phạt theo độ sâu = số bước tới tổ tiên đã phủ gần nhất trên đồ thị phụ thuộc
+                  (0 = chỉ nhắm bin biên như bản cũ; 1 = không phạt).
+        eta     : thưởng một phần (near-miss) khi test đạt tiền điều kiện của mục tiêu mà chưa chạm nó."""
         self.dut, self.ctx, self.rng = dut, ctx, rng
         self.target, self.frontier, self.use_deps, self.bandit = target, frontier, use_deps, bandit
+        self.selector = selector if bandit else "greedy"
+        self.depth_w, self.eta, self.use_val = depth_w, eta, use_val
+        self.mix = mix   # xác suất dùng nguồn 'bin hiếm nhất đã phủ' thay cho tổ tiên trên đồ thị
+        self.nsel = 0
         self.name = name
         self.kn = list(dut.KNOBS)
         # thống kê knob: a[b][d][l] số test mức l chạm b; n[d][l] số test mức l
@@ -114,20 +123,42 @@ class Targeted:
         # Giá trị mở khóa: số bin chưa phủ phụ thuộc (bắc cầu) vào b. Lợi ích kỳ vọng của một
         # lần nhắm b = p_b x (1 + số bin được mở khóa). Bin khó nhưng là "cửa ngõ" vẫn được ưu tiên.
         allunc = set(x for x in self.ctx.bins if x not in cov)
+        self.nsel += 1
         best, bv = None, -1
         for b in unc:
-            pb = self.rng.beta(1, 1 + self.opp[b] / self.opp_scale)
-            val = 1 + (len(self.desc[b] & allunc) if self.use_deps else 0)
+            o = self.opp[b] / self.opp_scale
+            if self.selector == "ts":
+                pb = self.rng.beta(1, 1 + o)
+            elif self.selector == "ucb":     # UCB1 trên xác suất chạm: trung bình + độ bất định
+                pb = 1 / (2 + o) + np.sqrt(2 * np.log(self.nsel + 1) / (1 + self.tries[b]))
+            else:                            # tham lam, phá hòa ngẫu nhiên
+                pb = 1 / (2 + o) * (1 + 1e-6 * self.rng.random())
+            val = 1 + (len(self.desc[b] & allunc) if (self.use_deps and self.use_val) else 0)
             v = pb * val
+            if self.use_deps and self.depth_w < 1:
+                v *= self.depth_w ** self.depth(b)
             if v > bv: best, bv = b, v
         return best
+
+    def depth(self, b):
+        """Số bước từ b tới tổ tiên đã phủ gần nhất (0 nếu mọi tiền điều kiện đã phủ)."""
+        deps = self.dut.DEPS.get(b, [])
+        if all(p in self.ctx.covered for p in deps): return 0
+        q = deque([(b, 0)]); seen = {b}
+        while q:
+            x, d = q.popleft()
+            for p in self.dut.DEPS.get(x, []):
+                if p in self.ctx.covered: return d
+                if p not in seen: seen.add(p); q.append((p, d + 1))
+        return 6
 
     # ---- suy ra ràng buộc cho mục tiêu ----
     def knobs_for(self, b):
         src = [b]
-        if self.use_deps and self.ctx.hits[b] == 0:
+        anc = self.use_deps and not (self.mix and self.rng.random() < self.mix)
+        if anc and self.ctx.hits[b] == 0:
             src = ancestors_covered(b, self.dut.DEPS, self.ctx.covered) or [b]
-        if not self.use_deps and self.ctx.hits[b] == 0:
+        if not anc and self.ctx.hits[b] == 0:
             # không có đồ thị: dùng bin hiếm nhất đã phủ làm đại diện
             c = sorted(self.ctx.covered)   # sắp xếp để không phụ thuộc thứ tự băm của set (tái lập được)
             src = [min(c, key=lambda x: self.ctx.hits[x])] if c else [b]
@@ -145,9 +176,10 @@ class Targeted:
     # ---- toán tử ----
     def seed_for(self, b):
         cand = [b] if self.seeds.get(b) else []
+        anc = self.use_deps and not (self.mix and self.rng.random() < self.mix)
         if not cand:
             cand = [x for x in ancestors_covered(b, self.dut.DEPS, self.ctx.covered) if self.seeds.get(x)] \
-                if self.use_deps else []
+                if anc else []
         if not cand:
             pool = [x for x in self.seeds if self.seeds[x]]
             if not pool: return None
@@ -186,8 +218,12 @@ class Targeted:
         out = []; self.meta = []
         for _ in range(k):
             b = self.pick_target()
-            if self.bandit:
+            if self.selector == "ts":
                 op = int(np.argmax(self.rng.beta(self.op_s, self.op_f)))
+            elif self.selector == "ucb":
+                n = self.op_s + self.op_f - 2; N = n.sum()
+                mu = (self.op_s - 1) / np.maximum(n, 1e-9)
+                op = int(np.argmin(n)) if (n < 1).any() else int(np.argmax(mu + np.sqrt(2 * np.log(N) / n)))
             else:
                 op = int(self.rng.integers(len(self.OPS)))
             if b is None: op = 0
@@ -222,16 +258,22 @@ class Targeted:
             for x in sorted(h):   # thứ tự cố định: self.seeds giữ thứ tự chèn, ảnh hưởng tới chọn seed dự phòng
                 if len(self.seeds[x]) < 8: self.seeds[x].append((t, tr))
                 elif new and x in new: self.seeds[x][self.rng.integers(8)] = (t, tr)
-            ok = bool(new)
-            if ok: self.op_s[op] += 1
-            else: self.op_f[op] += 1
+            # thưởng: 1 nếu phủ bin mới; eta x tỉ lệ tiền điều kiện của mục tiêu đã đạt (near-miss)
+            if new: r = 1.0
+            elif self.eta > 0 and b is not None and self.dut.DEPS.get(b):
+                ds = self.dut.DEPS[b]; r = self.eta * sum(p in h for p in ds) / len(ds)
+            else: r = 0.0
+            self.op_s[op] += r; self.op_f[op] += 1 - r
 
 
 # ----------------------------------------------------------------------------
 class DirectFuzz:
-    """B3: directed graybox fuzzing kiểu DirectFuzz/RFUZZ (tái hiện rút gọn).
-    Corpus các test tăng coverage; năng lượng seed theo khoảng cách (đồ thị phụ thuộc)
-    tới các bin mục tiêu chưa phủ, lịch annealing như AFLGo; mutation mức bit/trường input."""
+    """B3/B4: directed graybox fuzzing kiểu DirectFuzz và coverage-guided kiểu RFUZZ (chuyển thể).
+    Corpus các test tăng functional coverage; mutation mức bit/khối/splice trên chuỗi input.
+    directed=False (RFUZZ): hàng đợi FIFO, năng lượng đều.
+    directed=True (DirectFuzz): hàng đợi ưu tiên theo khoảng cách trên đồ thị phụ thuộc (thay cho
+    khoảng cách module d_il vì IP tự viết ít module con), năng lượng annealing, fallback ngẫu nhiên
+    sau 10 lượt không tăng coverage."""
     name = "DirectFuzz"
 
     def __init__(self, dut, ctx, rng, n_init=20, directed=True):
@@ -242,6 +284,8 @@ class DirectFuzz:
         self.n_init = n_init
         self.dist = dep_distance(dut.DEPS, dut.BINS)
         self.meta = []
+        self.nfuzz = []; self.qpos = 0; self.cur = None; self.energy = 0
+        self.stall = 0; self.round_new = False
 
     def seed_distance(self, h):
         unc = [b for b in self.ctx.bins if b not in self.ctx.covered]
@@ -273,21 +317,41 @@ class DirectFuzz:
             t = np.concatenate([t[:c1], o[c2:]])[:2000]
         return t
 
+    # ---- lập lịch seed ----
+    # RFUZZ: hàng đợi FIFO, mỗi seed được năng lượng bằng nhau (E0 đột biến), seed mới vào cuối hàng.
+    # DirectFuzz: hàng đợi ưu tiên theo khoảng cách tới bin mục tiêu chưa phủ (gần trước, trong cùng
+    #   một lượt duyệt), năng lượng theo khoảng cách với lịch annealing; nếu 10 lượt lập lịch liên tiếp
+    #   không tăng coverage thì chuyển sang chọn seed ngẫu nhiên, năng lượng đều, cho tới khi tăng lại.
+    E0, STALL = 20, 10
+
+    def next_seed(self):
+        n = len(self.corpus)
+        if not self.directed:
+            i = self.qpos % n; self.qpos += 1
+            return i, self.E0
+        if self.stall >= self.STALL:
+            return int(self.rng.integers(n)), self.E0
+        ds = np.array([self.seed_distance(h) for _, h in self.corpus])
+        key = [(self.nfuzz[i], ds[i], self.rng.random()) for i in range(n)]
+        i = min(range(n), key=lambda x: key[x])
+        T = max(0.05, 1 - self.ctx.ntests / 3000)
+        dn = (ds[i] - ds.min()) / (np.ptp(ds) + 1e-9)
+        e = (1 - dn) * (1 - T) + 0.5 * T              # trong [0, 1]
+        return i, max(1, int(round(2 * self.E0 * e)))
+
     def propose(self, k):
         if len(self.corpus) < 1 or self.ctx.ntests < self.n_init:
             return [self.dut.gen(self.dut.DEFAULT, self.rng) for _ in range(k)]
-        if not self.directed:   # RFUZZ: chọn seed đều trong corpus, không khoảng cách
-            idx = self.rng.integers(len(self.corpus), size=k)
-            return [self.mutate(self.corpus[i][0]) for i in idx]
-        # năng lượng: 1/(1+d) pha trộn annealing với ngẫu nhiên đều
-        T = max(0.05, 1 - self.ctx.ntests / 3000)
-        ds = np.array([self.seed_distance(h) for _, h in self.corpus])
-        dn = (ds - ds.min()) / (np.ptp(ds) + 1e-9)
-        e = (1 - dn) * (1 - T) + 0.5 * T
-        p = e / e.sum()
-        idx = self.rng.choice(len(self.corpus), size=k, p=p)
-        return [self.mutate(self.corpus[i][0]) for i in idx]
+        out = []
+        while len(out) < k:
+            if self.energy <= 0:
+                if self.cur is not None:              # kết thúc một lượt lập lịch
+                    self.stall = 0 if self.round_new else self.stall + 1
+                self.cur, self.energy = self.next_seed(); self.nfuzz[self.cur] += 1; self.round_new = False
+            out.append(self.mutate(self.corpus[self.cur][0])); self.energy -= 1
+        return out
 
     def update(self, tests, hits):
         for t, h, new in zip(tests, hits, self._new):
-            if new: self.corpus.append((t, h))
+            if new:
+                self.corpus.append((t, h)); self.nfuzz.append(0); self.round_new = True

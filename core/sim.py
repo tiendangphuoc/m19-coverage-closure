@@ -1,5 +1,5 @@
 """Build Verilator theo DUT/biến thể lỗi và chạy batch stimulus."""
-import os, subprocess, tempfile, hashlib, time
+import os, subprocess, tempfile, hashlib, time, threading
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -26,8 +26,49 @@ def build(dut, top, bug=None):
     return exe
 
 
+_SERVERS = {}
+
+
+class Server:
+    """Tiến trình Verilator thường trú: gửi batch qua stdin, nhận trace qua stdout."""
+    def __init__(self, exe):
+        self.p = subprocess.Popen([exe, "--server"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0)
+
+    def _read(self, n):
+        buf = bytearray()
+        while len(buf) < n:
+            b = self.p.stdout.read(n - len(buf))
+            if not b: raise RuntimeError("Verilator server đóng bất ngờ")
+            buf += b
+        return bytes(buf)
+
+    def run(self, tests, nout):
+        parts = [np.uint32(len(tests)).tobytes()]
+        for t in tests:
+            t = np.asarray(t, dtype=np.uint32)
+            parts.append(np.uint32(len(t)).tobytes()); parts.append(t.tobytes())
+        # ghi stdin trong luồng riêng để tránh nghẽn khi bộ đệm stdout của server đầy
+        data = b"".join(parts)
+        def _w():
+            self.p.stdin.write(data); self.p.stdin.flush()
+        th = threading.Thread(target=_w); th.start()
+        out = []
+        for _ in tests:
+            nc = int(np.frombuffer(self._read(4), dtype=np.uint32)[0])
+            k = (nc + 1) * nout
+            out.append(np.frombuffer(self._read(4 * k), dtype=np.uint32).reshape(nc + 1, nout))
+        th.join()
+        return out
+
+
+MODE = os.environ.get("SIM_MODE", "server")   # server (thường trú) | file (mỗi batch một tiến trình)
+
+
 def run(exe, tests, nout):
     """tests: list mảng uint32 (input mỗi chu kỳ). Trả về list trace (nc+1, nout)."""
+    if MODE == "server":
+        if exe not in _SERVERS: _SERVERS[exe] = Server(exe)
+        return _SERVERS[exe].run(tests, nout)
     with tempfile.TemporaryDirectory() as td:
         fi, fo = os.path.join(td, "in.bin"), os.path.join(td, "out.bin")
         with open(fi, "wb") as f:

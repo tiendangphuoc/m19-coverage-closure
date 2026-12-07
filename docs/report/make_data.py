@@ -2,7 +2,7 @@
 import json, os, numpy as np
 from scipy.stats import mannwhitneyu
 R = "results"; out = {}
-M = ["CRT", "RFUZZ", "DirectFuzz", "Uniform", "Proposed", "Abl-noDiff", "Abl-noDeps", "Abl-noBandit", "Abl-noPrefix"]
+M = ["CRT", "RFUZZ", "DirectFuzz", "Uniform", "Proposed", "Var-UCB1", "Var-NearMiss", "Abl-noDiff", "Abl-noDeps", "Abl-noBandit", "Abl-noPrefix", "Proposed-v2"]
 for ip in ["fifo", "cache", "uart"]:
     d = json.load(open(f"{R}/{ip}.json")); runs = d["runs"]; B = d["budget"]
     deep = [k for k, v in d["bug_class"].items() if "sâu" in v]

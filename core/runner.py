@@ -6,17 +6,25 @@ from core import sim
 from methods import strategies as S
 
 
+# Cấu hình v3 (chốt trên seed tinh chỉnh 100-111 TRƯỚC khi chạy seed đánh giá 2000-2019, xem core/tune_v3.py):
+# đồ thị phụ thuộc dùng để chấm điểm mục tiêu (phạt độ sâu 0.5^d + giá trị mở khóa), ràng buộc học từ bin hiếm nhất đã phủ.
+P3 = dict(frontier=False, depth_w=0.5, mix=1.0)
+
+
 def make(method, dut, ctx, rng):
     if method == "CRT": return S.CRT(dut, ctx, rng)
     if method == "Uniform": return S.Targeted(dut, ctx, rng, target="uniform", bandit=False, name="Uniform")
     if method == "DirectFuzz": return S.DirectFuzz(dut, ctx, rng)
     if method == "RFUZZ": return S.DirectFuzz(dut, ctx, rng, directed=False)
-    if method == "Proposed": return S.Targeted(dut, ctx, rng)
-    if method == "Abl-noDiff": return S.Targeted(dut, ctx, rng, target="uniform", name=method)
+    if method == "Proposed": return S.Targeted(dut, ctx, rng, **P3)
+    if method == "Var-UCB1": return S.Targeted(dut, ctx, rng, name=method, selector="ucb", **P3)
+    if method == "Var-NearMiss": return S.Targeted(dut, ctx, rng, name=method, eta=0.3, **P3)
+    if method == "Abl-noDiff": return S.Targeted(dut, ctx, rng, target="uniform", name=method, **P3)
     if method == "Abl-noDeps": return S.Targeted(dut, ctx, rng, frontier=False, use_deps=False, name=method)
-    if method == "Abl-noBandit": return S.Targeted(dut, ctx, rng, bandit=False, name=method)
+    if method == "Abl-noBandit": return S.Targeted(dut, ctx, rng, bandit=False, name=method, **P3)
     if method == "Abl-noPrefix":
-        m = S.Targeted(dut, ctx, rng, name=method); m.prefix_cut = False; return m
+        m = S.Targeted(dut, ctx, rng, name=method, **P3); m.prefix_cut = False; return m
+    if method == "Proposed-v2": return S.Targeted(dut, ctx, rng, name=method)   # bản cũ (chỉ nhắm bin biên)
     raise ValueError(method)
 
 
