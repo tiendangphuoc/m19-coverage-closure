@@ -1,0 +1,18 @@
+digraph G { rankdir=TB; nodesep=0.4; ranksep=0.4; node [shape=box, style="rounded,filled", fillcolor="#eef4fc", color="#257de0", fontname="DejaVu Sans", fontsize=11]; edge [fontname="DejaVu Sans", fontsize=9, color="#555555"];
+ py [label="Python: chọn mục tiêu + bandit (methods/strategies.py)", fillcolor="#f5f5f5", color="#888888"];
+ subgraph cluster_uvm { label="Môi trường UVM (uvm/)"; fontname="DejaVu Sans"; fontsize=11; color="#257de0"; style="rounded";
+   seq [label="m19_file_seq\n(đọc stim.txt)"];
+   sqr [label="sequencer"]; drv [label="driver"];
+   mon [label="monitor"];
+   sb [label="scoreboard\n(mô hình tham chiếu SV)"];
+   cov [label="coverage\n(covergroup SV + bin theo tên)"];
+   tw [label="trace writer"];
+   {rank=same; seq; sqr; drv;}
+   {rank=same; sb; cov; tw;}
+ }
+ dut [label="DUT: FIFO / cache / UART", fillcolor="#fff3e8", color="#f47230"];
+ py -> seq [label="stim.txt"]; seq -> sqr -> drv; drv -> dut [label="input v"]; dut -> mon [label="output o0..o2"];
+ mon -> sb; mon -> cov; mon -> tw;
+ out [label="Kết quả trả về Python: bin đã phủ (cov.txt), lỗi (sb.txt), trace (trace.txt)", fillcolor="#f5f5f5", color="#888888"];
+ sb -> out; cov -> out; tw -> out;
+}

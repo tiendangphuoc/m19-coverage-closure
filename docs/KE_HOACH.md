@@ -7,7 +7,7 @@ Chọn mục tiêu (coverage bin còn thiếu) theo **độ khó đạt bin** v�
 
 ## Môi trường (toàn công cụ mở)
 - DUT: Verilog, mô phỏng Verilator 5 (nhanh) / Icarus (kiểm tra chéo).
-- Testbench: harness C++ + Python (scoreboard theo mô hình tham chiếu, coverage model định nghĩa bằng Python, cố định trước thí nghiệm). Thay cho UVM.
+- Testbench: harness C++ + Python (scoreboard theo mô hình tham chiếu, coverage model định nghĩa bằng Python, cố định trước thí nghiệm) cho thí nghiệm chính; thêm môi trường SystemVerilog/UVM (`uvm/`) có scoreboard và covergroup SV, được Python điều khiển (bổ sung 07/12).
 - Bin unreachable: chứng minh bằng formal (yosys-smtbmc, cover) hoặc lập luận, báo cáo riêng.
 
 ## 3 IP
@@ -36,7 +36,7 @@ Thời gian (chu kỳ mô phỏng + wall-clock) đạt 90/95/100% bin reachable;
 | M5 | 23–25/12 | Slide, dự phòng |
 
 ## Cắt gọn so với đề gốc
-- Không UVM/simulator thương mại: dùng Verilator + Python (cần xác nhận GVHD chấp nhận "môi trường mở tương đương").
+- UVM chạy trên Verilator 5.054 (mã nguồn mở), chưa chạy trên simulator thương mại.
 - IP tự viết, nhỏ, thay vì IP công nghiệp; lỗi cấy thủ công, không có lỗi thực.
 - B3 là bản tái hiện rút gọn ý tưởng DirectFuzz (không dùng mã gốc FIRRTL/RFUZZ).
 - Khảo sát tài liệu ở mức đủ đặt vị trí đóng góp, không survey đầy đủ.

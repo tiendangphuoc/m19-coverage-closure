@@ -69,8 +69,9 @@ Ví dụ một vài bin của FIFO 32 phần tử trong đồ án:
 | `pushpop_full_x8` | 8 chu kỳ liên tiếp push+pop khi đầy | rất khó |
 | `af_rise_cfg_31` | cờ almost-full bật lên khi ngưỡng cấu hình là 31 | khó: cần đúng cấu hình và đúng mức đầy |
 
-Trong SystemVerilog, bin được viết bằng `covergroup`/`coverpoint`/`cross`. Trong đồ án, coverage viết bằng Python
-(lý do ở phần 6.1), nhưng ý nghĩa giống hệt.
+Trong SystemVerilog, bin được viết bằng `covergroup`/`coverpoint`/`cross`. Đồ án có hai bản coverage giống hệt nhau:
+bản Python (`duts/<ip>/dut.py`, dùng cho thí nghiệm chính vì nhanh) và bản SystemVerilog trong môi trường UVM
+(`uvm/<ip>_cov.svh`, có covergroup thật). Hai bản được kiểm là cho cùng kết quả (phần 6.1b).
 
 ### 2.2 Coverage closure và "đuôi dài"
 
@@ -178,6 +179,30 @@ của FIFO bật khoảng 50% số chu kỳ, khiến FIFO không bao giờ đầ
 - Vì sao không dùng `covergroup` SystemVerilog? ModelSim bản Intel/Starter thường không hỗ trợ covergroup (cần Questa).
   Viết coverage một lần bằng Python thì mọi simulator dùng chung. **Điều này cần nói rõ khi báo cáo.**
 - Verilator rất nhanh (khoảng 100 nghìn chu kỳ trong 10 ms cho FIFO), nên chạy được hàng trăm lần thí nghiệm.
+
+### 6.1b Môi trường UVM (thư mục `uvm/`)
+
+UVM là "bộ khung" chuẩn công nghiệp để viết testbench bằng SystemVerilog. Thay vì một file testbench to, UVM chia
+thành các khối nhỏ, mỗi khối một việc:
+
+| Khối UVM | Việc của nó | Trong đồ án |
+|---|---|---|
+| sequence | quyết định áp input gì | `m19_file_seq` đọc file stimulus mà thuật toán Python sinh ra |
+| driver | đưa input vào chân DUT theo đúng nhịp clock | tự tạo clock, reset DUT trước mỗi test |
+| monitor | "nhìn" chân DUT mỗi chu kỳ, đóng gói thành transaction | lấy mẫu input + output trước cạnh lên |
+| scoreboard | so DUT với mô hình tham chiếu | viết lại mô hình tham chiếu Python bằng SV |
+| coverage collector | đếm bin đã phủ | covergroup SV + danh sách bin đúng tên coverage plan |
+
+Nói gọn: **thuật toán (bộ não) vẫn ở Python, còn "tay chân" kiểm chứng (áp input, kiểm tra, đo coverage) nằm trong UVM.**
+Python ghi stimulus ra file, UVM chạy, rồi UVM trả lại danh sách bin đã phủ cho Python chọn mục tiêu tiếp.
+
+Đã chạy thật trên Verilator 5.054 (bản mới, hỗ trợ UVM và covergroup) với thư viện UVM 2020:
+- cùng một bộ test, UVM và luồng Python cho trace giống từng bit, scoreboard báo lỗi ở đúng cùng chu kỳ, và cùng danh sách bin
+  (3 IP, bản đúng + 36 bản lỗi cấy);
+- cho phương pháp đề xuất điều khiển UVM: cả 3 IP đạt 100% coverage, đường coverage giống hệt khi chạy luồng gốc cùng seed;
+- UVM chậm hơn khoảng 15–70 lần, nên thí nghiệm 20 seed vẫn chạy trên luồng Python + Verilator.
+
+Chưa chạy trên Questa/VCS (simulator thương mại). **Khi bảo vệ, nói đúng như vậy.**
 
 ### 6.2 IP1: FIFO đồng bộ 32 phần tử
 
@@ -369,7 +394,8 @@ Trung thực về giới hạn là điểm cộng khi bảo vệ.
 3. **Đồ thị phụ thuộc do người viết coverage plan khai báo**, tốn công và có thể sai. (Hướng mở: tự học từ dữ liệu.)
 4. **RFUZZ/DirectFuzz là bản chuyển thể**, dùng functional coverage chứ không phải mux toggle, không dùng mã gốc.
    So với công cụ gốc có thể khác.
-5. **Không dùng UVM/covergroup**. Đây là môi trường mở tương đương, đề cho phép.
+5. **UVM mới chạy trên Verilator**, chưa chạy trên simulator thương mại. Thí nghiệm 20 seed chạy trên luồng Python (nhanh hơn);
+   luồng UVM chỉ được đối chiếu trên một số lần chạy (trùng kết quả), chưa chạy lại toàn bộ thí nghiệm.
 6. **20 seed** là ít cho các khác biệt nhỏ. Cần thêm seed để kết luận chắc về FIFO/UART.
 7. Đã có ba vòng đánh giá (seed 0–9, 1000–1019, 2000–2019); phương pháp được sửa sau mỗi vòng (tinh chỉnh trên seed riêng). Vẫn có nguy cơ phương pháp "hợp" với 3 IP này, và kết quả so với Uniform đổi IP giữa v2 (cache) và v3 (FIFO), nên chưa ổn định.
 8. Uniform-v3 được thêm sau khi xem kết quả vòng cuối.
@@ -382,10 +408,16 @@ Trung thực về giới hạn là điểm cộng khi bảo vệ.
 Code coverage đo cấu trúc code (dòng, nhánh), functional coverage đo tình huống theo đặc tả. 100% code coverage vẫn có thể chưa thử
 "push+pop khi đầy". M19 yêu cầu functional coverage do người dùng định nghĩa.
 
-**Q2. Vì sao không làm bằng UVM?**
-Đề cho phép "SystemVerilog/UVM hoặc môi trường mở tương đương". Em viết testbench SV cho ModelSim cùng luồng Python + Verilator.
-Coverage viết bằng Python vì ModelSim bản Intel/Starter thường không hỗ trợ covergroup, và để mọi simulator dùng chung một định nghĩa.
-Testbench SV mới được kiểm bằng Icarus (trace khớp từng bit với Verilator); cần tự chạy trên ModelSim trước khi nói là đã chạy.
+**Q2. Em có dùng UVM không? Sao thuật toán lại viết bằng Python?**
+Có. Thư mục `uvm/` là môi trường UVM gồm sequence, driver, monitor, scoreboard và covergroup cho 3 IP. Thuật toán chọn mục tiêu
+và bandit viết bằng Python vì cần thống kê và lưu trữ test linh hoạt; Python sinh stimulus ra file, sequence UVM đọc file đó và
+coverage của UVM được trả lại cho Python. Em đã chạy trên Verilator 5.054 + UVM 2020: kết quả trùng với luồng Python trên
+3 IP và 36 bản lỗi, và phương pháp đề xuất điều khiển UVM đóng 100% coverage. Thí nghiệm 20 seed chạy trên luồng Python vì
+nhanh hơn 15–70 lần. Em chưa chạy trên Questa.
+
+**Q2b. Vì sao có hai bản coverage (Python và SV)? Lỡ hai bản khác nhau thì sao?**
+Bản Python cho thí nghiệm nhanh, bản SV là covergroup chuẩn của UVM. `uvm/crosscheck_uvm.py` kiểm từng test, từng bin: hai bản
+phải ra cùng danh sách bin, nếu khác script báo lỗi.
 
 **Q3. Bin unreachable xử lý thế nào? Làm sao biết nó thật sự unreachable?**
 Chứng minh bằng k-induction (Yosys + Z3): base case và bước quy nạp đều PASS. Em có thử assertion sai để chắc công cụ không PASS bừa.
@@ -494,6 +526,7 @@ pip install -r requirements.txt            # cần verilator, iverilog, yosys (L
 python core/exp_smoke.py fifo 300000 3     # so sánh nhanh các phương pháp trên FIFO
 bash formal/run_formal.sh                  # chứng minh bin unreachable
 python tb/crosscheck.py icarus 10          # kiểm chéo testbench SV với Verilator
+python uvm/crosscheck_uvm.py 30            # kiểm chéo môi trường UVM (cần cài theo uvm/README.md)
 ```
 
 Trên Windows có ModelSim: dùng `tb/run_modelsim.do` (xem README). Nên mở `duts/fifo/fifo.v` và `duts/fifo/dut.py`

@@ -128,8 +128,8 @@ add(N("**Nhiệm vụ 2:** Thiết kế ba IP điều khiển bằng Verilog (FI
 add(N("**Nhiệm vụ 3:** Chứng minh các bin không thể đạt bằng phương pháp hình thức và báo cáo riêng.", "nv"));
 add(N("**Nhiệm vụ 4:** Cài đặt các phương pháp đối chứng (constrained-random, chọn mục tiêu đều, RFUZZ, DirectFuzz) và phương pháp đề xuất. Phương pháp đề xuất chọn mục tiêu theo độ khó và quan hệ phụ thuộc trạng thái, kết hợp bandit phân bổ ngân sách.", "nv"));
 add(N("**Nhiệm vụ 5:** Đánh giá trên cùng simulator, ngân sách và 20 seed: thời gian đạt ngưỡng coverage, bin còn thiếu, lỗi cấy phát hiện, chi phí học. Kèm kiểm định thống kê và ablation.", "nv"));
-add(N("**Nhiệm vụ 6:** Xây dựng testbench SystemVerilog dùng được cho ModelSim song song với luồng mã nguồn mở, và kiểm chéo với Verilator.", "nv"));
-add(P("**Giới hạn đề tài:** dùng môi trường mở (Python, Verilator, Icarus) thay cho UVM đầy đủ; testbench SystemVerilog viết cho ModelSim mới được kiểm bằng Icarus. IP do đồ án tự viết, kích thước nhỏ. Lỗi được cấy thủ công, không có lỗi thật. RFUZZ và DirectFuzz là bản tái hiện ý tưởng, không dùng mã nguồn gốc."));
+add(N("**Nhiệm vụ 6:** Xây dựng môi trường SystemVerilog/UVM (sequence, driver, monitor, scoreboard, covergroup) cho ba IP, để thuật toán sinh test điều khiển stimulus vào UVM; kèm testbench SystemVerilog đơn giản cho ModelSim. Kiểm chéo cả hai với luồng Verilator.", "nv"));
+add(P("**Giới hạn đề tài:** môi trường UVM được chạy trên simulator mã nguồn mở Verilator 5.054, chưa chạy trên simulator thương mại (Questa, VCS, Xcelium); thí nghiệm chính chạy trên luồng Python + Verilator vì nhanh hơn, còn luồng UVM được dùng để đối chiếu. Testbench SystemVerilog đơn giản cho ModelSim mới được kiểm bằng Icarus. IP do đồ án tự viết, kích thước nhỏ. Lỗi được cấy thủ công, không có lỗi thật. RFUZZ và DirectFuzz là bản tái hiện ý tưởng, không dùng mã nguồn gốc."));
 
 // ===== CHƯƠNG 2
 state.chapter = 2;
@@ -199,8 +199,14 @@ for (let i = 1; i <= 12; i++) { const k = `BUG_${i}`; bugRows.push([String(i), d
 add(table("Phân loại 36 lỗi cấy", ["#", "FIFO", "Cache", "UART"], bugRows, [8, 45, 45, 47], { size: 20, alignLeft: [1, 2, 3] }));
 add(H2("3.6 Testbench SystemVerilog cho ModelSim"));
 add(P("Để chạy được trên ModelSim, đồ án viết testbench tb_top.sv dùng chung cho ba IP. Mỗi IP có một file include mô tả cách nối chân. Testbench đọc file stimulus dạng văn bản do Python sinh: dòng đầu là số test, mỗi test gồm số chu kỳ và các word input. Mỗi test bắt đầu bằng reset 2 chu kỳ. Ở mỗi chu kỳ, testbench áp input, lấy mẫu output trước cạnh lên rồi tạo cạnh clock. Trace được ghi ở dạng nhị phân; bit X hoặc Z, ví dụ ô nhớ FIFO chưa ghi, được quy về 0 khi đọc. Script run_modelsim.do biên dịch và chạy ở chế độ dòng lệnh."));
-add(P("Functional coverage và scoreboard được cài trong Python và áp lên trace, thay cho covergroup. Có hai lý do. Thứ nhất, ModelSim bản Intel/Starter thường không hỗ trợ covergroup. Thứ hai, cách này giúp mọi simulator dùng chung đúng một định nghĩa coverage. Kiểm chéo trên Icarus Verilog 12 cho kết quả trace trùng khớp từng bit với luồng Verilator trên cả ba IP, ở bản đúng và ở cả 36 bản lỗi cấy. Tại thời điểm viết báo cáo, testbench này chưa được chạy trên ModelSim; việc đó cần được xác nhận trên máy có cài ModelSim."));
-add(H2("3.7 Chứng minh bin unreachable"));
+add(P("Functional coverage và scoreboard được cài trong Python và áp lên trace, thay cho covergroup. Có hai lý do. Thứ nhất, ModelSim bản Intel/Starter thường không hỗ trợ covergroup. Thứ hai, cách này giúp mọi simulator dùng chung đúng một định nghĩa coverage. Kiểm chéo trên Icarus Verilog 12 cho kết quả trace trùng khớp từng bit với luồng Verilator trên cả ba IP, ở bản đúng và ở cả 36 bản lỗi cấy. Tại thời điểm viết báo cáo, testbench này chưa được chạy trên ModelSim; việc đó cần được xác nhận trên máy có cài ModelSim. Phiên bản có covergroup và scoreboard SystemVerilog là môi trường UVM ở Mục 3.7."));
+add(H2("3.7 Môi trường SystemVerilog/UVM"));
+add(P("Ngoài luồng Python, đồ án xây dựng một môi trường UVM [11] đặt bên cạnh (thư mục uvm/), theo giả định là bổ sung chứ không thay thế luồng cũ. Thuật toán chọn mục tiêu và bandit vẫn viết bằng Python vì cần lưu corpus test và thống kê linh hoạt; phần áp stimulus, kiểm tra và đo coverage nằm trong UVM. Hình 3-2 là kiến trúc. Python ghi lô test ra file văn bản cùng định dạng với testbench ModelSim. Sequence m19_file_seq đọc file và gửi từng chu kỳ thành một transaction. Driver tự tạo clock, reset DUT trước mỗi test và áp word input. Monitor lấy mẫu input và output qua clocking block ngay trước cạnh lên, rồi gửi transaction ra analysis port tới ba thành phần: scoreboard, coverage collector và bộ ghi trace."));
+add(figure("uvm.png", "Kiến trúc môi trường UVM và cách thuật toán Python điều khiển", 150));
+add(P("Scoreboard của mỗi IP là mô hình tham chiếu chu kỳ viết lại bằng SystemVerilog từ mô hình Python, ghi chu kỳ lệch đầu tiên của từng test. Coverage collector của mỗi IP có các covergroup SystemVerilog (ví dụ cross giữa thao tác và vùng đầy của FIFO, trạng thái và chuyển trạng thái FSM của cache, khung truyền theo tốc độ baud và parity của UART), đồng thời đánh dấu bin theo đúng tên trong coverage plan (164, 66 và 65 bin). Danh sách bin này được trả về Python để thuật toán chọn mục tiêu tiếp, còn trace được ghi lại để dùng cho cơ chế cắt tiền tố. Bin unreachable không được đưa vào covergroup. Ngoài ra có test m19_rand_test dùng sequence ngẫu nhiên có ràng buộc thuần UVM, chạy được mà không cần Python."));
+add(P("Một chi tiết cần xử lý là mẫu cuối của mỗi test: harness Verilator gốc lấy mẫu này mà không tạo thêm cạnh clock. Nếu driver tạo thêm một cạnh, ô nhớ không reset (hàng đợi RX của UART) bị ghi khác và trace của các test sau lệch so với luồng gốc. Vì vậy monitor dùng một xung lấy mẫu riêng, trùng cạnh lên của clock ở mọi chu kỳ trừ mẫu cuối."));
+add(P("Môi trường được biên dịch bằng Verilator 5.054 [7], bản đầu tháng 11/2026, có hỗ trợ UVM và covergroup, với thư viện UVM IEEE 1800.2-2020 bản dành cho Verilator. Bản Verilator 5.020 dùng cho thí nghiệm chính không biên dịch được UVM. Mã viết theo chuẩn, nhưng chưa được thử trên Questa, VCS hay Xcelium. Kết quả kiểm chéo ở Mục 5.2."));
+add(H2("3.8 Chứng minh bin unreachable"));
 add(P("Mỗi bin nghi là unreachable được viết thành một assertion trong khối `ifdef FORMAL` của RTL, kèm một số bất biến phụ trợ (ví dụ count ≤ 32) để bước quy nạp hội tụ, và giả thiết bắt đầu từ reset. Luồng chứng minh dùng Yosys 0.33 [8] để chuyển RTL sang SMT-LIB2, sau đó yosys-smtbmc với Z3 chạy BMC và k-induction. Bảng 3-4 cho kết quả."));
 add(table("Kết quả chứng minh các bin unreachable",
   ["IP", "Bin", "Tính chất chứng minh", "BMC", "k-induction"],
@@ -219,7 +225,7 @@ state.chapter = 4;
 add(H1("4. Thiết kế và thực hiện phần mềm"));
 add(H2("4.1 Yêu cầu đặt ra cho phần mềm"));
 add(B("Mọi phương pháp dùng chung giao diện propose (sinh một lô test) và update (nhận coverage của lô vừa chạy), chạy trên cùng simulator và cùng ngân sách chu kỳ."));
-add(B("Định nghĩa coverage và scoreboard chỉ có một bản duy nhất, dùng chung cho Verilator, Icarus và testbench ModelSim."));
+add(B("Định nghĩa coverage và scoreboard dùng chung cho Verilator, Icarus và testbench ModelSim (bản Python). Môi trường UVM có bản SystemVerilog riêng, được kiểm tự động là cho cùng kết quả với bản Python ở từng test."));
 add(B("Kết quả tái lập được theo seed. Seed dùng để tinh chỉnh (từ 100 trở lên) tách khỏi seed đánh giá (2000–2019)."));
 add(B("Tốc độ đủ để chạy 3 IP × 12 cấu hình × 20 seed × 600.000 chu kỳ trong thời gian ngắn."));
 add(H2("4.2 Kiến trúc tổng quát"));
@@ -270,6 +276,7 @@ add(table("Môi trường và thiết lập thí nghiệm",
   ["Mục", "Giá trị"],
   [["Simulator chính", "Verilator 5.020 (biên dịch -O3), harness C++ chung"],
    ["Simulator kiểm chéo", "Icarus Verilog 12.0 (đã chạy); ModelSim qua tb/run_modelsim.do (chưa chạy)"],
+   ["Môi trường UVM", "Verilator 5.054 + UVM 1800.2-2020 (bản cho Verilator), +define+UVM_NO_DPI (đã chạy); Questa/VCS (chưa chạy)"],
    ["Formal", "Yosys 0.33, yosys-smtbmc, Z3 (gói z3-solver của pip)"],
    ["Phần mềm", "Python 3.13, NumPy 2.5, SciPy 1.18, Matplotlib"],
    ["Ngân sách", "600.000 chu kỳ mô phỏng mỗi lần chạy, lô 20 test"],
@@ -283,6 +290,8 @@ add(P("Vòng thứ hai (bản v2) được đánh giá trên seed 1000–1019 (l
 add(H2("5.2 Kiểm tra khung kiểm chứng"));
 add(B("Bản RTL đúng của ba IP không có sai lệch nào với mô hình tham chiếu trên các lô test kiểm tra."));
 add(B("Trace của Icarus trùng khớp từng bit với Verilator trên ba IP, cả bản đúng lẫn 36 bản lỗi cấy."));
+add(B("Môi trường UVM, với 30 test mỗi IP (nửa knob mặc định, nửa knob ngẫu nhiên) trên bản đúng và 36 bản lỗi cấy: trace do monitor UVM ghi trùng khớp từng bit với harness Verilator; scoreboard SystemVerilog báo đúng cùng chu kỳ lỗi như scoreboard Python; danh sách bin của coverage collector SystemVerilog trùng với coverage Python ở từng test (uvm/crosscheck_uvm.py, log ở results/uvm)."));
+add(B("Phương pháp đề xuất điều khiển môi trường UVM, dùng coverage do UVM trả về (seed 2000, ngân sách 600.000 chu kỳ): cả ba IP đạt 100% bin reachable, và đường coverage trùng hệt khi chạy cùng seed trên luồng gốc. Luồng UVM chậm hơn khoảng 15 đến 70 lần do mỗi lô test là một lần khởi động UVM, nên thí nghiệm 20 seed được chạy trên luồng gốc."));
 add(B("Bảy bin unreachable được chứng minh bằng k-induction (Bảng 3-4)."));
 add(H2("5.3 Kết quả đóng coverage"));
 add(P("Bảng 5-2 đến Bảng 5-4 tổng hợp kết quả của từng IP trên 20 seed đánh giá. Ô \"–\" nghĩa là trung vị không đạt được trong ngân sách, tức là quá nửa số seed không chạm ngưỡng đó."));
@@ -338,13 +347,13 @@ add(B("**Nhiệm vụ 1 và 2:** đã đọc ba bài tham khảo và xây dựng
 add(B("**Nhiệm vụ 3:** đã chứng minh 7 bin unreachable bằng k-induction và báo cáo riêng."));
 add(B("**Nhiệm vụ 4:** đã cài đặt 4 phương pháp đối chứng, phương pháp đề xuất, 2 biến thể bandit (UCB1, thưởng near-miss) và 4 biến thể ablation trên cùng một giao diện."));
 add(B(`**Nhiệm vụ 5:** đã đánh giá 3 IP × 12 cấu hình × 20 seed, có kiểm định thống kê. Phương pháp đề xuất đóng coverage ở ${row("fifo","Proposed").n100}/20, ${row("cache","Proposed").n100}/20 và ${row("uart","Proposed").n100}/20 seed, trong khi CRT, RFUZZ và DirectFuzz không đóng được ở seed nào. So với baseline Uniform, phương pháp tốt hơn có ý nghĩa thống kê trên FIFO và có xu hướng tốt hơn trên hai IP còn lại; nhưng trên cùng bộ máy, chọn mục tiêu đều (biến thể \"Bỏ độ khó\") cho kết quả ngang phương pháp đề xuất. Bandit và cắt tiền tố có đóng góp; điểm độ khó và đồ thị phụ thuộc chưa cho thấy đóng góp riêng.`));
-add(B("**Nhiệm vụ 6:** đã có testbench SystemVerilog viết cho ModelSim. Kết quả kiểm chéo trên Icarus trùng khớp từng bit với luồng Verilator; phần chạy trên ModelSim chưa được thực hiện."));
-add(P("**Ưu điểm:** khung kiểm chứng hoàn toàn mở và tái lập được. Phương pháp không cần biết trước bin unreachable mà tự giảm ưu tiên các bin này. Cơ chế tái dùng tiền tố không cần mô phỏng lại. **Khuyết điểm:** đồ thị phụ thuộc phải khai báo tay mà chưa cho thấy lợi ích riêng, quy mô IP còn nhỏ, testbench chưa được chạy trên ModelSim, và đóng góp riêng của từng thành phần chưa được khẳng định bằng thống kê."));
+add(B("**Nhiệm vụ 6:** đã có môi trường UVM cho ba IP, gồm scoreboard và covergroup SystemVerilog, do thuật toán Python điều khiển. Trên Verilator 5.054, kết quả của UVM trùng với luồng Python ở bản đúng và 36 bản lỗi, và phương pháp đề xuất đóng được coverage qua UVM. Môi trường chưa được chạy trên simulator thương mại. Testbench SystemVerilog đơn giản cho ModelSim mới được kiểm bằng Icarus."));
+add(P("**Ưu điểm:** khung kiểm chứng hoàn toàn mở và tái lập được. Phương pháp không cần biết trước bin unreachable mà tự giảm ưu tiên các bin này. Cơ chế tái dùng tiền tố không cần mô phỏng lại. **Khuyết điểm:** đồ thị phụ thuộc phải khai báo tay mà chưa cho thấy lợi ích riêng, quy mô IP còn nhỏ, môi trường UVM và testbench SystemVerilog chưa được chạy trên simulator thương mại, thí nghiệm 20 seed chưa được chạy lại trên luồng UVM, và đóng góp riêng của từng thành phần chưa được khẳng định bằng thống kê."));
 add(P("Qua đồ án, người thực hiện rút ra hai kinh nghiệm. Thứ nhất, cần tách seed tinh chỉnh khỏi seed đánh giá. Thứ hai, coverage cần được đánh giá cùng với khả năng phát hiện lỗi, vì coverage cao không tự động đồng nghĩa với phát hiện được nhiều lỗi hơn."));
 add(H2("6.2 Hướng phát triển"));
 add(B("Tự học đồ thị phụ thuộc từ trace: bin nào luôn xuất hiện trước bin nào."));
 add(B("Dùng BMC/SMT, mô hình đã có sẵn ở phần formal, để sinh tiền tố cho các bin khó, theo tinh thần của [3]."));
-add(B("Áp dụng cho IP lớn hơn như bộ điều khiển AXI hay cache nhiều cấp, và tích hợp vào môi trường UVM qua covergroup trên Questa."));
+add(B("Áp dụng cho IP lớn hơn như bộ điều khiển AXI hay cache nhiều cấp; chạy môi trường UVM trên Questa; giữ simulator UVM chạy thường trú giữa các lô để giảm chi phí khởi động."));
 add(B("Đánh giá bằng lỗi thật từ lịch sử sửa lỗi của các IP mã nguồn mở, tăng số seed và so sánh với mã nguồn gốc của RFUZZ và DirectFuzz."));
 
 // ===== TÀI LIỆU THAM KHẢO
@@ -360,6 +369,7 @@ const refs = [
   "[8] C. Wolf, \"Yosys Open SYnthesis Suite,\" https://yosyshq.net/yosys/.",
   "[9] A. Vargha, H. D. Delaney, \"A critique and improvement of the CL common language effect size statistics of McGraw and Wong,\" Journal of Educational and Behavioral Statistics, vol. 25, no. 2, pp. 101–132, 2000.",
   "[10] ICSLab, Trường ĐH Bách khoa – ĐHQG TP.HCM, \"Danh mục đề tài luận văn thạc sĩ 2026,\" đề tài M19.",
+  "[11] IEEE, \"IEEE Standard for Universal Verification Methodology Language Reference Manual,\" IEEE Std 1800.2-2020. Thư viện dùng trong đồ án: https://github.com/verilator/uvm.",
 ];
 refs.forEach((r) => add(new Paragraph({ children: [new TextRun(r)], alignment: AlignmentType.JUSTIFIED, indent: { left: mm(8), hanging: mm(8) } })));
 
@@ -370,6 +380,7 @@ add(P("Mã nguồn được lưu trong kho GitHub riêng của sinh viên (m19-c
 add(CODE(["duts/{fifo,cache,uart}/   RTL (.v), harness Verilator, dut.py: coverage, scoreboard, knob",
   "methods/strategies.py     CRT, Uniform, RFUZZ, DirectFuzz, phương pháp đề xuất",
   "core/                     runner, sim (Verilator/Icarus/ModelSim), bugeval, exp_full, plots",
+  "uvm/                      môi trường UVM: agent, scoreboard SV, covergroup SV, crosscheck_uvm.py",
   "tb/                       tb_top.sv, io_*.svh, run_modelsim.do, crosscheck.py",
   "formal/run_formal.sh      chứng minh bin unreachable",
   "results/                  kết quả JSON, SUMMARY.md, STATS.md, hình"]));
@@ -378,6 +389,8 @@ add(CODE(["python core/exp_full.py 20 600000 \"\" 2000      # thí nghiệm chí
   "python core/summarize.py && python core/plots.py",
   "bash formal/run_formal.sh",
   "python tb/crosscheck.py icarus 10",
+  "python uvm/crosscheck_uvm.py 30 --bugs          # cần UVM_HOME, UVM_VERILATOR",
+  "python uvm/run_closure_uvm.py fifo Proposed 2000 600000",
   "SIM_BACKEND=modelsim python core/exp_smoke.py uart 200000 3",
   "vsim -c -do \"do tb/run_modelsim.do fifo stim.txt trace.txt\""]));
 add(H2("B. Trích mã chọn mục tiêu"));
@@ -429,7 +442,7 @@ const pre = [
   new Paragraph({ children: [new TextRun("Sinh viên")], alignment: AlignmentType.RIGHT, indent: { right: mm(20) } }),
   new Paragraph({ style: "PreTitle", children: [new TextRun("TÓM TẮT ĐỒ ÁN")], pageBreakBefore: true }),
   P("Đóng functional coverage là một trong những công việc tốn kém nhất của kiểm chứng thiết kế, vì phần đuôi gồm các bin khó cần những tổ hợp cấu hình và trạng thái hiếm. Đồ án nghiên cứu câu hỏi của đề tài M19: chọn mục tiêu và thay đổi ràng buộc stimulus theo các bin còn thiếu có rút ngắn thời gian đóng coverage hay không."),
-  P("Đồ án xây dựng một khung kiểm chứng mở (Verilator, Icarus, Python, kèm testbench SystemVerilog cho ModelSim) cho ba IP điều khiển tự thiết kế: FIFO 32 phần tử có ngưỡng cấu hình, cache controller 2-way write-back và UART cấu hình được. Mỗi IP có scoreboard theo mô hình tham chiếu, coverage plan cố định (164, 66 và 65 bin) và 12 lỗi cấy giữ lại. Bảy bin unreachable được chứng minh bằng k-induction. Phương pháp đề xuất gồm ba thành phần: chọn bin mục tiêu bằng Thompson sampling theo điểm độ khó (xác suất đạt bin khi đã ở trạng thái tiền điều kiện, phạt theo độ sâu trên đồ thị phụ thuộc trạng thái) nhân với số bin được mở khóa; tái dùng tiền tố test cắt đúng tại chu kỳ đầu tiên chạm một bin nguồn đã phủ, tìm bằng tìm kiếm nhị phân trên trace; và bandit có chiết khấu phân bổ ngân sách giữa bốn toán tử sinh test."),
+  P("Đồ án xây dựng một khung kiểm chứng mở (Verilator, Icarus, Python), kèm môi trường SystemVerilog/UVM có scoreboard và covergroup do thuật toán điều khiển, cho ba IP điều khiển tự thiết kế: FIFO 32 phần tử có ngưỡng cấu hình, cache controller 2-way write-back và UART cấu hình được. Mỗi IP có scoreboard theo mô hình tham chiếu, coverage plan cố định (164, 66 và 65 bin) và 12 lỗi cấy giữ lại. Bảy bin unreachable được chứng minh bằng k-induction. Phương pháp đề xuất gồm ba thành phần: chọn bin mục tiêu bằng Thompson sampling theo điểm độ khó (xác suất đạt bin khi đã ở trạng thái tiền điều kiện, phạt theo độ sâu trên đồ thị phụ thuộc trạng thái) nhân với số bin được mở khóa; tái dùng tiền tố test cắt đúng tại chu kỳ đầu tiên chạm một bin nguồn đã phủ, tìm bằng tìm kiếm nhị phân trên trace; và bandit có chiết khấu phân bổ ngân sách giữa bốn toán tử sinh test."),
   P(`Trên 20 seed đánh giá với ngân sách 600.000 chu kỳ, constrained-random, RFUZZ và DirectFuzz (bản chuyển thể) không đóng được coverage ở seed nào, trong khi phương pháp đề xuất đạt 100% ở ${row("fifo","Proposed").n100}/20 (FIFO), ${row("cache","Proposed").n100}/20 (cache) và ${row("uart","Proposed").n100}/20 (UART) seed. Phương pháp cũng phát hiện các lỗi sâu mà ba phương pháp kia thường bỏ sót. So với baseline chọn mục tiêu ngẫu nhiên đều trong các bin biên (Uniform), phương pháp đề xuất đóng coverage nhanh hơn có ý nghĩa thống kê trên FIFO (p = ${fmtP(stat("fifo","Uniform").p)}) và có xu hướng nhanh hơn trên cache và UART; khác biệt này không đến từ điểm độ khó, vì chọn mục tiêu đều trên cùng bộ máy cho kết quả ngang. Ablation cho thấy bandit và cắt tiền tố có đóng góp, còn điểm độ khó và đồ thị phụ thuộc chưa cho thấy đóng góp riêng; hai biến thể UCB1 và thưởng near-miss không tốt hơn Thompson sampling.`),
   new Paragraph({ style: "PreTitle", children: [new TextRun("MỤC LỤC")], pageBreakBefore: true }),
   new TableOfContents("MỤC LỤC", { hyperlink: true, headingStyleRange: "1-2" }),
