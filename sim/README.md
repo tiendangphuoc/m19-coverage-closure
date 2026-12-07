@@ -11,7 +11,7 @@ học theo flow `sim/` của repo `ngominhchau24/softmax_proj`; mã ở đây vi
 source sim/setup.sh      # mỗi lần mở terminal mới
 cd sim
 make smoke               # ~1 phút, phải thấy TB_RESULT: PASS
-make full                # thí nghiệm chính, ~30 phút, kết quả ở results/local/
+make full                # thí nghiệm chính, ~15-30 phút, kết quả ở results/local/
 make tb-all              # testbench SV trên ModelSim cho 3 IP
 ```
 
@@ -98,12 +98,12 @@ Với mỗi IP (FIFO, cache, UART): build mô phỏng Verilator, chạy 20 test 
 trên bản đúng, chạy thử một lỗi cấy, rồi chạy phương pháp đề xuất với ngân sách nhỏ (100.000 chu kỳ). Đạt khi
 dòng cuối là `TB_RESULT: PASS`. Log: `sim/log/smoke.log`.
 
-### 4.2. Thí nghiệm chính: `make full` (khoảng 30 phút)
+### 4.2. Thí nghiệm chính: `make full` (khoảng 15-30 phút)
 
 Chạy đúng cấu hình trong báo cáo: 13 phương pháp × 20 seed đánh giá (2000-2019) × 3 IP, ngân sách 600.000 chu kỳ,
 kèm đánh giá 36 lỗi cấy; sau đó tổng hợp bảng và vẽ biểu đồ. Kết quả ghi vào **`results/local/`** (không ghi đè
 `results/` là số liệu đã đưa vào báo cáo), gồm `SUMMARY.md`, `STATS.md`, `coverage_curves.png` và `<ip>.json`.
-So `results/local/SUMMARY.md` với `results/SUMMARY.md` để thấy kết quả lặp lại được.
+So `results/local/SUMMARY.md` với `results/SUMMARY.md` để thấy kết quả lặp lại được (lần chạy thử ngày 07/12/2026 trên Ubuntu 24.04, 4 nhân: 16 phút, `SUMMARY.md`, `STATS.md` và cả 780 lần chạy trong JSON trùng hệt bản đã nộp).
 
 Đổi tham số khi cần:
 
