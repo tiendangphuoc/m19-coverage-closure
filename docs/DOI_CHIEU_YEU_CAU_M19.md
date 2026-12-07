@@ -18,10 +18,10 @@ Ký hiệu: ✅ đạt · ⚠️ đạt một phần · ❌ chưa làm
 | 11 | Coverage model cố định trước khi chạy | ✅ | Bins định nghĩa trong `duts/*/dut.py` trước thí nghiệm |
 | 12 | Bin không đạt được phải chứng minh và báo cáo riêng | ✅ | 7 bin unreachable chứng minh bằng BMC + k-induction (`formal/run_formal.sh`) |
 | 13 | Đánh giá lỗi tách khỏi coverage | ✅ | `core/bugeval.py` |
-| 14 | Ablation từng thành phần | ✅ | noDeps, noBandit, noPrefix…; kết quả phần lớn không có ý nghĩa thống kê, phụ thuộc IP |
+| 14 | Ablation từng thành phần | ⚠️ | noDeps, noBandit, noPrefix…; kết quả phần lớn không có ý nghĩa thống kê, phụ thuộc IP. Bản bỏ đồ thị phụ thuộc (noDeps) còn tốt hơn Đề xuất trên FIFO và UART (p ≈ 0,03) |
 | 15 | Kiểm định thống kê | ✅ | Mann–Whitney U, Vargha–Delaney A12 (`results/STATS.md`) |
 | 16 | Kiểm tra tính mới so với công bố gần nhất | ⚠️ | Mới đọc kỹ R64–R66 và vài bài liên quan, chưa khảo sát đầy đủ |
-| 17 | Kết quả chính | ⚠️ | Thắng rõ CRT/RFUZZ/DirectFuzz trên cả 3 IP. So với Uniform chỉ có ý nghĩa trên cache (p=0.012); FIFO p=0.083, UART p=0.23 |
+| 17 | Kết quả chính | ⚠️ | Thắng rõ CRT/RFUZZ/DirectFuzz trên cả 3 IP. So với Uniform chỉ có ý nghĩa trên cache (p=0.011); FIFO p=0.083, UART p=0.31 |
 
 ## Vì sao làm nhanh
 Phạm vi đã được thu gọn: IP nhỏ nên mỗi lần mô phỏng chỉ mất vài ms, toàn bộ pipeline chạy tự động. Phần tốn thời gian thật sự còn lại là bạn kiểm tra, hiểu và chạy lại.

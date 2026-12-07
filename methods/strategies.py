@@ -129,7 +129,7 @@ class Targeted:
             src = ancestors_covered(b, self.dut.DEPS, self.ctx.covered) or [b]
         if not self.use_deps and self.ctx.hits[b] == 0:
             # không có đồ thị: dùng bin hiếm nhất đã phủ làm đại diện
-            c = [x for x in self.ctx.covered]
+            c = sorted(self.ctx.covered)   # sắp xếp để không phụ thuộc thứ tự băm của set (tái lập được)
             src = [min(c, key=lambda x: self.ctx.hits[x])] if c else [b]
         s = src[self.rng.integers(len(src))]
         k = {}
@@ -219,7 +219,7 @@ class Targeted:
                 for d in self.kn:
                     li = self.dut.KNOBS[d].index(kn[d]); self.n[d][li] += 1
                     for x in h: self.a[x][d][li] += 1
-            for x in h:
+            for x in sorted(h):   # thứ tự cố định: self.seeds giữ thứ tự chèn, ảnh hưởng tới chọn seed dự phòng
                 if len(self.seeds[x]) < 8: self.seeds[x].append((t, tr))
                 elif new and x in new: self.seeds[x][self.rng.integers(8)] = (t, tr)
             ok = bool(new)

@@ -1,6 +1,6 @@
 # M19: Sinh stimulus hướng mục tiêu để đóng functional coverage
 
-Đồ án thạc sĩ (bản thu gọn, hạn 25/12/2026), đề tài M19 trong danh mục ICSLab.
+Đồ án 2 (đồ án môn học, bản thu gọn của đề tài M19 trong danh mục ICSLab, hạn 25/12/2026).
 
 **Câu hỏi:** chọn mục tiêu (coverage bin còn thiếu) theo độ khó và quan hệ phụ thuộc trạng thái, kết hợp
 bandit phân bổ ngân sách giữa các toán tử sinh test, có rút ngắn thời gian đóng coverage không?
@@ -15,7 +15,7 @@ bandit phân bổ ngân sách giữa các toán tử sinh test, có rút ngắn 
 | `tb/` | testbench SystemVerilog cho **ModelSim/Questa** (và Icarus), script `.do`, kiểm tra chéo |
 | `formal/` | chứng minh các bin unreachable bằng k-induction (yosys + yosys-smtbmc + z3) |
 | `results/` | kết quả JSON, `SUMMARY.md`, `STATS.md`, `coverage_curves.png` |
-| `docs/` | kế hoạch |
+| `docs/` | kế hoạch, related work, hướng dẫn hiểu đồ án, báo cáo (`docs/report/`: `make_data.py` gom số liệu, `build_report.js` sinh file Word) |
 
 ## Phương pháp đề xuất
 
@@ -29,6 +29,7 @@ bandit phân bổ ngân sách giữa các toán tử sinh test, có rút ngắn 
 
 ```bash
 pip install -r requirements.txt         # cần thêm: verilator (>=5), iverilog, yosys
+# Lưu ý: dùng z3 của gói pip z3-solver. Bản z3 4.8.12 của apt (Ubuntu 24.04) bị treo ở bước BMC của FIFO.
 python core/exp_smoke.py cache 600000 5  # chạy nhanh (seed tinh chỉnh 100+)
 python core/exp_full.py 20 600000 "" 1000  # thí nghiệm chính (seed đánh giá 1000-1019)
 python core/summarize.py && python core/plots.py
@@ -39,7 +40,7 @@ bash formal/run_formal.sh               # chứng minh bin unreachable
 
 Testbench `tb/tb_top.sv` đọc stimulus (text) do Python sinh và ghi trace; scoreboard và coverage chạy trong
 Python trên trace đó, nên kết quả trùng khớp từng bit với luồng Verilator (`python tb/crosscheck.py icarus`
-đã kiểm: 3 IP, golden và 36 mutant đều trùng).
+đã kiểm: 3 IP, golden và 36 mutant đều trùng). Luồng ModelSim chưa được chạy thử trên ModelSim thật.
 
 ```bash
 # chạy toàn bộ vòng lặp phương pháp bằng ModelSim (vlog/vsim trong PATH)

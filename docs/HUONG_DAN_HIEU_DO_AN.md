@@ -151,7 +151,7 @@ của FIFO bật khoảng 50% số chu kỳ, khiến FIFO không bao giờ đầ
 > 12 lỗi cấy giữ lại. Em đề xuất một phương pháp sinh stimulus có hướng, gồm 3 ý: (1) chọn bin mục tiêu theo xác suất đạt và
 > số bin nó mở khóa, (2) tái dùng phần đầu của test cũ đã đưa DUT tới trạng thái tiền điều kiện, (3) bandit phân bổ ngân sách
 > giữa các cách sinh test. So với constrained-random, RFUZZ và DirectFuzz, phương pháp đóng được coverage còn baseline thì không.
-> So với chọn mục tiêu ngẫu nhiên đều, phương pháp nhanh hơn có ý nghĩa thống kê trên cache (144k so với 244k chu kỳ, p = 0,012),
+> So với chọn mục tiêu ngẫu nhiên đều, phương pháp nhanh hơn có ý nghĩa thống kê trên cache (144k so với 244k chu kỳ, p = 0,011),
 > còn trên FIFO và UART nhanh hơn nhưng chưa có ý nghĩa thống kê."
 
 ---
@@ -171,7 +171,7 @@ của FIFO bật khoảng 50% số chu kỳ, khiến FIFO không bao giờ đầ
   bit 1 là pop, bit 2 là flush, bit 4–11 là dữ liệu...
 - Simulator chạy test và ghi **trace**: giá trị output (và vài tín hiệu nội bộ như trạng thái FSM) ở mỗi chu kỳ.
 - Python đọc trace để tính coverage và chạy scoreboard. Vì coverage và scoreboard đều nằm ở Python, **cùng một test cho
-  kết quả giống hệt nhau trên Verilator, Icarus và ModelSim**. Đã kiểm chéo: trace khớp từng bit trên 3 IP và 36 bản lỗi.
+  kết quả giống hệt nhau trên Verilator, Icarus và ModelSim**. Đã kiểm chéo Verilator với Icarus: trace khớp từng bit trên 3 IP và 36 bản lỗi (ModelSim chưa chạy thử).
 - Vì sao không dùng `covergroup` SystemVerilog? ModelSim bản Intel/Starter thường không hỗ trợ covergroup (cần Questa).
   Viết coverage một lần bằng Python thì mọi simulator dùng chung. **Điều này cần nói rõ khi báo cáo.**
 - Verilator rất nhanh (khoảng 100 nghìn chu kỳ trong 10 ms cho FIFO), nên chạy được hàng trăm lần thí nghiệm.
@@ -331,8 +331,8 @@ lúc đầu chưa chắc tốt lúc cuối).
 | IP | CRT | RFUZZ | DirectFuzz | Uniform | **Đề xuất** |
 |---|---|---|---|---|---|
 | FIFO: đạt 100% / chu kỳ tới 100% | 0/20 | 0/20 | 0/20 | 8/20 / không đạt | **13/20 / 484k** |
-| Cache | 0/20 | 0/20 | 0/20 | 17/20 / 244k | **19/20 / 144k** |
-| UART | 0/20 | 1/20 | 1/20 | 16/20 / 334k | **18/20 / 243k** |
+| Cache | 0/20 | 0/20 | 0/20 | 18/20 / 244k | **19/20 / 144k** |
+| UART | 0/20 | 1/20 | 1/20 | 16/20 / 334k | **18/20 / 274k** |
 
 Lỗi sâu: CRT, RFUZZ, DirectFuzz bỏ sót phần lớn lỗi sâu trên FIFO và cache (bắt khoảng 1/3). Uniform và Đề xuất bắt gần đủ.
 
@@ -350,17 +350,18 @@ Chạy ngẫu nhiên thì kết quả dao động. Chênh nhau một chút có t
 
 Đọc `STATS.md`:
 - Đề xuất so với CRT/RFUZZ/DirectFuzz: p ≤ 3e-5, A12 0,82–0,97. **Chắc chắn tốt hơn, hiệu ứng lớn**, trên cả 3 IP.
-- Đề xuất so với Uniform: cache p = 0,012, A12 = 0,73 (có ý nghĩa, hiệu ứng lớn). FIFO p = 0,08, A12 = 0,65 và UART p = 0,23, A12 = 0,61:
+- Đề xuất so với Uniform: cache p = 0,011, A12 = 0,73 (có ý nghĩa, hiệu ứng lớn). FIFO p = 0,08, A12 = 0,65 và UART p = 0,31, A12 = 0,59:
   **nhanh hơn nhưng chưa đủ bằng chứng**.
-- Ablation: hầu hết p > 0,05. Mỗi thành phần đóng góp nhỏ và phụ thuộc IP. Trên FIFO, bản bỏ đồ thị phụ thuộc còn tốt ngang
-  hoặc hơn (16/20 đạt 100%).
+- Ablation: hầu hết p > 0,05. Mỗi thành phần đóng góp nhỏ và phụ thuộc IP. Riêng bản bỏ đồ thị phụ thuộc còn **tốt hơn**
+  Đề xuất trên FIFO (19/20 đạt 100%, p = 0,034) và UART (20/20, p = 0,032). Phải nói thẳng điều này khi bảo vệ: phần đồ thị
+  phụ thuộc chưa cho thấy lợi ích.
 
 ### 8.6 Nên nói gì, không nên nói gì
 
 | Được nói | Không được nói |
 |---|---|
 | "Chọn mục tiêu + sinh có cấu trúc đóng coverage, còn CRT và fuzzing mức bit thì không" | "Phương pháp tốt hơn mọi phương pháp" |
-| "Trên cache, nhanh hơn uniform 1,7 lần (p = 0,012)" | "Nhanh hơn uniform trên cả 3 IP" (FIFO và UART chưa có ý nghĩa) |
+| "Trên cache, nhanh hơn uniform 1,7 lần (p = 0,011)" | "Nhanh hơn uniform trên cả 3 IP" (FIFO và UART chưa có ý nghĩa) |
 | "Đóng góp từng thành phần nhỏ, phụ thuộc IP, ablation chưa chứng minh từng phần riêng lẻ" | "Cả 3 thành phần đều cần thiết" |
 | "Coverage cao hơn đi kèm bắt nhiều lỗi sâu hơn **so với CRT**" | "Coverage cao hơn nghĩa là bắt lỗi tốt hơn" (đề M19 nhắc rõ điều này không tự động đúng) |
 
@@ -377,7 +378,7 @@ Trung thực về giới hạn là điểm cộng khi bảo vệ.
    So với công cụ gốc có thể khác.
 5. **Không dùng UVM/covergroup**. Đây là môi trường mở tương đương, đề cho phép.
 6. **20 seed** là ít cho các khác biệt nhỏ. Cần thêm seed để kết luận chắc về FIFO/UART.
-7. Phương pháp đã được tinh chỉnh vài vòng (trên seed riêng). Vẫn có nguy cơ thiết kế phương pháp "hợp" với 3 IP này.
+7. Phương pháp đã được tinh chỉnh vài vòng (trên seed riêng), và đã có một vòng đánh giá sơ bộ trên seed 0–9 (`results/v1`) trước vòng cuối. Vẫn có nguy cơ thiết kế phương pháp "hợp" với 3 IP này.
 
 ---
 
@@ -388,9 +389,9 @@ Code coverage đo cấu trúc code (dòng, nhánh), functional coverage đo tìn
 "push+pop khi đầy". M19 yêu cầu functional coverage do người dùng định nghĩa.
 
 **Q2. Vì sao không làm bằng UVM?**
-Đề cho phép "SystemVerilog/UVM hoặc môi trường mở tương đương". Em làm testbench SV chạy trên ModelSim cùng luồng Python + Verilator.
-Coverage viết bằng Python vì ModelSim bản em có không hỗ trợ covergroup, và để mọi simulator dùng chung một định nghĩa. Hai luồng
-cho trace khớp từng bit.
+Đề cho phép "SystemVerilog/UVM hoặc môi trường mở tương đương". Em viết testbench SV cho ModelSim cùng luồng Python + Verilator.
+Coverage viết bằng Python vì ModelSim bản Intel/Starter thường không hỗ trợ covergroup, và để mọi simulator dùng chung một định nghĩa.
+Testbench SV mới được kiểm bằng Icarus (trace khớp từng bit với Verilator); cần tự chạy trên ModelSim trước khi nói là đã chạy.
 
 **Q3. Bin unreachable xử lý thế nào? Làm sao biết nó thật sự unreachable?**
 Chứng minh bằng k-induction (Yosys + Z3): base case và bước quy nạp đều PASS. Em có thử assertion sai để chắc công cụ không PASS bừa.

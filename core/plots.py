@@ -42,3 +42,19 @@ fig.suptitle("Đường đóng coverage: trung vị và khoảng tứ phân vị
 fig.tight_layout(); fig.savefig(os.path.join(R, "coverage_curves.png"), dpi=160)
 open(os.path.join(R, "STATS.md"), "w").write("\n".join(stat_lines) + "\n")
 print("\n".join(stat_lines))
+
+# Biểu đồ số seed đạt 100% của mọi phương pháp (Hình 5-2 của báo cáo)
+ALL = [("CRT", "CRT"), ("RFUZZ", "RFUZZ"), ("DirectFuzz", "DirectFuzz"), ("Uniform", "Uniform"), ("Proposed", "Đề xuất"),
+       ("Abl-noDiff", "−độ khó"), ("Abl-noDeps", "−phụ thuộc"), ("Abl-noBandit", "−bandit"), ("Abl-noPrefix", "−tiền tố")]
+fig, ax = plt.subplots(figsize=(10.5, 3.8))
+for k, (ip, col) in enumerate(zip(IPS, ["#257de0", "#f47230", "#00b894"])):
+    runs = json.load(open(os.path.join(R, f"{ip}.json")))["runs"]
+    n = [sum(r["t100"][0] is not None for r in runs if r["method"] == m) for m, _ in ALL]
+    ax.bar(np.arange(len(ALL)) + (k - 1) * 0.27, n, 0.25, color=col, label=ip.upper())
+ax.set_xticks(np.arange(len(ALL))); ax.set_xticklabels([lab for _, lab in ALL])
+ax.set_yticks(range(0, 21, 5)); ax.set_ylabel("Số seed đạt 100% (trên 20)"); ax.grid(axis="y", color="#e5e5e5", lw=0.8)
+ax.set_axisbelow(True); ax.legend(frameon=False, loc="upper left", ncol=3)
+FIG = os.path.join(os.path.dirname(R), "docs", "report", "fig")
+if os.path.isdir(FIG):
+    fig.tight_layout(); fig.savefig(os.path.join(FIG, "seeds100.png"), dpi=160)
+    import shutil; shutil.copy(os.path.join(R, "coverage_curves.png"), os.path.join(FIG, "coverage_curves.png"))

@@ -30,7 +30,18 @@ for ip in ["fifo", "cache", "uart"]:
         st.append(dict(m=m, p=float(pv), a12=float(a12)))
     wall = {m: round(float(np.mean([r["wall"] for r in runs if r["method"] == m])), 2) for m in M}
     tsim = {m: round(float(np.mean([r["t_sim"] for r in runs if r["method"] == m])), 2) for m in M}
-    out[ip] = dict(bins=d["bins"], unreach=d["unreachable"], reach=runs[0]["reach"], rows=rows, det=det, stats=st,
+    # chi phí theo chu kỳ mô phỏng (µs/chu kỳ): các lần chạy dừng sớm khi đóng coverage nên không so trực tiếp wall-time
+    def per_cycle(m, key):
+        rs = [r for r in runs if r["method"] == m]
+        return round(1e6 * sum(key(r) for r in rs) / sum(r["curve"][-1][0] for r in rs), 2)
+    us_total = {m: per_cycle(m, lambda r: r["wall"]) for m in M}
+    us_sim = {m: per_cycle(m, lambda r: r["t_sim"]) for m in M}
+    # hiệu chỉnh Holm cho 3 so sánh chính (Đề xuất so với Uniform trên 3 IP) được tính ở cuối
+    out[ip] = dict(us_total=us_total, us_sim=us_sim, bins=d["bins"], unreach=d["unreachable"], reach=runs[0]["reach"], rows=rows, det=det, stats=st,
                    bug_class=d["bug_class"], deep=deep, wall=wall, tsim=tsim)
+pu = sorted((next(x["p"] for x in out[ip]["stats"] if x["m"] == "Uniform"), ip) for ip in out)
+adj = 0.0
+for i, (pv, ip) in enumerate(pu):
+    adj = max(adj, min(1.0, (len(pu) - i) * pv)); out[ip]["holm_uniform"] = adj
 json.dump(out, open("docs/report/data.json", "w"), ensure_ascii=False, indent=1)
 for ip in out: print(ip, out[ip]["wall"]["Proposed"], out[ip]["tsim"]["Proposed"], out[ip]["wall"]["Uniform"], out[ip]["det"]["Proposed"])
