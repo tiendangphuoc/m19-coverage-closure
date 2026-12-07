@@ -202,6 +202,12 @@ Python ghi stimulus ra file, UVM chạy, rồi UVM trả lại danh sách bin đ
 - cho phương pháp đề xuất điều khiển UVM: cả 3 IP đạt 100% coverage, đường coverage giống hệt khi chạy luồng gốc cùng seed;
 - UVM chậm hơn khoảng 15–70 lần, nên thí nghiệm 20 seed vẫn chạy trên luồng Python + Verilator.
 
+Ba yêu cầu tối thiểu đều có trong UVM:
+1. **Scoreboard**: `uvm/<ip>_sb.svh`, so từng chu kỳ với mô hình tham chiếu.
+2. **Coverage cố định trước thí nghiệm**: covergroup SV là bản dịch của coverage plan đã đóng băng trong `duts/<ip>/dut.py`,
+   không đổi bin nào (script kiểm hai bản trùng nhau). Lưu ý trung thực: mã SV viết sau thí nghiệm, nhưng bin thì không đổi.
+3. **Lỗi cấy giữ lại**: dùng đúng 36 lỗi `BUG_1..BUG_12`, chỉ để đánh giá.
+
 Chưa chạy trên Questa/VCS (simulator thương mại). **Khi bảo vệ, nói đúng như vậy.**
 
 ### 6.2 IP1: FIFO đồng bộ 32 phần tử

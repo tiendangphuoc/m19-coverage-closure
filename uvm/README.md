@@ -43,13 +43,22 @@ Ghi chú thiết kế:
 - Mẫu cuối của mỗi test được lấy bằng xung `smp` không kèm cạnh clock, để DUT không đổi trạng thái (giống harness Verilator gốc). Nếu thêm một cạnh clock, bộ nhớ không reset (FIFO RX của UART) sẽ khác và trace lệch.
 - Covergroup và danh sách bin theo tên được lấy mẫu từ cùng các giá trị. Phần được đối chiếu tự động với Python là **danh sách bin theo tên**; phần trăm covergroup chỉ in ra trong log UVM.
 
+## Ba yêu cầu tối thiểu
+
+| Yêu cầu | Đáp ứng thế nào |
+|---|---|
+| Testbench có scoreboard | `<ip>_sb.svh`: mô hình tham chiếu SV so từng chu kỳ, ghi chu kỳ lệch đầu tiên của mỗi test (`+SB=`) |
+| Coverage cố định trước thí nghiệm | `<ip>_cov.svh` là bản dịch sang SV của coverage plan đã đóng băng trong `duts/<ip>/dut.py` (164/66/65 bin). Không thêm, bớt hay đổi bin; `crosscheck_uvm.py` kiểm hai bản trùng nhau ở từng test. Bản SV được viết ngày 07/12, sau các vòng thí nghiệm, nên cam kết là "bin không đổi", không phải "mã SV viết trước" |
+| Bộ lỗi cấy giữ lại để đánh giá | dùng chính 36 lỗi `BUG_1..BUG_12` trong RTL (`+define+BUG_n` khi biên dịch, `build_uvm(ip, bug)`); chỉ dùng để đánh giá, không dùng khi xây dựng/tinh chỉnh |
+
 ## Đã chạy thật những gì (ngày 07/12/2026)
 
 Môi trường: Verilator **5.054** (tự biên dịch từ mã nguồn), UVM **1800.2-2020 3.1** bản cho Verilator
 (`github.com/verilator/uvm`, commit `656f20d`), `+define+UVM_NO_DPI`. Log ở `results/uvm/`.
 
 1. `crosscheck_uvm.py 30 --bugs`: 3 IP × (bản đúng + 12 bản lỗi cấy) × 30 test. Kết quả ở `results/uvm/crosscheck_uvm.log`:
-   trace UVM trùng từng bit với Verilator gốc, scoreboard SV báo đúng chu kỳ lỗi như Python, danh sách bin SV trùng Python ở từng test.
+   trace UVM trùng từng bit với Verilator gốc, scoreboard SV báo đúng chu kỳ lỗi như Python, danh sách bin SV trùng Python ở từng test (39/39 biến thể).
+   30 test này kích hoạt 29/36 lỗi cấy; 7 lỗi còn lại (FIFO 6, 9, 10; cache 9, 10, 11; UART 11) không bị kích hoạt nên chỉ kiểm được là hai scoreboard cùng báo không lỗi.
 2. `run_closure_uvm.py <ip> Proposed 2000 600000`: phương pháp đề xuất điều khiển UVM, coverage lấy từ collector SV.
    Cả 3 IP đạt 100% bin reachable, đường coverage **trùng hệt** khi chạy trên luồng gốc với cùng seed (`results/uvm/closure_uvm.log`).
    Chậm hơn luồng gốc khoảng 15 đến 70 lần (mỗi lô là một lần khởi động UVM).

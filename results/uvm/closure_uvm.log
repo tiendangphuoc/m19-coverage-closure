@@ -1,0 +1,9 @@
+fifo Proposed seed 2000 [uvm      ] phủ 161.0/161 bin reachable, đạt 100% tại 265266 chu kỳ, 277968 chu kỳ, 340 test, 13.6s (mô phỏng 13.4s)
+fifo Proposed seed 2000 [verilator] phủ 161.0/161 bin reachable, đạt 100% tại 265266 chu kỳ, 277968 chu kỳ, 340 test, 0.5s (mô phỏng 0.0s)
+Đường coverage UVM == Verilator gốc (cùng seed): True
+cache Proposed seed 2000 [uvm      ] phủ 64.0/64 bin reachable, đạt 100% tại 198008 chu kỳ, 201203 chu kỳ, 160 test, 9.9s (mô phỏng 9.4s)
+cache Proposed seed 2000 [verilator] phủ 64.0/64 bin reachable, đạt 100% tại 198008 chu kỳ, 201203 chu kỳ, 160 test, 0.6s (mô phỏng 0.0s)
+Đường coverage UVM == Verilator gốc (cùng seed): True
+uart Proposed seed 2000 [uvm      ] phủ 63.0/63 bin reachable, đạt 100% tại 280711 chu kỳ, 292711 chu kỳ, 100 test, 14.0s (mô phỏng 13.9s)
+uart Proposed seed 2000 [verilator] phủ 63.0/63 bin reachable, đạt 100% tại 280711 chu kỳ, 292711 chu kỳ, 100 test, 0.2s (mô phỏng 0.0s)
+Đường coverage UVM == Verilator gốc (cùng seed): True
