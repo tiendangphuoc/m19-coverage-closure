@@ -22,7 +22,8 @@
    "Abl-noDeps": 1.82,
    "Abl-noBandit": 2.12,
    "Abl-noPrefix": 1.43,
-   "Proposed-v2": 1.95
+   "Proposed-v2": 1.95,
+   "Uniform-v3": 1.82
   },
   "us_sim": {
    "CRT": 0.21,
@@ -36,7 +37,8 @@
    "Abl-noDeps": 0.17,
    "Abl-noBandit": 0.16,
    "Abl-noPrefix": 0.15,
-   "Proposed-v2": 0.15
+   "Proposed-v2": 0.15,
+   "Uniform-v3": 0.18
   },
   "bins": 164,
   "unreach": [
@@ -162,6 +164,16 @@
     "n": 20,
     "t95": "143k",
     "t100": "486k",
+    "miss": 0.7,
+    "bugs": 12.0,
+    "deep": 3.0
+   },
+   {
+    "m": "Uniform-v3",
+    "n100": 8,
+    "n": 20,
+    "t95": "137k",
+    "t100": "–",
     "miss": 0.7,
     "bugs": 12.0,
     "deep": 3.0
@@ -294,6 +306,11 @@
     "m": "Proposed-v2",
     "p": 0.08757126034980853,
     "a12": 0.6575
+   },
+   {
+    "m": "Uniform-v3",
+    "p": 0.0021349944285815573,
+    "a12": 0.7775
    }
   ],
   "bug_class": {
@@ -327,7 +344,8 @@
    "Abl-noDeps": 0.79,
    "Abl-noBandit": 1.09,
    "Abl-noPrefix": 0.71,
-   "Proposed-v2": 0.95
+   "Proposed-v2": 0.95,
+   "Uniform-v3": 0.98
   },
   "tsim": {
    "CRT": 0.13,
@@ -341,7 +359,8 @@
    "Abl-noDeps": 0.07,
    "Abl-noBandit": 0.08,
    "Abl-noPrefix": 0.07,
-   "Proposed-v2": 0.07
+   "Proposed-v2": 0.07,
+   "Uniform-v3": 0.1
   },
   "holm_uniform": 0.0043887508879867435
  },
@@ -368,7 +387,8 @@
    "Abl-noDeps": 3.32,
    "Abl-noBandit": 3.33,
    "Abl-noPrefix": 2.62,
-   "Proposed-v2": 3.87
+   "Proposed-v2": 3.87,
+   "Uniform-v3": 3.12
   },
   "us_sim": {
    "CRT": 0.22,
@@ -382,7 +402,8 @@
    "Abl-noDeps": 0.18,
    "Abl-noBandit": 0.16,
    "Abl-noPrefix": 0.16,
-   "Proposed-v2": 0.16
+   "Proposed-v2": 0.16,
+   "Uniform-v3": 0.19
   },
   "bins": 66,
   "unreach": [
@@ -510,6 +531,16 @@
     "miss": 0.1,
     "bugs": 11.6,
     "deep": 2.5
+   },
+   {
+    "m": "Uniform-v3",
+    "n100": 16,
+    "n": 20,
+    "t95": "16k",
+    "t100": "266k",
+    "miss": 0.2,
+    "bugs": 11.7,
+    "deep": 2.6
    }
   ],
   "det": {
@@ -639,6 +670,11 @@
     "m": "Proposed-v2",
     "p": 0.8817087594707631,
     "a12": 0.485
+   },
+   {
+    "m": "Uniform-v3",
+    "p": 0.15489078622092736,
+    "a12": 0.6325
    }
   ],
   "bug_class": {
@@ -672,7 +708,8 @@
    "Abl-noDeps": 0.91,
    "Abl-noBandit": 0.98,
    "Abl-noPrefix": 1.05,
-   "Proposed-v2": 0.77
+   "Proposed-v2": 0.77,
+   "Uniform-v3": 0.97
   },
   "tsim": {
    "CRT": 0.13,
@@ -686,7 +723,8 @@
    "Abl-noDeps": 0.05,
    "Abl-noBandit": 0.05,
    "Abl-noPrefix": 0.07,
-   "Proposed-v2": 0.03
+   "Proposed-v2": 0.03,
+   "Uniform-v3": 0.06
   },
   "holm_uniform": 0.2953129587645812
  },
@@ -713,7 +751,8 @@
    "Abl-noDeps": 0.75,
    "Abl-noBandit": 0.69,
    "Abl-noPrefix": 0.64,
-   "Proposed-v2": 0.75
+   "Proposed-v2": 0.75,
+   "Uniform-v3": 0.66
   },
   "us_sim": {
    "CRT": 0.16,
@@ -727,7 +766,8 @@
    "Abl-noDeps": 0.16,
    "Abl-noBandit": 0.15,
    "Abl-noPrefix": 0.15,
-   "Proposed-v2": 0.15
+   "Proposed-v2": 0.15,
+   "Uniform-v3": 0.15
   },
   "bins": 65,
   "unreach": [
@@ -854,6 +894,16 @@
     "t100": "317k",
     "miss": 0.1,
     "bugs": 11.9,
+    "deep": 3.0
+   },
+   {
+    "m": "Uniform-v3",
+    "n100": 19,
+    "n": 20,
+    "t95": "170k",
+    "t100": "351k",
+    "miss": 0.1,
+    "bugs": 12.0,
     "deep": 3.0
    }
   ],
@@ -984,6 +1034,11 @@
     "m": "Proposed-v2",
     "p": 0.4734806277722057,
     "a12": 0.5675
+   },
+   {
+    "m": "Uniform-v3",
+    "p": 0.020734594207182492,
+    "a12": 0.715
    }
   ],
   "bug_class": {
@@ -1017,7 +1072,8 @@
    "Abl-noDeps": 0.23,
    "Abl-noBandit": 0.22,
    "Abl-noPrefix": 0.19,
-   "Proposed-v2": 0.25
+   "Proposed-v2": 0.25,
+   "Uniform-v3": 0.26
   },
   "tsim": {
    "CRT": 0.09,
@@ -1031,7 +1087,8 @@
    "Abl-noDeps": 0.05,
    "Abl-noBandit": 0.05,
    "Abl-noPrefix": 0.05,
-   "Proposed-v2": 0.05
+   "Proposed-v2": 0.05,
+   "Uniform-v3": 0.06
   },
   "holm_uniform": 0.2953129587645812
  }

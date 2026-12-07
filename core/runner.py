@@ -24,6 +24,8 @@ def make(method, dut, ctx, rng):
     if method == "Abl-noBandit": return S.Targeted(dut, ctx, rng, bandit=False, name=method, **P3)
     if method == "Abl-noPrefix":
         m = S.Targeted(dut, ctx, rng, name=method, **P3); m.prefix_cut = False; return m
+    # Bổ sung SAU khi đã xem seed 2000-2019: Uniform trên cùng bộ máy v3 (chỉ khác cách chọn mục tiêu và bandit)
+    if method == "Uniform-v3": return S.Targeted(dut, ctx, rng, target="uniform", bandit=False, name=method, **P3)
     if method == "Proposed-v2": return S.Targeted(dut, ctx, rng, name=method)   # bản cũ (chỉ nhắm bin biên)
     raise ValueError(method)
 

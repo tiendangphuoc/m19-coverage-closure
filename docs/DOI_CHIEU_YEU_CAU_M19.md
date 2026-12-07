@@ -18,10 +18,10 @@ Ký hiệu: ✅ đạt · ⚠️ đạt một phần · ❌ chưa làm
 | 11 | Coverage model cố định trước khi chạy | ✅ | Bins định nghĩa trong `duts/*/dut.py` trước thí nghiệm |
 | 12 | Bin không đạt được phải chứng minh và báo cáo riêng | ✅ | 7 bin unreachable chứng minh bằng BMC + k-induction (`formal/run_formal.sh`) |
 | 13 | Đánh giá lỗi tách khỏi coverage | ✅ | `core/bugeval.py` |
-| 14 | Ablation từng thành phần | ⚠️ | noDiff, noDeps, noBandit, noPrefix + 2 biến thể (UCB1, near-miss) + bản v2. Bandit (FIFO, p=0,016) và cắt tiền tố (cache, p=0,024) có đóng góp; độ khó và đồ thị phụ thuộc chưa cho thấy đóng góp riêng |
+| 14 | Ablation từng thành phần | ⚠️ | noDiff, noDeps, noBandit, noPrefix + 2 biến thể (UCB1, near-miss) + bản v2 + Uniform-v3 (bổ sung sau). Bandit toán tử (FIFO, p=0,016) và cắt tiền tố (cache, p=0,024) có đóng góp; chọn mục tiêu theo độ khó và đồ thị phụ thuộc chưa cho thấy đóng góp riêng (noDiff ngang Đề xuất) |
 | 15 | Kiểm định thống kê | ✅ | Mann–Whitney U, Vargha–Delaney A12 (`results/STATS.md`) |
 | 16 | Kiểm tra tính mới so với công bố gần nhất | ⚠️ | Mới đọc kỹ R64–R66 và vài bài liên quan, chưa khảo sát đầy đủ |
-| 17 | Kết quả chính | ⚠️ | Thắng rõ CRT/RFUZZ/DirectFuzz trên cả 3 IP (p<10⁻⁶). So với Uniform có ý nghĩa trên FIFO (p=0,0015; Holm 0,0044); cache p=0,15, UART p=0,16 |
+| 17 | Kết quả chính | ⚠️ | Thắng rõ CRT/RFUZZ/DirectFuzz trên cả 3 IP (p<10⁻⁶). So với Uniform có ý nghĩa trên FIFO (p=0,0015; Holm 0,0044); cache p=0,15, UART p=0,16. Uniform cũ chạy trên bộ máy v2; so với Uniform-v3 (bổ sung sau): FIFO p=0,002, UART p=0,021 |
 
 ## Vì sao làm nhanh
 Phạm vi đã được thu gọn: IP nhỏ nên mỗi lần mô phỏng chỉ mất vài ms, toàn bộ pipeline chạy tự động. Phần tốn thời gian thật sự còn lại là bạn kiểm tra, hiểu và chạy lại.

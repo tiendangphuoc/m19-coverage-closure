@@ -1,10 +1,6 @@
 # Hướng dẫn hiểu đồ án M19: từ nền tảng đến bảo vệ
 
-> **Lưu ý (07/12): tài liệu này còn mô tả bản v2 (seed 1000–1019).** Báo cáo hiện dùng bản v3 (seed 2000–2019). Những điểm đã đổi:
-> phương pháp không còn chỉ nhắm bin biên mà phạt mềm theo độ sâu 0,5^d(b), và lấy bin nguồn là bin hiếm nhất đã phủ;
-> kết quả Đề xuất là 17/20 (FIFO), 18/20 (cache), 20/20 (UART); so với Uniform chỉ có ý nghĩa trên FIFO (p = 0,0015), không còn trên cache;
-> biến thể chọn mục tiêu đều trên cùng bộ máy ("Bỏ độ khó") cho kết quả ngang Đề xuất, nên **không được nói** rằng chọn mục tiêu theo độ khó
-> tốt hơn chọn đều. Các số ở Mục 8 và các câu trả lời Q5, Q7 bên dưới cần được cập nhật theo `results/SUMMARY.md` và `results/STATS.md`.
+> **Cập nhật 07/12:** tài liệu đã được viết lại theo bản v3 (seed đánh giá 2000–2019). Bản v2 (seed 1000–1019) chỉ còn được nhắc như lịch sử.
 
 Tài liệu này giúp bro hiểu đồ án từ gốc để tự trình bày và trả lời câu hỏi. Nên đọc theo thứ tự, mất khoảng 2–3 buổi.
 Phần 1–4 là kiến thức nền, phần 5–9 là đồ án của mình, phần 10 là câu hỏi có thể gặp khi bảo vệ.
@@ -154,11 +150,12 @@ của FIFO bật khoảng 50% số chu kỳ, khiến FIFO không bao giờ đầ
 ## 5. Đồ án của mình nói gì (tóm tắt 30 giây)
 
 > "Em xây một khung kiểm chứng cho 3 IP (FIFO, cache controller, UART). Mỗi IP có scoreboard, coverage plan cố định và
-> 12 lỗi cấy giữ lại. Em đề xuất một phương pháp sinh stimulus có hướng, gồm 3 ý: (1) chọn bin mục tiêu theo xác suất đạt và
-> số bin nó mở khóa, (2) tái dùng phần đầu của test cũ đã đưa DUT tới trạng thái tiền điều kiện, (3) bandit phân bổ ngân sách
-> giữa các cách sinh test. So với constrained-random, RFUZZ và DirectFuzz, phương pháp đóng được coverage còn baseline thì không.
-> So với chọn mục tiêu ngẫu nhiên đều, phương pháp nhanh hơn có ý nghĩa thống kê trên cache (144k so với 244k chu kỳ, p = 0,011),
-> còn trên FIFO và UART nhanh hơn nhưng chưa có ý nghĩa thống kê."
+> 12 lỗi cấy (9 lỗi đơn, 3 lỗi sâu). Em đề xuất một phương pháp sinh stimulus có hướng, gồm 3 ý: (1) chọn bin mục tiêu theo
+> độ khó (lịch sử near-miss và độ sâu trên đồ thị phụ thuộc) nhân số bin nó mở khóa, (2) tái dùng phần đầu của test cũ,
+> (3) bandit phân bổ ngân sách giữa các cách sinh test. So với constrained-random, RFUZZ và DirectFuzz, phương pháp đóng được
+> coverage còn ba baseline đó thì không. So với chọn mục tiêu đều, phương pháp nhanh hơn có ý nghĩa trên FIFO (p = 0,0015).
+> Ablation cho thấy phần có ích là bandit và cắt tiền tố; riêng việc chọn mục tiêu theo độ khó thì em chưa chứng minh được
+> là tốt hơn chọn đều."
 
 ---
 
@@ -246,130 +243,120 @@ giống tập test trong học máy. Lỗi bị "bắt" khi scoreboard báo sai 
 ## 7. Các phương pháp
 
 Tất cả dùng **cùng simulator, cùng ngân sách 600.000 chu kỳ, cùng số seed** để so sánh công bằng. Mỗi vòng sinh 20 test,
-chạy, cập nhật coverage, rồi sinh tiếp.
+chạy, cập nhật coverage, rồi sinh tiếp. Verilator chạy như một **tiến trình thường trú**: Python gửi test qua pipe, nhận trace về,
+không khởi động lại simulator mỗi lô (giống "fuzz server" của RFUZZ).
 
-### 7.1 Ba (bốn) baseline
+### 7.1 Các baseline
 
 | Tên | Làm gì |
 |---|---|
 | **CRT** | Knob mặc định cố định, không nhìn coverage |
-| **Uniform** (chọn mục tiêu đều) | Mỗi test chọn **ngẫu nhiên đều** một bin còn thiếu làm mục tiêu, rồi dùng cùng bộ công cụ sinh test như phương pháp đề xuất. Đây là baseline khó nhất, vì chỉ khác đề xuất ở cách chọn mục tiêu và phân bổ ngân sách |
-| **RFUZZ** | Fuzzing có phản hồi coverage: corpus + đột biến mức bit, chọn seed đều |
-| **DirectFuzz** | RFUZZ có hướng: seed gần bin còn thiếu (trên đồ thị phụ thuộc) được nhiều năng lượng hơn |
+| **Uniform** (chọn mục tiêu đều) | Mỗi test chọn **ngẫu nhiên đều** một bin biên còn thiếu, chọn toán tử đều. Chạy trên **bộ máy của bản v2** (chỉ nhắm bin biên, bin nguồn là tổ tiên trên đồ thị), nên khác bản v3 ở nhiều điểm chứ không chỉ cách chọn mục tiêu |
+| **Uniform-v3** (bổ sung) | Giống hệt bản v3, chỉ khác: chọn mục tiêu đều và chọn toán tử đều. Đây là so sánh sạch nhất, nhưng được thêm **sau khi** đã xem kết quả seed 2000–2019, nên chỉ là phân tích bổ sung |
+| **RFUZZ** | Fuzzing có phản hồi coverage: corpus, hàng đợi FIFO, năng lượng đều (20 đột biến/seed), đột biến mức bit/khối |
+| **DirectFuzz** | Hàng đợi ưu tiên theo khoảng cách tới bin chưa phủ (trên đồ thị phụ thuộc), năng lượng theo khoảng cách có annealing, chuyển sang chọn seed ngẫu nhiên sau 10 lượt không tăng coverage |
 
-Lưu ý: RFUZZ và DirectFuzz ở đây là **bản tái hiện ý tưởng**, dùng functional coverage làm phản hồi thay vì mux toggle, để so
-cùng thước đo. Không dùng mã gốc, và DirectFuzz chưa có hàng đợi ưu tiên.
+Lưu ý: RFUZZ và DirectFuzz là **bản chuyển thể**, dùng functional coverage làm phản hồi thay vì mux toggle, không dùng mã gốc.
 
-### 7.2 Phương pháp đề xuất: 3 ý
+### 7.2 Phương pháp đề xuất (bản v3): 3 ý
 
-**Ý 1: Chọn bin mục tiêu thông minh.**
+**Ý 1: Chọn bin mục tiêu theo độ khó.**
 
-Mỗi bin `b` có thể khai báo **tiền điều kiện** (dependency). Ví dụ `cnt_32` cần `cnt_31` trước, `op_pushpop@full` cần `cnt_32`.
-Các quan hệ này tạo thành **đồ thị phụ thuộc**.
+Mỗi bin `b` có thể khai báo **tiền điều kiện**. Ví dụ `cnt_32` cần `cnt_31`, `op_pushpop@full` cần `cnt_32`. Các quan hệ này tạo
+thành **đồ thị phụ thuộc trạng thái**. Với mỗi bin chưa phủ:
+- **Near-miss** `n_b`: số lần test nhắm `b` đã tới được tiền điều kiện mà vẫn trượt `b`. Nhiều thì bin khó (hoặc unreachable).
+- **Độ sâu** `d(b)`: còn cách tổ tiên đã phủ gần nhất bao nhiêu bước. Bin biên có `d = 0`.
+- **Giá trị mở khóa**: `1 + số bin chưa phủ phụ thuộc vào b` (bin "cửa ngõ" như `cnt_32` mở ra cả chục bin).
+- Điểm = `p̃_b × (1 + mở khóa) × 0,5^d(b)`, với `p̃_b` rút từ Beta(1, 1 + n_b). Chọn bin có điểm cao nhất.
 
-- Chỉ nhắm bin "biên": các tiền điều kiện đã phủ hết. Nhắm `op_pushpop@full` khi chưa từng đầy là phí.
-- Với mỗi bin biên, ước lượng **xác suất đạt** `p_b`: trong những lần đã nhắm `b` mà test *đã tới được tiền điều kiện*,
-  bao nhiêu lần đạt `b`? Thất bại nhiều thì `p_b` nhỏ: bin rất khó, hoặc có thể unreachable.
-- Nhân với **giá trị mở khóa**: `1 + số bin chưa phủ phụ thuộc vào b`. Bin là "cửa ngõ" (như `cnt_32` mở ra cả chục bin
-  "khi đầy") được ưu tiên dù khó.
-- Điểm = `p_b × (1 + số bin mở khóa)`. Chọn bin có điểm cao nhất.
+Bản v2 chỉ nhắm bin biên (tương đương phạt độ sâu tuyệt đối). Vòng v2 cho thấy lọc cứng như vậy làm chậm FIFO và UART, nên v3
+đổi sang phạt mềm 0,5^d.
 
-Vì sao dùng **Thompson sampling** với **phân phối Beta**? Ta không biết `p_b` chính xác, chỉ có số lần thử. Beta(1, 1+n_thất_bại)
-là "niềm tin" về `p_b`: chưa thử thì rộng (có thể cao), thử nhiều mà thất bại thì dồn về 0. Mỗi lần chọn, ta **rút ngẫu nhiên**
-một giá trị từ niềm tin đó. Nhờ vậy bin chưa được thử nhiều vẫn có cơ hội (*khám phá*), còn bin đã chứng tỏ tốt thì được chọn
-nhiều (*khai thác*). Hình dung chọn quán ăn: quán quen ngon thì hay đi, nhưng thỉnh thoảng vẫn thử quán mới.
+Vì sao **Thompson sampling** với **phân phối Beta**? Ta không biết `p_b` chính xác. Beta(1, 1+n_b) là "niềm tin" về `p_b`: chưa thử
+thì rộng, thử nhiều mà trượt thì dồn về 0. Mỗi lần chọn ta **rút ngẫu nhiên** một giá trị từ niềm tin đó, nên bin chưa thử nhiều vẫn
+có cơ hội (*khám phá*), bin tốt được chọn nhiều (*khai thác*). Hình dung chọn quán ăn: quán quen ngon thì hay đi, thỉnh thoảng thử quán mới.
 
-**Ý 2: Tái dùng tiền tố theo trạng thái.**
+**Ý 2: Tái dùng tiền tố.**
 
-Muốn chạm `pushpop_full_x8` thì trước hết phải làm FIFO đầy, mà việc đó tốn nhiều chu kỳ. Nếu đã có một test cũ từng làm FIFO đầy
-ở chu kỳ 412, thì:
-1. Lấy **đúng 412 chu kỳ đầu** của test đó (tiền tố). DUT sẽ ở trạng thái "vừa đầy".
-2. Nối thêm phần sau mới: sinh theo knob hợp với mục tiêu, hoặc đột biến (havoc).
-
-Tìm "chu kỳ 412" bằng cách nào? **Tìm kiếm nhị phân** trên trace đã có: tính coverage trên nửa đầu trace, nếu đã có bin thì
-tìm trong nửa đầu, không thì nửa sau... Chỉ cần khoảng 11 lần tính cho test 2000 chu kỳ, **không phải mô phỏng lại**.
-Làm được vì DUT là **nhân quả**: chu kỳ t chỉ phụ thuộc input trước t.
+Nếu đã có test cũ chạm bin nguồn `a` ở chu kỳ 412, lấy **đúng 412 chu kỳ đầu** (tiền tố), rồi nối phần sau mới (sinh theo knob
+hoặc đột biến). Ở bản v3, `a` là chính `b*` nếu đã có test chạm nó, nếu chưa thì là **bin hiếm nhất đã phủ** (không phải tiền điều
+kiện của `b*`; điều này đã được tinh chỉnh trên seed 100–111 vì cho kết quả tốt hơn). Chu kỳ 412 tìm bằng **tìm kiếm nhị phân**
+trên trace có sẵn, khoảng 11 lần tính coverage cho test 2000 chu kỳ, **không mô phỏng lại**, vì DUT **nhân quả**.
 
 **Ý 3: Bandit chọn cách sinh test.**
 
-Có 4 cách sinh test (gọi là **toán tử**):
-1. `randknob`: knob ngẫu nhiên
-2. `knobopt`: knob học được là hay chạm bin này (hoặc tiền điều kiện của nó)
-3. `mut_havoc`: đột biến phần sau tiền tố
-4. `mut_suffix`: tiền tố + phần sau sinh theo knob
+4 **toán tử**: `randknob` (knob ngẫu nhiên), `knobopt` (knob học được hay chạm bin này hoặc bin nguồn), `mut_havoc` (đột biến
+các trường input sau điểm cắt), `mut_suffix` (tiền tố + phần sau sinh theo knob). **Multi-armed bandit**: mỗi toán tử là một tay quay,
+thưởng = "test có tạo bin mới không". Thompson sampling có **chiết khấu** γ = 0,98.
 
-Cách nào hiệu quả thay đổi theo IP và theo giai đoạn. **Multi-armed bandit** (bài toán "máy đánh bạc nhiều tay quay"): mỗi cách là
-một tay quay, phần thưởng là "test có tạo bin mới không". Dùng Thompson sampling có **chiết khấu** (quên dần kết quả cũ, vì cách tốt
-lúc đầu chưa chắc tốt lúc cuối).
+Knob chỉ điều chỉnh **trường điều khiển** (tỉ lệ push/pop, ngưỡng, độ dài chờ ack...), dữ liệu sinh ngẫu nhiên, nên test luôn là
+chuỗi giao dịch hợp lệ (cùng tinh thần sinh theo văn phạm của MPFuzz).
 
-**Học knob:** với mỗi bin và mỗi mức knob, đếm số test dùng mức đó đã chạm bin. Ví dụ bin `cnt_32` hay xuất hiện khi
-`p_push = 0.9, p_pop = 0.1, p_flush = 0`, nên `knobopt` sẽ chọn các mức này cho mục tiêu `cnt_32`.
+**Hai biến thể đã thử:** UCB1 thay Thompson; và thưởng near-miss (thưởng 0,3 × tỉ lệ tiền điều kiện đạt được khi chưa có bin mới).
+Cả hai **không tốt hơn** Thompson, nên không đưa vào bản chính.
 
 ### 7.3 Ablation: bỏ từng phần
 
-Để biết phần nào có ích, tắt từng phần rồi chạy lại:
-
 | Tên | Bỏ gì |
 |---|---|
-| Abl-noDiff | chọn mục tiêu đều thay cho điểm độ khó × mở khóa |
-| Abl-noDeps | không dùng đồ thị phụ thuộc |
-| Abl-noBandit | chọn toán tử đều |
-| Abl-noPrefix | cắt tiền tố ngẫu nhiên thay vì đúng tại tiền điều kiện |
+| Abl-noDiff | chọn mục tiêu đều (không độ khó, không độ sâu, không mở khóa), giữ bandit toán tử và tiền tố |
+| Abl-noDeps | bỏ phạt độ sâu và giá trị mở khóa, giữ near-miss và bandit |
+| Abl-noBandit | chọn mục tiêu tham lam (trung bình thay vì rút mẫu) **và** chọn toán tử đều. Đổi hai thứ cùng lúc nên không tách được phần nào gây chênh |
+| Abl-noPrefix | cắt tiền tố ngẫu nhiên (50–100% độ dài) thay vì đúng tại bin nguồn |
+| Proposed-v2 | bản trước, để so v3 với v2 |
 
 ---
 
 ## 8. Thí nghiệm và cách đọc kết quả
 
 ### 8.1 Thiết lập
-- 3 IP × 9 phương pháp × 20 seed, mỗi lần 600.000 chu kỳ.
-- **Seed tinh chỉnh (100+) tách khỏi seed đánh giá (1000–1019).** Mọi điều chỉnh phương pháp chỉ nhìn seed 100+, rồi chạy đánh
-  giá cuối trên seed mới. Mục đích là tránh "học vẹt" seed. Lý do giống tập train/test trong học máy.
+- 3 IP × 13 cấu hình × 20 seed, mỗi lần 600.000 chu kỳ.
+- **Seed tinh chỉnh (100–119) tách khỏi seed đánh giá (2000–2019).** Bản v3 được chốt trên seed 100–111 rồi mới chạy 2000–2019.
+- Lịch sử cần khai khi bảo vệ: đã có hai vòng đánh giá trước (seed 0–9 bản v1, seed 1000–1019 bản v2). Phương pháp được thiết kế lại
+  sau khi xem vòng v2, nên hai bộ seed đó đã là "đã xem", và bộ lỗi cấy không còn giữ kín theo nghĩa chặt.
 
 ### 8.2 Các chỉ số
 - **Đạt 100% (seed):** bao nhiêu trong 20 lần chạy phủ hết bin reachable.
-- **Chu kỳ tới 95% / 100% (trung vị):** càng nhỏ càng tốt. Dùng **trung vị** thay vì trung bình vì có lần "không đạt" (vô cực)
-  và kết quả lệch.
-- **Bin còn thiếu (TB):** cuối ngân sách còn thiếu bao nhiêu bin.
-- **Lỗi bắt được** và **chu kỳ tới lỗi sâu.**
+- **Chu kỳ tới 95% / 100% (trung vị):** càng nhỏ càng tốt. Dùng **trung vị** vì có lần "không đạt" và kết quả lệch.
+- **Bin còn thiếu (TB)**, **lỗi bắt được**, **chu kỳ tới lỗi sâu**.
 
-### 8.3 Kết quả chính (seed 1000–1019)
+### 8.3 Kết quả chính (seed 2000–2019)
 
-| IP | CRT | RFUZZ | DirectFuzz | Uniform | **Đề xuất** |
-|---|---|---|---|---|---|
-| FIFO: đạt 100% / chu kỳ tới 100% | 0/20 | 0/20 | 0/20 | 8/20 / không đạt | **13/20 / 484k** |
-| Cache | 0/20 | 0/20 | 0/20 | 18/20 / 244k | **19/20 / 144k** |
-| UART | 0/20 | 1/20 | 1/20 | 16/20 / 334k | **18/20 / 274k** |
+| IP: đạt 100% / chu kỳ tới 100% | CRT | RFUZZ | DirectFuzz | Uniform | Uniform-v3 | **Đề xuất** |
+|---|---|---|---|---|---|---|
+| FIFO | 0/20 | 0/20 | 0/20 | 8/20 / không đạt | 8/20 / không đạt | **17/20 / 408k** |
+| Cache | 0/20 | 0/20 | 0/20 | 18/20 / 243k | 16/20 / 266k | **18/20 / 169k** |
+| UART | 0/20 | 0/20 | 0/20 | 18/20 / 309k | 19/20 / 351k | **20/20 / 270k** |
 
-Lỗi sâu: CRT, RFUZZ, DirectFuzz bỏ sót phần lớn lỗi sâu trên FIFO và cache (bắt khoảng 1/3). Uniform và Đề xuất bắt gần đủ.
+Lỗi sâu: CRT, RFUZZ, DirectFuzz bắt khoảng 1/3 lỗi sâu trên FIFO và cache, khoảng 2/3 trên UART. Uniform và Đề xuất bắt gần đủ.
 
 ### 8.4 Đọc biểu đồ `coverage_curves.png`
-- Trục ngang: số chu kỳ đã mô phỏng (chi phí). Trục dọc: % bin reachable đã phủ.
-- Đường là **trung vị** của 20 seed, dải mờ là **khoảng tứ phân vị** (từ seed tốt thứ 5 tới thứ 15), cho thấy độ dao động.
-- Đường lên nhanh và chạm 100% sớm là tốt. CRT/RFUZZ/DirectFuzz **nằm ngang** ở dưới 100% (đuôi dài). Uniform và Đề xuất lên tới 100%.
+- Trục ngang: số chu kỳ đã mô phỏng. Trục dọc: % bin reachable đã phủ.
+- Đường là **trung vị** của 20 seed, dải mờ là **khoảng tứ phân vị**.
+- CRT/RFUZZ/DirectFuzz **nằm ngang** dưới 100% (đuôi dài). Uniform và Đề xuất lên tới 100%.
 
 ### 8.5 Ý nghĩa thống kê
-Chạy ngẫu nhiên thì kết quả dao động. Chênh nhau một chút có thể chỉ do may rủi. Cần kiểm định:
-- **Mann-Whitney U:** kiểm định phi tham số (không giả định phân phối chuẩn), hỏi "hai nhóm số có cùng phân phối không?".
-  **p-value** là xác suất thấy chênh lệch lớn như vậy *nếu thực ra hai phương pháp như nhau*. p < 0,05 thì coi là có ý nghĩa.
-- **A12 (Vargha-Delaney):** xác suất một lần chạy của Đề xuất nhanh hơn một lần chạy của baseline. 0,5 là ngang, khoảng 0,71 trở lên là hiệu ứng lớn.
-  A12 cho biết **mức độ**, p-value cho biết **có chắc không**.
+- **Mann-Whitney U:** kiểm định phi tham số, **p-value** là xác suất thấy chênh lệch như vậy *nếu hai phương pháp như nhau*. p < 0,05 là có ý nghĩa.
+- **A12:** xác suất một lần chạy của Đề xuất nhanh hơn một lần chạy của baseline. 0,5 là ngang, ≥ 0,71 là hiệu ứng lớn.
 
 Đọc `STATS.md`:
-- Đề xuất so với CRT/RFUZZ/DirectFuzz: p ≤ 3e-5, A12 0,82–0,97. **Chắc chắn tốt hơn, hiệu ứng lớn**, trên cả 3 IP.
-- Đề xuất so với Uniform: cache p = 0,011, A12 = 0,73 (có ý nghĩa, hiệu ứng lớn). FIFO p = 0,08, A12 = 0,65 và UART p = 0,31, A12 = 0,59:
-  **nhanh hơn nhưng chưa đủ bằng chứng**.
-- Ablation: hầu hết p > 0,05. Mỗi thành phần đóng góp nhỏ và phụ thuộc IP. Riêng bản bỏ đồ thị phụ thuộc còn **tốt hơn**
-  Đề xuất trên FIFO (19/20 đạt 100%, p = 0,034) và UART (20/20, p = 0,032). Phải nói thẳng điều này khi bảo vệ: phần đồ thị
-  phụ thuộc chưa cho thấy lợi ích.
+- So với CRT/RFUZZ/DirectFuzz: p < 10⁻⁶, A12 0,93–1,00 trên cả 3 IP. **Chắc chắn tốt hơn.**
+- So với Uniform: FIFO p = 0,0015 (A12 0,79, sau hiệu chỉnh Holm 0,0044) **có ý nghĩa**; cache p = 0,15, UART p = 0,16 **chưa**.
+- So với Uniform-v3 (bổ sung): FIFO p = 0,002, UART p = 0,021 có ý nghĩa; cache p = 0,15 chưa.
+- Nhưng **Abl-noDiff** (chọn mục tiêu đều mà vẫn giữ bandit toán tử) **ngang** Đề xuất trên cả 3 IP (thậm chí 20/20 trên FIFO).
+  Ghép hai điều này: phần thắng Uniform-v3 đến từ **bandit toán tử**, không phải từ chọn mục tiêu theo độ khó.
+- Abl-noBandit kém hơn có ý nghĩa trên FIFO (p = 0,016); Abl-noPrefix kém hơn có ý nghĩa trên cache (p = 0,024).
+- Abl-noDeps, UCB1, near-miss: không khác biệt có ý nghĩa.
 
 ### 8.6 Nên nói gì, không nên nói gì
 
 | Được nói | Không được nói |
 |---|---|
 | "Chọn mục tiêu + sinh có cấu trúc đóng coverage, còn CRT và fuzzing mức bit thì không" | "Phương pháp tốt hơn mọi phương pháp" |
-| "Trên cache, nhanh hơn uniform 1,7 lần (p = 0,011)" | "Nhanh hơn uniform trên cả 3 IP" (FIFO và UART chưa có ý nghĩa) |
-| "Đóng góp từng thành phần nhỏ, phụ thuộc IP, ablation chưa chứng minh từng phần riêng lẻ" | "Cả 3 thành phần đều cần thiết" |
-| "Coverage cao hơn đi kèm bắt nhiều lỗi sâu hơn **so với CRT**" | "Coverage cao hơn nghĩa là bắt lỗi tốt hơn" (đề M19 nhắc rõ điều này không tự động đúng) |
+| "Trên FIFO nhanh hơn chọn mục tiêu đều có ý nghĩa thống kê" | "Nhanh hơn uniform trên cả 3 IP" |
+| "Bandit toán tử và cắt tiền tố có đóng góp đo được" | "Chọn mục tiêu theo độ khó tốt hơn chọn đều" (Abl-noDiff ngang) |
+| "Đồ thị phụ thuộc ở dạng phạt mềm không còn gây hại, nhưng chưa chứng minh có ích" | "Đồ thị phụ thuộc là chìa khóa" |
+| "Coverage cao hơn đi kèm bắt nhiều lỗi sâu hơn **so với CRT**" | "Coverage cao hơn nghĩa là bắt lỗi tốt hơn" |
 
 Trung thực về giới hạn là điểm cộng khi bảo vệ.
 
@@ -380,11 +367,12 @@ Trung thực về giới hạn là điểm cộng khi bảo vệ.
 1. **IP nhỏ, tự viết**, không phải IP công nghiệp. Kết quả có thể khác trên thiết kế lớn.
 2. **Lỗi cấy thủ công**, không có lỗi thật. Lỗi sâu do chính mình thiết kế nên có nguy cơ thiên vị.
 3. **Đồ thị phụ thuộc do người viết coverage plan khai báo**, tốn công và có thể sai. (Hướng mở: tự học từ dữ liệu.)
-4. **RFUZZ/DirectFuzz là bản tái hiện**, dùng functional coverage chứ không phải mux toggle, và DirectFuzz thiếu hàng đợi ưu tiên.
+4. **RFUZZ/DirectFuzz là bản chuyển thể**, dùng functional coverage chứ không phải mux toggle, không dùng mã gốc.
    So với công cụ gốc có thể khác.
 5. **Không dùng UVM/covergroup**. Đây là môi trường mở tương đương, đề cho phép.
 6. **20 seed** là ít cho các khác biệt nhỏ. Cần thêm seed để kết luận chắc về FIFO/UART.
-7. Phương pháp đã được tinh chỉnh vài vòng (trên seed riêng), và đã có một vòng đánh giá sơ bộ trên seed 0–9 (`results/v1`) trước vòng cuối. Vẫn có nguy cơ thiết kế phương pháp "hợp" với 3 IP này.
+7. Đã có ba vòng đánh giá (seed 0–9, 1000–1019, 2000–2019); phương pháp được sửa sau mỗi vòng (tinh chỉnh trên seed riêng). Vẫn có nguy cơ phương pháp "hợp" với 3 IP này, và kết quả so với Uniform đổi IP giữa v2 (cache) và v3 (FIFO), nên chưa ổn định.
+8. Uniform-v3 được thêm sau khi xem kết quả vòng cuối.
 
 ---
 
@@ -408,24 +396,28 @@ Không. Phương pháp coi mọi bin như nhau. Bin unreachable bị hạ ưu ti
 Danh sách unreachable chỉ dùng khi **tính điểm** kết quả.
 
 **Q5. Uniform target khác Đề xuất ở đâu? Vì sao dùng nó làm baseline?**
-Hai bên dùng cùng bộ công cụ sinh test, chỉ khác cách chọn mục tiêu và phân bổ ngân sách. Như vậy so sánh tách đúng phần đóng góp mới.
-Đề M19 yêu cầu baseline này.
+Đề M19 yêu cầu baseline này. Baseline Uniform chính chạy trên bộ máy bản v2 nên khác v3 ở nhiều điểm (lọc bin biên, bin nguồn,
+bandit toán tử), không chỉ cách chọn mục tiêu. Vì vậy em bổ sung Uniform-v3 (chỉ khác cách chọn mục tiêu và toán tử) và biến thể
+Abl-noDiff (chỉ khác cách chọn mục tiêu). Kết quả: Abl-noDiff ngang Đề xuất, nên phần hơn Uniform đến từ bandit toán tử và bộ máy v3,
+chưa phải từ điểm độ khó. Uniform-v3 được thêm sau khi xem kết quả, em ghi rõ trong báo cáo.
 
 **Q6. Vì sao RFUZZ/DirectFuzz kém vậy? Có bất công không?**
-Đột biến mức bit phá cấu trúc giao dịch (ví dụ bật flush 50% số chu kỳ). Bài gốc cũng ghi nhận vấn đề này ở thiết kế có định dạng
-đầu vào, đó là lý do R66 dùng văn phạm. Hạn chế: em dùng functional coverage làm phản hồi thay vì mux toggle, và chưa cài hàng đợi
-ưu tiên của DirectFuzz. Em ghi rõ trong phần hạn chế.
+Đột biến mức bit phá cấu trúc giao dịch (ví dụ bật flush 50% số chu kỳ). R66 cũng nêu vấn đề này, đó là lý do họ dùng văn phạm.
+Bản chuyển thể đã có hàng đợi FIFO (RFUZZ), hàng đợi ưu tiên + chuyển ngẫu nhiên sau 10 lượt (DirectFuzz), nhưng vẫn dùng functional
+coverage làm phản hồi thay vì mux toggle và không dùng mã gốc. Em ghi rõ trong phần hạn chế.
 
-**Q7. Thompson sampling là gì, sao không chọn bin dễ nhất hay khó nhất?**
-Chọn dễ nhất thì bỏ đói bin khó, làm chậm 100%. Chọn khó nhất thì tốn ngân sách vào bin unreachable. Thompson cân bằng hai việc
-bằng cách rút ngẫu nhiên theo niềm tin hiện tại: bin chưa chắc chắn vẫn được thử, bin thất bại nhiều thì ít được chọn.
+**Q7. Thompson sampling là gì, sao không chọn bin dễ nhất hay khó nhất? Sao không dùng UCB1?**
+Chọn dễ nhất thì bỏ đói bin khó; chọn khó nhất thì tốn ngân sách vào bin unreachable. Thompson rút ngẫu nhiên theo niềm tin hiện tại:
+bin chưa chắc chắn vẫn được thử, bin thất bại nhiều ít được chọn. Em có thử UCB1 (chỉ số trung bình + độ bất định) làm biến thể,
+kết quả không khác biệt có ý nghĩa, nên giữ Thompson vì đơn giản và tự nhiên với phần thưởng 0/1. Phải nói thêm: ở mức chọn
+**mục tiêu**, chọn đều cũng cho kết quả ngang; nơi bandit có tác dụng rõ là chọn **toán tử**.
 
 **Q8. Tái dùng tiền tố có đúng không? Lỡ trạng thái khác thì sao?**
 DUT tất định và nhân quả, reset trước mỗi test. Cùng tiền tố input thì cho cùng trạng thái. Tìm nhị phân trên trace có sẵn, không mô phỏng lại.
 
 **Q9. Ablation cho thấy gì? Có phải thành phần nào cũng có ích?**
-Nói thật: từng thành phần riêng lẻ chưa có ý nghĩa thống kê, và trên FIFO bản bỏ đồ thị phụ thuộc còn tốt ngang. Kết luận an toàn:
-tổ hợp có ích trên cache, các phần khác cần thêm seed và thêm IP để kết luận.
+Không. Bandit có ích rõ trên FIFO (p = 0,016), cắt tiền tố có ích rõ trên cache (p = 0,024). Bỏ độ khó hay bỏ đồ thị phụ thuộc
+không làm kết quả xấu đi có ý nghĩa. Ở bản v2, bỏ đồ thị còn tốt hơn, nên em đã sửa thành phạt mềm ở v3.
 
 **Q10. Coverage cao có nghĩa là bắt lỗi tốt hơn không?**
 Không tự động. Em đo riêng bằng 12 lỗi cấy giữ lại. Các phương pháp đóng coverage (Uniform, Đề xuất) bắt gần đủ lỗi sâu, còn CRT/fuzzing
@@ -439,7 +431,7 @@ Mọi phương pháp cùng ngân sách chu kỳ mô phỏng. Đây là chi phí 
 Đủ cho khác biệt lớn (CRT, fuzzing, cache). Với khác biệt nhỏ cần nhiều seed hơn. Em không khẳng định kết quả trên FIFO/UART là có ý nghĩa.
 
 **Q13. Seed tinh chỉnh và seed đánh giá là gì?**
-Em chỉnh phương pháp chỉ nhìn seed 100+, rồi chạy đánh giá trên seed 1000–1019 chưa từng dùng, để tránh overfit vào seed.
+Em chỉnh phương pháp chỉ nhìn seed 100+, rồi chạy đánh giá trên seed 2000–2019 chưa từng dùng, để tránh overfit vào seed. Em cũng khai rằng hai vòng trước (0–9, 1000–1019) đã xem và phương pháp được sửa sau vòng 1000–1019.
 
 **Q14. Lỗi cấy chọn thế nào? Có thiên vị không?**
 Phân loại theo kiểu lỗi phổ biến (biên, so sánh ngưỡng, handshake, đồng thời, reset/flush, cờ lỗi). Có 3–4 lỗi sâu ở tình huống hiếm.

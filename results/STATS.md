@@ -14,6 +14,7 @@ Không đạt trong ngân sách được tính là = ngân sách + 1 (xếp hạ
 | FIFO | Abl-noBandit | 0.0158 | 0.72 |
 | FIFO | Abl-noPrefix | 0.0518 | 0.68 |
 | FIFO | Proposed-v2 | 0.0876 | 0.66 |
+| FIFO | Uniform-v3 | 0.00213 | 0.78 |
 | CACHE | CRT | 1.05e-07 | 0.95 |
 | CACHE | Uniform | 0.148 | 0.64 |
 | CACHE | RFUZZ | 1.05e-07 | 0.95 |
@@ -25,6 +26,7 @@ Không đạt trong ngân sách được tính là = ngân sách + 1 (xếp hạ
 | CACHE | Abl-noBandit | 0.542 | 0.56 |
 | CACHE | Abl-noPrefix | 0.0237 | 0.71 |
 | CACHE | Proposed-v2 | 0.882 | 0.48 |
+| CACHE | Uniform-v3 | 0.155 | 0.63 |
 | UART | CRT | 8.01e-09 | 1.00 |
 | UART | Uniform | 0.156 | 0.63 |
 | UART | RFUZZ | 8.01e-09 | 1.00 |
@@ -36,3 +38,4 @@ Không đạt trong ngân sách được tính là = ngân sách + 1 (xếp hạ
 | UART | Abl-noBandit | 0.598 | 0.55 |
 | UART | Abl-noPrefix | 0.473 | 0.43 |
 | UART | Proposed-v2 | 0.473 | 0.57 |
+| UART | Uniform-v3 | 0.0207 | 0.71 |

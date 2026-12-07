@@ -16,6 +16,7 @@
 | Abl-noBandit | 11/20 | 153k | 596k | 0.6 | 12.0 | 3.0 | 10k |
 | Abl-noPrefix | 14/20 | 122k | 505k | 0.3 | 12.0 | 3.0 | 11k |
 | Proposed-v2 | 12/20 | 143k | 486k | 0.7 | 12.0 | 3.0 | 10k |
+| Uniform-v3 | 8/20 | 137k | không đạt | 0.7 | 12.0 | 3.0 | 11k |
 
 ### CACHE (66 bin, 2 unreachable đã chứng minh; ngân sách 600,000 chu kỳ)
 
@@ -33,6 +34,7 @@
 | Abl-noBandit | 15/20 | 15k | 203k | 0.3 | 11.5 | 2.5 | 44k |
 | Abl-noPrefix | 10/20 | 20k | không đạt | 0.5 | 11.4 | 2.5 | 51k |
 | Proposed-v2 | 19/20 | 20k | 152k | 0.1 | 11.6 | 2.5 | 53k |
+| Uniform-v3 | 16/20 | 16k | 266k | 0.2 | 11.7 | 2.6 | 36k |
 
 ### UART (65 bin, 2 unreachable đã chứng minh; ngân sách 600,000 chu kỳ)
 
@@ -50,3 +52,4 @@
 | Abl-noBandit | 20/20 | 137k | 281k | 0.0 | 11.9 | 2.9 | 50k |
 | Abl-noPrefix | 20/20 | 143k | 248k | 0.0 | 11.9 | 3.0 | 36k |
 | Proposed-v2 | 19/20 | 143k | 317k | 0.1 | 11.9 | 3.0 | 40k |
+| Uniform-v3 | 19/20 | 170k | 351k | 0.1 | 12.0 | 3.0 | 55k |
