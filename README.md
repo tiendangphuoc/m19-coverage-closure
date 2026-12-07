@@ -9,7 +9,8 @@ bandit phân bổ ngân sách giữa các toán tử sinh test, có rút ngắn 
 
 | Thư mục | Nội dung |
 |---|---|
-| `duts/fifo`, `duts/cache`, `duts/uart` | 3 IP (Verilog), lỗi cấy `BUG_1..BUG_12` (`ifdef`), mô hình tham chiếu + scoreboard, coverage plan cố định, bộ sinh stimulus có ràng buộc (`dut.py`) |
+| `duts/fifo`, `duts/cache`, `duts/uart` | 3 IP tự viết (Verilog), lỗi cấy `BUG_1..BUG_12` (`ifdef`), mô hình tham chiếu + scoreboard, coverage plan cố định, bộ sinh stimulus có ràng buộc (`dut.py`) |
+| `duts/uart_oss`, `duts/fifo_oss`, `duts/cache_oss` | **3 IP mã nguồn mở** (RTL gốc giữ nguyên trong `upstream/`): UART AXI-Stream và `axis_fifo` của Alex Forencich (MIT), instruction cache của lõi Ibex/lowRISC (Apache-2.0). Mỗi IP có wrapper môi trường, 12 lỗi cấy, scoreboard, coverage plan chốt trước khi đọc RTL. Xem `docs/IP_MA_NGUON_MO.md` |
 | `core/` | harness Verilator, runner, đánh giá lỗi cấy, thí nghiệm, tổng hợp, biểu đồ |
 | `methods/strategies.py` | CRT, Uniform target, RFUZZ và DirectFuzz (tái hiện rút gọn), phương pháp đề xuất và các ablation |
 | `uvm/` | **môi trường SystemVerilog/UVM**: agent (driver, monitor), scoreboard SV, covergroup SV cho 3 IP; thuật toán Python điều khiển stimulus vào UVM (xem `uvm/README.md`) |
@@ -35,6 +36,11 @@ python core/exp_smoke.py cache 600000 5  # chạy nhanh (seed tinh chỉnh 100+)
 python core/exp_full.py 20 600000 "" 2000  # thí nghiệm chính (seed đánh giá 2000-2019; vòng v2 ở results/v2_seed1000)
 python core/summarize.py && python core/plots.py
 bash formal/run_formal.sh               # chứng minh bin unreachable
+# IP mã nguồn mở (seed đánh giá 3000-3019; UART mở dùng ngân sách 3M chu kỳ vì 1 khung dài 80-640 chu kỳ)
+METHODS=CRT,Uniform,RFUZZ,DirectFuzz,Proposed,Abl-noDiff,Abl-noDeps,Abl-noBandit,Abl-noPrefix,Uniform-v3 \
+  python core/exp_full.py 20 3000000 uart_oss 3000
+METHODS=... python core/exp_full.py 20 600000 fifo_oss,cache_oss 3000
+python duts/uart_oss/strip_bugs.py      # bỏ khối ifdef BUG_n -> phải trùng từng byte với RTL gốc upstream/
 ```
 
 ### SystemVerilog/UVM
@@ -71,10 +77,21 @@ vsim -c -do "do tb/run_modelsim.do fifo stim.txt trace.txt"
 Lưu ý: ModelSim bản Intel/Starter thường không hỗ trợ `covergroup`, vì vậy testbench này để coverage trong
 Python. Bản có covergroup nằm ở `uvm/` (cần simulator hỗ trợ UVM: Verilator >= 5.054 hoặc Questa).
 
+### IP mã nguồn mở
+
+| IP | Nguồn (commit) | Giấy phép | Loại | Bin (unreachable) |
+|---|---|---|---|---|
+| `uart_oss` | github.com/alexforencich/verilog-uart (`1b867e5`) | MIT | IP giao tiếp | 64 (1, chứng minh k-induction) |
+| `fifo_oss` | github.com/alexforencich/verilog-axis, `axis_fifo.v` (`48ff7a7`) | MIT | FIFO điều khiển khung | 60 (4, chứng minh PDR) |
+| `cache_oss` | github.com/lowRISC/ibex, `ibex_icache.sv` (`743aa1a`) | Apache-2.0 | cache controller | 45 (2, theo đặc tả, **chưa** chứng minh formal) |
+
+Thứ tự làm và những điểm cần đọc cẩn thận (coverage plan viết sau khi đã đọc README/tài liệu của IP, lỗi cấy viết
+sau khi đọc RTL, ...) ghi trong `docs/IP_MA_NGUON_MO.md`. Môi trường UVM có thêm FIFO mở (`IP_FIFO_OSS`).
+
 ## Giới hạn (so với lộ trình 18 tháng gốc)
 - Thí nghiệm chính (20 seed × 12 cấu hình) chạy trên luồng Python + Verilator vì nhanh hơn luồng UVM khoảng 15-70 lần;
   luồng UVM (`uvm/`) cho cùng kết quả trên các lần đã đối chiếu nhưng chưa chạy lại toàn bộ thí nghiệm, và chưa chạy trên simulator thương mại.
 - Coverage plan có hai bản cài đặt (Python `duts/<ip>/dut.py` và SV `uvm/<ip>_cov.svh`), được giữ khớp bằng `uvm/crosscheck_uvm.py`.
-- IP nhỏ tự viết; lỗi cấy thủ công, không có lỗi thật.
+- 3 IP tự viết nhỏ; 3 IP mã nguồn mở cũng cỡ nhỏ-vừa. Lỗi cấy thủ công (kể cả trên IP mở), không có lỗi thật từ lịch sử sửa lỗi.
 - DirectFuzz là bản tái hiện rút gọn ý tưởng (mutation mức bit/trường input, năng lượng theo khoảng cách trên đồ thị phụ thuộc), không dùng mã gốc.
 - Đồ thị phụ thuộc giữa các bin do người viết coverage plan khai báo.

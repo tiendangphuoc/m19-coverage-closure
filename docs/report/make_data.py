@@ -3,11 +3,14 @@ import json, os, numpy as np
 from scipy.stats import mannwhitneyu
 R = "results"; out = {}
 M = ["CRT", "RFUZZ", "DirectFuzz", "Uniform", "Proposed", "Var-UCB1", "Var-NearMiss", "Abl-noDiff", "Abl-noDeps", "Abl-noBandit", "Abl-noPrefix", "Proposed-v2", "Uniform-v3"]
-for ip in ["fifo", "cache", "uart"]:
+OSS = ["uart_oss", "fifo_oss", "cache_oss"]   # IP mã nguồn mở, seed đánh giá 3000-3019
+for ip in ["fifo", "cache", "uart"] + OSS:
+    if not os.path.exists(f"{R}/{ip}.json"): continue
     d = json.load(open(f"{R}/{ip}.json")); runs = d["runs"]; B = d["budget"]
+    Mip = [m for m in M if any(r["method"] == m for r in runs)]
     deep = [k for k, v in d["bug_class"].items() if "sâu" in v]
     rows = []
-    for m in M:
+    for m in Mip:
         rs = [r for r in runs if r["method"] == m]
         def med(k):
             v = [r[k][0] if r[k][0] is not None else np.inf for r in rs]; x = np.median(v)
@@ -22,7 +25,7 @@ for ip in ["fifo", "cache", "uart"]:
         det[m] = {b: sum(r["bugs"][b] is not None for r in rs) for b in d["bug_class"]}
     def t100(m): return np.array([r["t100"][0] if r["t100"][0] is not None else B + 1 for r in runs if r["method"] == m])
     p = t100("Proposed"); st = []
-    for m in M:
+    for m in Mip:
         if m == "Proposed": continue
         q = t100(m)
         pv = 1.0 if np.array_equal(np.unique(np.r_[p, q]), [B + 1]) else mannwhitneyu(p, q, alternative="two-sided").pvalue
@@ -33,21 +36,25 @@ for ip in ["fifo", "cache", "uart"]:
         x, y = t100(m1), t100(m2)
         return dict(p=float(mannwhitneyu(x, y, alternative="two-sided").pvalue),
                     a12=float((np.sum(x[:, None] < y[None, :]) + 0.5 * np.sum(x[:, None] == y[None, :])) / (len(x) * len(y))))
-    extra = {"noDiff_vs_Uniform": vs("Abl-noDiff", "Uniform"), "v2_vs_Uniform": vs("Proposed-v2", "Uniform")}
-    wall = {m: round(float(np.mean([r["wall"] for r in runs if r["method"] == m])), 2) for m in M}
-    tsim = {m: round(float(np.mean([r["t_sim"] for r in runs if r["method"] == m])), 2) for m in M}
+    extra = {"noDiff_vs_Uniform": vs("Abl-noDiff", "Uniform")}
+    if "Proposed-v2" in Mip: extra["v2_vs_Uniform"] = vs("Proposed-v2", "Uniform")
+    wall = {m: round(float(np.mean([r["wall"] for r in runs if r["method"] == m])), 2) for m in Mip}
+    tsim = {m: round(float(np.mean([r["t_sim"] for r in runs if r["method"] == m])), 2) for m in Mip}
     # chi phí theo chu kỳ mô phỏng (µs/chu kỳ): các lần chạy dừng sớm khi đóng coverage nên không so trực tiếp wall-time
     def per_cycle(m, key):
         rs = [r for r in runs if r["method"] == m]
         return round(1e6 * sum(key(r) for r in rs) / sum(r["curve"][-1][0] for r in rs), 2)
-    us_total = {m: per_cycle(m, lambda r: r["wall"]) for m in M}
-    us_sim = {m: per_cycle(m, lambda r: r["t_sim"]) for m in M}
+    us_total = {m: per_cycle(m, lambda r: r["wall"]) for m in Mip}
+    us_sim = {m: per_cycle(m, lambda r: r["t_sim"]) for m in Mip}
     # hiệu chỉnh Holm cho 3 so sánh chính (Đề xuất so với Uniform trên 3 IP) được tính ở cuối
     out[ip] = dict(extra=extra, us_total=us_total, us_sim=us_sim, bins=d["bins"], unreach=d["unreachable"], reach=runs[0]["reach"], rows=rows, det=det, stats=st,
-                   bug_class=d["bug_class"], deep=deep, wall=wall, tsim=tsim)
-pu = sorted((next(x["p"] for x in out[ip]["stats"] if x["m"] == "Uniform"), ip) for ip in out)
-adj = 0.0
-for i, (pv, ip) in enumerate(pu):
-    adj = max(adj, min(1.0, (len(pu) - i) * pv)); out[ip]["holm_uniform"] = adj
+                   bug_class=d["bug_class"], deep=deep, wall=wall, tsim=tsim, budget=B,
+                   seeds=sorted({r["seed"] for r in runs}))
+# Holm cho các so sánh chính Đề xuất - Uniform, tính riêng cho nhóm 3 IP tự viết và nhóm IP mã nguồn mở
+for grp in (["fifo", "cache", "uart"], OSS):
+    pu = sorted((next(x["p"] for x in out[ip]["stats"] if x["m"] == "Uniform"), ip) for ip in grp if ip in out)
+    adj = 0.0
+    for i, (pv, ip) in enumerate(pu):
+        adj = max(adj, min(1.0, (len(pu) - i) * pv)); out[ip]["holm_uniform"] = adj
 json.dump(out, open("docs/report/data.json", "w"), ensure_ascii=False, indent=1)
 for ip in out: print(ip, out[ip]["wall"]["Proposed"], out[ip]["tsim"]["Proposed"], out[ip]["wall"]["Uniform"], out[ip]["det"]["Proposed"])

@@ -13,6 +13,8 @@ module m19_top;
   `include "io_fifo.svh"
 `elsif IP_CACHE
   `include "io_cache.svh"
+`elsif IP_FIFO_OSS
+  `include "io_fifo_oss.svh"
 `elsif IP_UART
   `include "io_uart.svh"
 `endif

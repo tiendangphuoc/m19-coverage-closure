@@ -362,6 +362,29 @@
    "Proposed-v2": 0.07,
    "Uniform-v3": 0.1
   },
+  "budget": 600000,
+  "seeds": [
+   2000,
+   2001,
+   2002,
+   2003,
+   2004,
+   2005,
+   2006,
+   2007,
+   2008,
+   2009,
+   2010,
+   2011,
+   2012,
+   2013,
+   2014,
+   2015,
+   2016,
+   2017,
+   2018,
+   2019
+  ],
   "holm_uniform": 0.0043887508879867435
  },
  "cache": {
@@ -726,6 +749,29 @@
    "Proposed-v2": 0.03,
    "Uniform-v3": 0.06
   },
+  "budget": 600000,
+  "seeds": [
+   2000,
+   2001,
+   2002,
+   2003,
+   2004,
+   2005,
+   2006,
+   2007,
+   2008,
+   2009,
+   2010,
+   2011,
+   2012,
+   2013,
+   2014,
+   2015,
+   2016,
+   2017,
+   2018,
+   2019
+  ],
   "holm_uniform": 0.2953129587645812
  },
  "uart": {
@@ -1090,6 +1136,1008 @@
    "Proposed-v2": 0.05,
    "Uniform-v3": 0.06
   },
+  "budget": 600000,
+  "seeds": [
+   2000,
+   2001,
+   2002,
+   2003,
+   2004,
+   2005,
+   2006,
+   2007,
+   2008,
+   2009,
+   2010,
+   2011,
+   2012,
+   2013,
+   2014,
+   2015,
+   2016,
+   2017,
+   2018,
+   2019
+  ],
   "holm_uniform": 0.2953129587645812
+ },
+ "uart_oss": {
+  "extra": {
+   "noDiff_vs_Uniform": {
+    "p": 0.7148519462688206,
+    "a12": 0.535
+   }
+  },
+  "us_total": {
+   "CRT": 1.3,
+   "RFUZZ": 0.3,
+   "DirectFuzz": 0.32,
+   "Uniform": 1.19,
+   "Proposed": 1.3,
+   "Abl-noDiff": 1.27,
+   "Abl-noDeps": 1.34,
+   "Abl-noBandit": 1.15,
+   "Abl-noPrefix": 1.18,
+   "Uniform-v3": 1.16
+  },
+  "us_sim": {
+   "CRT": 0.1,
+   "RFUZZ": 0.1,
+   "DirectFuzz": 0.1,
+   "Uniform": 0.09,
+   "Proposed": 0.09,
+   "Abl-noDiff": 0.09,
+   "Abl-noDeps": 0.09,
+   "Abl-noBandit": 0.09,
+   "Abl-noPrefix": 0.09,
+   "Uniform-v3": 0.09
+  },
+  "bins": 64,
+  "unreach": [
+   "rx_ovr_and_ferr"
+  ],
+  "reach": 63,
+  "rows": [
+   {
+    "m": "CRT",
+    "n100": 0,
+    "n": 20,
+    "t95": "–",
+    "t100": "–",
+    "miss": 17.4,
+    "bugs": 6.9,
+    "deep": 0.9
+   },
+   {
+    "m": "RFUZZ",
+    "n100": 0,
+    "n": 20,
+    "t95": "–",
+    "t100": "–",
+    "miss": 21.1,
+    "bugs": 5.8,
+    "deep": 1.0
+   },
+   {
+    "m": "DirectFuzz",
+    "n100": 0,
+    "n": 20,
+    "t95": "–",
+    "t100": "–",
+    "miss": 20.3,
+    "bugs": 5.6,
+    "deep": 1.0
+   },
+   {
+    "m": "Uniform",
+    "n100": 18,
+    "n": 20,
+    "t95": "373k",
+    "t100": "958k",
+    "miss": 0.1,
+    "bugs": 10.1,
+    "deep": 2.3
+   },
+   {
+    "m": "Proposed",
+    "n100": 19,
+    "n": 20,
+    "t95": "357k",
+    "t100": "966k",
+    "miss": 0.1,
+    "bugs": 10.5,
+    "deep": 2.4
+   },
+   {
+    "m": "Abl-noDiff",
+    "n100": 18,
+    "n": 20,
+    "t95": "284k",
+    "t100": "941k",
+    "miss": 0.1,
+    "bugs": 9.9,
+    "deep": 2.2
+   },
+   {
+    "m": "Abl-noDeps",
+    "n100": 20,
+    "n": 20,
+    "t95": "355k",
+    "t100": "1001k",
+    "miss": 0.0,
+    "bugs": 10.6,
+    "deep": 2.4
+   },
+   {
+    "m": "Abl-noBandit",
+    "n100": 16,
+    "n": 20,
+    "t95": "486k",
+    "t100": "1531k",
+    "miss": 0.2,
+    "bugs": 10.6,
+    "deep": 2.5
+   },
+   {
+    "m": "Abl-noPrefix",
+    "n100": 18,
+    "n": 20,
+    "t95": "382k",
+    "t100": "1349k",
+    "miss": 0.1,
+    "bugs": 11.1,
+    "deep": 2.7
+   },
+   {
+    "m": "Uniform-v3",
+    "n100": 18,
+    "n": 20,
+    "t95": "442k",
+    "t100": "1500k",
+    "miss": 0.1,
+    "bugs": 10.8,
+    "deep": 2.5
+   }
+  ],
+  "det": {
+   "CRT": {
+    "BUG_1": 20,
+    "BUG_2": 20,
+    "BUG_3": 20,
+    "BUG_4": 0,
+    "BUG_5": 20,
+    "BUG_6": 20,
+    "BUG_7": 0,
+    "BUG_8": 0,
+    "BUG_9": 0,
+    "BUG_10": 18,
+    "BUG_11": 20,
+    "BUG_12": 0
+   },
+   "RFUZZ": {
+    "BUG_1": 20,
+    "BUG_2": 16,
+    "BUG_3": 10,
+    "BUG_4": 0,
+    "BUG_5": 20,
+    "BUG_6": 13,
+    "BUG_7": 0,
+    "BUG_8": 0,
+    "BUG_9": 0,
+    "BUG_10": 20,
+    "BUG_11": 17,
+    "BUG_12": 0
+   },
+   "DirectFuzz": {
+    "BUG_1": 20,
+    "BUG_2": 16,
+    "BUG_3": 7,
+    "BUG_4": 0,
+    "BUG_5": 20,
+    "BUG_6": 12,
+    "BUG_7": 0,
+    "BUG_8": 0,
+    "BUG_9": 0,
+    "BUG_10": 20,
+    "BUG_11": 17,
+    "BUG_12": 0
+   },
+   "Uniform": {
+    "BUG_1": 20,
+    "BUG_2": 20,
+    "BUG_3": 20,
+    "BUG_4": 20,
+    "BUG_5": 20,
+    "BUG_6": 17,
+    "BUG_7": 14,
+    "BUG_8": 4,
+    "BUG_9": 20,
+    "BUG_10": 6,
+    "BUG_11": 20,
+    "BUG_12": 20
+   },
+   "Proposed": {
+    "BUG_1": 20,
+    "BUG_2": 20,
+    "BUG_3": 20,
+    "BUG_4": 20,
+    "BUG_5": 20,
+    "BUG_6": 18,
+    "BUG_7": 18,
+    "BUG_8": 6,
+    "BUG_9": 20,
+    "BUG_10": 8,
+    "BUG_11": 20,
+    "BUG_12": 20
+   }
+  },
+  "stats": [
+   {
+    "m": "CRT",
+    "p": 2.991981957389033e-08,
+    "a12": 0.975
+   },
+   {
+    "m": "RFUZZ",
+    "p": 2.991981957389033e-08,
+    "a12": 0.975
+   },
+   {
+    "m": "DirectFuzz",
+    "p": 2.991981957389033e-08,
+    "a12": 0.975
+   },
+   {
+    "m": "Uniform",
+    "p": 0.9030984035047179,
+    "a12": 0.5125
+   },
+   {
+    "m": "Abl-noDiff",
+    "p": 0.5791471535670787,
+    "a12": 0.4475
+   },
+   {
+    "m": "Abl-noDeps",
+    "p": 0.9031164959895642,
+    "a12": 0.5125
+   },
+   {
+    "m": "Abl-noBandit",
+    "p": 0.038333033280458916,
+    "a12": 0.6925
+   },
+   {
+    "m": "Abl-noPrefix",
+    "p": 0.19875022688850819,
+    "a12": 0.62
+   },
+   {
+    "m": "Uniform-v3",
+    "p": 0.046750379383895695,
+    "a12": 0.685
+   }
+  ],
+  "bug_class": {
+   "BUG_1": "tready không lên ở prescale 3",
+   "BUG_2": "thời gian bit TX sai ở prescale 7",
+   "BUG_3": "dữ liệu biên 0xFF khi phát",
+   "BUG_4": "khung liền nhau thứ 4 (sâu)",
+   "BUG_5": "không lọc start giả",
+   "BUG_6": "break (dữ liệu 0) không báo frame error",
+   "BUG_7": "thiếu overrun ở prescale 8",
+   "BUG_8": "đọc và nhận cùng chu kỳ làm mất byte",
+   "BUG_9": "overrun lần 2 giữ byte cũ (sâu)",
+   "BUG_10": "byte tốt đầu tiên sau frame error (sâu)",
+   "BUG_11": "tx_busy rơi sớm ở prescale 4",
+   "BUG_12": "m_tdata đổi khi giữ tvalid lâu"
+  },
+  "deep": [
+   "BUG_4",
+   "BUG_9",
+   "BUG_10"
+  ],
+  "wall": {
+   "CRT": 3.91,
+   "RFUZZ": 0.91,
+   "DirectFuzz": 0.96,
+   "Uniform": 1.57,
+   "Proposed": 1.59,
+   "Abl-noDiff": 1.47,
+   "Abl-noDeps": 1.58,
+   "Abl-noBandit": 2.05,
+   "Abl-noPrefix": 1.87,
+   "Uniform-v3": 1.95
+  },
+  "tsim": {
+   "CRT": 0.3,
+   "RFUZZ": 0.29,
+   "DirectFuzz": 0.29,
+   "Uniform": 0.12,
+   "Proposed": 0.11,
+   "Abl-noDiff": 0.1,
+   "Abl-noDeps": 0.11,
+   "Abl-noBandit": 0.16,
+   "Abl-noPrefix": 0.15,
+   "Uniform-v3": 0.16
+  },
+  "budget": 3000000,
+  "seeds": [
+   3000,
+   3001,
+   3002,
+   3003,
+   3004,
+   3005,
+   3006,
+   3007,
+   3008,
+   3009,
+   3010,
+   3011,
+   3012,
+   3013,
+   3014,
+   3015,
+   3016,
+   3017,
+   3018,
+   3019
+  ],
+  "holm_uniform": 1.0
+ },
+ "fifo_oss": {
+  "extra": {
+   "noDiff_vs_Uniform": {
+    "p": 0.6847293459753947,
+    "a12": 0.46125
+   }
+  },
+  "us_total": {
+   "CRT": 1.09,
+   "RFUZZ": 1.03,
+   "DirectFuzz": 1.03,
+   "Uniform": 1.5,
+   "Proposed": 1.99,
+   "Abl-noDiff": 1.7,
+   "Abl-noDeps": 1.68,
+   "Abl-noBandit": 1.59,
+   "Abl-noPrefix": 1.68,
+   "Uniform-v3": 1.76
+  },
+  "us_sim": {
+   "CRT": 0.13,
+   "RFUZZ": 0.12,
+   "DirectFuzz": 0.13,
+   "Uniform": 0.13,
+   "Proposed": 0.12,
+   "Abl-noDiff": 0.12,
+   "Abl-noDeps": 0.14,
+   "Abl-noBandit": 0.1,
+   "Abl-noPrefix": 0.11,
+   "Uniform-v3": 0.12
+  },
+  "bins": 60,
+  "unreach": [
+   "commit_gt_depth",
+   "good_and_bad",
+   "out_gap_in_frame",
+   "ovf_and_good"
+  ],
+  "reach": 56,
+  "rows": [
+   {
+    "m": "CRT",
+    "n100": 0,
+    "n": 20,
+    "t95": "–",
+    "t100": "–",
+    "miss": 4.0,
+    "bugs": 8.1,
+    "deep": 2.0
+   },
+   {
+    "m": "RFUZZ",
+    "n100": 0,
+    "n": 20,
+    "t95": "23k",
+    "t100": "–",
+    "miss": 1.3,
+    "bugs": 9.9,
+    "deep": 2.0
+   },
+   {
+    "m": "DirectFuzz",
+    "n100": 0,
+    "n": 20,
+    "t95": "22k",
+    "t100": "–",
+    "miss": 1.2,
+    "bugs": 9.8,
+    "deep": 2.0
+   },
+   {
+    "m": "Uniform",
+    "n100": 20,
+    "n": 20,
+    "t95": "4k",
+    "t100": "7k",
+    "miss": 0.0,
+    "bugs": 10.2,
+    "deep": 1.8
+   },
+   {
+    "m": "Proposed",
+    "n100": 20,
+    "n": 20,
+    "t95": "4k",
+    "t100": "8k",
+    "miss": 0.0,
+    "bugs": 10.2,
+    "deep": 1.8
+   },
+   {
+    "m": "Abl-noDiff",
+    "n100": 20,
+    "n": 20,
+    "t95": "4k",
+    "t100": "8k",
+    "miss": 0.0,
+    "bugs": 10.2,
+    "deep": 1.9
+   },
+   {
+    "m": "Abl-noDeps",
+    "n100": 20,
+    "n": 20,
+    "t95": "4k",
+    "t100": "7k",
+    "miss": 0.0,
+    "bugs": 10.2,
+    "deep": 1.8
+   },
+   {
+    "m": "Abl-noBandit",
+    "n100": 20,
+    "n": 20,
+    "t95": "6k",
+    "t100": "10k",
+    "miss": 0.0,
+    "bugs": 10.4,
+    "deep": 1.9
+   },
+   {
+    "m": "Abl-noPrefix",
+    "n100": 20,
+    "n": 20,
+    "t95": "4k",
+    "t100": "8k",
+    "miss": 0.0,
+    "bugs": 10.2,
+    "deep": 1.8
+   },
+   {
+    "m": "Uniform-v3",
+    "n100": 20,
+    "n": 20,
+    "t95": "5k",
+    "t100": "8k",
+    "miss": 0.0,
+    "bugs": 10.3,
+    "deep": 1.8
+   }
+  ],
+  "det": {
+   "CRT": {
+    "BUG_1": 20,
+    "BUG_2": 20,
+    "BUG_3": 20,
+    "BUG_4": 20,
+    "BUG_5": 1,
+    "BUG_6": 20,
+    "BUG_7": 0,
+    "BUG_8": 20,
+    "BUG_9": 20,
+    "BUG_10": 0,
+    "BUG_11": 20,
+    "BUG_12": 0
+   },
+   "RFUZZ": {
+    "BUG_1": 20,
+    "BUG_2": 20,
+    "BUG_3": 18,
+    "BUG_4": 20,
+    "BUG_5": 0,
+    "BUG_6": 20,
+    "BUG_7": 20,
+    "BUG_8": 20,
+    "BUG_9": 20,
+    "BUG_10": 0,
+    "BUG_11": 20,
+    "BUG_12": 20
+   },
+   "DirectFuzz": {
+    "BUG_1": 20,
+    "BUG_2": 20,
+    "BUG_3": 17,
+    "BUG_4": 20,
+    "BUG_5": 0,
+    "BUG_6": 20,
+    "BUG_7": 20,
+    "BUG_8": 20,
+    "BUG_9": 20,
+    "BUG_10": 0,
+    "BUG_11": 20,
+    "BUG_12": 20
+   },
+   "Uniform": {
+    "BUG_1": 20,
+    "BUG_2": 20,
+    "BUG_3": 20,
+    "BUG_4": 20,
+    "BUG_5": 9,
+    "BUG_6": 20,
+    "BUG_7": 20,
+    "BUG_8": 20,
+    "BUG_9": 20,
+    "BUG_10": 0,
+    "BUG_11": 16,
+    "BUG_12": 20
+   },
+   "Proposed": {
+    "BUG_1": 20,
+    "BUG_2": 20,
+    "BUG_3": 20,
+    "BUG_4": 20,
+    "BUG_5": 9,
+    "BUG_6": 20,
+    "BUG_7": 20,
+    "BUG_8": 20,
+    "BUG_9": 19,
+    "BUG_10": 0,
+    "BUG_11": 17,
+    "BUG_12": 20
+   }
+  },
+  "stats": [
+   {
+    "m": "CRT",
+    "p": 7.948001936680404e-09,
+    "a12": 1.0
+   },
+   {
+    "m": "RFUZZ",
+    "p": 7.948001936680404e-09,
+    "a12": 1.0
+   },
+   {
+    "m": "DirectFuzz",
+    "p": 7.948001936680404e-09,
+    "a12": 1.0
+   },
+   {
+    "m": "Uniform",
+    "p": 0.21312989523960502,
+    "a12": 0.38375
+   },
+   {
+    "m": "Abl-noDiff",
+    "p": 0.4014109810573214,
+    "a12": 0.42125
+   },
+   {
+    "m": "Abl-noDeps",
+    "p": 0.3938823607803348,
+    "a12": 0.42
+   },
+   {
+    "m": "Abl-noBandit",
+    "p": 0.44042809664522065,
+    "a12": 0.5725
+   },
+   {
+    "m": "Abl-noPrefix",
+    "p": 1.0,
+    "a12": 0.5
+   },
+   {
+    "m": "Uniform-v3",
+    "p": 0.37179620294534876,
+    "a12": 0.41625
+   }
+  ],
+  "bug_class": {
+   "BUG_1": "khung dài đúng 16 bị coi là quá dài",
+   "BUG_2": "khung lỗi 1 từ không bị bỏ",
+   "BUG_3": "thiếu cờ good_frame khi từ cuối = 0x00",
+   "BUG_4": "status_depth sai khi đầy",
+   "BUG_5": "thiếu cờ overflow khi đầu ra đang đọc",
+   "BUG_6": "khung quá dài + lỗi làm bỏ luôn khung sau",
+   "BUG_7": "pause có hiệu lực giữa khung",
+   "BUG_8": "đọc + nhận từ cuối khi gần đầy làm mất từ",
+   "BUG_9": "khung tốt sau 2 khung lỗi liên tiếp (sâu)",
+   "BUG_10": ">= 3 khung trong FIFO và FIFO đầy (sâu)",
+   "BUG_11": "khung quá dài đúng 17 từ có cờ lỗi (sâu)",
+   "BUG_12": "tuser của từ giữa khung bị xóa"
+  },
+  "deep": [
+   "BUG_9",
+   "BUG_10",
+   "BUG_11"
+  ],
+  "wall": {
+   "CRT": 0.66,
+   "RFUZZ": 0.62,
+   "DirectFuzz": 0.62,
+   "Uniform": 0.04,
+   "Proposed": 0.05,
+   "Abl-noDiff": 0.05,
+   "Abl-noDeps": 0.04,
+   "Abl-noBandit": 0.04,
+   "Abl-noPrefix": 0.04,
+   "Uniform-v3": 0.05
+  },
+  "tsim": {
+   "CRT": 0.08,
+   "RFUZZ": 0.07,
+   "DirectFuzz": 0.08,
+   "Uniform": 0.0,
+   "Proposed": 0.0,
+   "Abl-noDiff": 0.0,
+   "Abl-noDeps": 0.0,
+   "Abl-noBandit": 0.0,
+   "Abl-noPrefix": 0.0,
+   "Uniform-v3": 0.0
+  },
+  "budget": 600000,
+  "seeds": [
+   3000,
+   3001,
+   3002,
+   3003,
+   3004,
+   3005,
+   3006,
+   3007,
+   3008,
+   3009,
+   3010,
+   3011,
+   3012,
+   3013,
+   3014,
+   3015,
+   3016,
+   3017,
+   3018,
+   3019
+  ],
+  "holm_uniform": 0.639389685718815
+ },
+ "cache_oss": {
+  "extra": {
+   "noDiff_vs_Uniform": {
+    "p": 0.7352681529274933,
+    "a12": 0.4675
+   }
+  },
+  "us_total": {
+   "CRT": 1.53,
+   "RFUZZ": 1.57,
+   "DirectFuzz": 1.83,
+   "Uniform": 2.28,
+   "Proposed": 1.76,
+   "Abl-noDiff": 1.6,
+   "Abl-noDeps": 1.77,
+   "Abl-noBandit": 1.97,
+   "Abl-noPrefix": 1.63,
+   "Uniform-v3": 1.71
+  },
+  "us_sim": {
+   "CRT": 0.56,
+   "RFUZZ": 0.6,
+   "DirectFuzz": 0.73,
+   "Uniform": 0.75,
+   "Proposed": 0.52,
+   "Abl-noDiff": 0.51,
+   "Abl-noDeps": 0.52,
+   "Abl-noBandit": 0.66,
+   "Abl-noPrefix": 0.65,
+   "Uniform-v3": 0.54
+  },
+  "bins": 45,
+  "unreach": [
+   "busy_low_outstanding",
+   "valid_drop"
+  ],
+  "reach": 43,
+  "rows": [
+   {
+    "m": "CRT",
+    "n100": 0,
+    "n": 20,
+    "t95": "–",
+    "t100": "–",
+    "miss": 4.5,
+    "bugs": 10.0,
+    "deep": 3.0
+   },
+   {
+    "m": "RFUZZ",
+    "n100": 0,
+    "n": 20,
+    "t95": "276k",
+    "t100": "–",
+    "miss": 2.6,
+    "bugs": 10.9,
+    "deep": 3.0
+   },
+   {
+    "m": "DirectFuzz",
+    "n100": 0,
+    "n": 20,
+    "t95": "364k",
+    "t100": "–",
+    "miss": 2.6,
+    "bugs": 10.9,
+    "deep": 3.0
+   },
+   {
+    "m": "Uniform",
+    "n100": 20,
+    "n": 20,
+    "t95": "49k",
+    "t100": "113k",
+    "miss": 0.0,
+    "bugs": 11.2,
+    "deep": 2.7
+   },
+   {
+    "m": "Proposed",
+    "n100": 18,
+    "n": 20,
+    "t95": "69k",
+    "t100": "113k",
+    "miss": 0.1,
+    "bugs": 11.0,
+    "deep": 2.7
+   },
+   {
+    "m": "Abl-noDiff",
+    "n100": 20,
+    "n": 20,
+    "t95": "63k",
+    "t100": "122k",
+    "miss": 0.0,
+    "bugs": 11.3,
+    "deep": 2.7
+   },
+   {
+    "m": "Abl-noDeps",
+    "n100": 20,
+    "n": 20,
+    "t95": "42k",
+    "t100": "124k",
+    "miss": 0.0,
+    "bugs": 11.2,
+    "deep": 2.7
+   },
+   {
+    "m": "Abl-noBandit",
+    "n100": 19,
+    "n": 20,
+    "t95": "55k",
+    "t100": "108k",
+    "miss": 0.1,
+    "bugs": 11.2,
+    "deep": 2.9
+   },
+   {
+    "m": "Abl-noPrefix",
+    "n100": 18,
+    "n": 20,
+    "t95": "85k",
+    "t100": "203k",
+    "miss": 0.2,
+    "bugs": 11.4,
+    "deep": 2.8
+   },
+   {
+    "m": "Uniform-v3",
+    "n100": 20,
+    "n": 20,
+    "t95": "64k",
+    "t100": "115k",
+    "miss": 0.0,
+    "bugs": 11.6,
+    "deep": 2.9
+   }
+  ],
+  "det": {
+   "CRT": {
+    "BUG_1": 20,
+    "BUG_2": 20,
+    "BUG_3": 0,
+    "BUG_4": 20,
+    "BUG_5": 0,
+    "BUG_6": 20,
+    "BUG_7": 20,
+    "BUG_8": 20,
+    "BUG_9": 20,
+    "BUG_10": 20,
+    "BUG_11": 20,
+    "BUG_12": 20
+   },
+   "RFUZZ": {
+    "BUG_1": 20,
+    "BUG_2": 20,
+    "BUG_3": 0,
+    "BUG_4": 20,
+    "BUG_5": 20,
+    "BUG_6": 20,
+    "BUG_7": 19,
+    "BUG_8": 20,
+    "BUG_9": 20,
+    "BUG_10": 20,
+    "BUG_11": 20,
+    "BUG_12": 20
+   },
+   "DirectFuzz": {
+    "BUG_1": 20,
+    "BUG_2": 20,
+    "BUG_3": 0,
+    "BUG_4": 20,
+    "BUG_5": 20,
+    "BUG_6": 20,
+    "BUG_7": 19,
+    "BUG_8": 20,
+    "BUG_9": 20,
+    "BUG_10": 20,
+    "BUG_11": 20,
+    "BUG_12": 20
+   },
+   "Uniform": {
+    "BUG_1": 20,
+    "BUG_2": 20,
+    "BUG_3": 20,
+    "BUG_4": 20,
+    "BUG_5": 20,
+    "BUG_6": 20,
+    "BUG_7": 12,
+    "BUG_8": 20,
+    "BUG_9": 19,
+    "BUG_10": 20,
+    "BUG_11": 15,
+    "BUG_12": 19
+   },
+   "Proposed": {
+    "BUG_1": 20,
+    "BUG_2": 19,
+    "BUG_3": 20,
+    "BUG_4": 20,
+    "BUG_5": 20,
+    "BUG_6": 17,
+    "BUG_7": 10,
+    "BUG_8": 20,
+    "BUG_9": 20,
+    "BUG_10": 20,
+    "BUG_11": 14,
+    "BUG_12": 20
+   }
+  },
+  "stats": [
+   {
+    "m": "CRT",
+    "p": 1.0535988555212771e-07,
+    "a12": 0.95
+   },
+   {
+    "m": "RFUZZ",
+    "p": 1.0535988555212771e-07,
+    "a12": 0.95
+   },
+   {
+    "m": "DirectFuzz",
+    "p": 1.0535988555212771e-07,
+    "a12": 0.95
+   },
+   {
+    "m": "Uniform",
+    "p": 0.7149670956879366,
+    "a12": 0.465
+   },
+   {
+    "m": "Abl-noDiff",
+    "p": 0.9460814514061433,
+    "a12": 0.4925
+   },
+   {
+    "m": "Abl-noDeps",
+    "p": 0.9676330910208911,
+    "a12": 0.505
+   },
+   {
+    "m": "Abl-noBandit",
+    "p": 0.46507010246972946,
+    "a12": 0.43125
+   },
+   {
+    "m": "Abl-noPrefix",
+    "p": 0.09872581679131744,
+    "a12": 0.65375
+   },
+   {
+    "m": "Uniform-v3",
+    "p": 0.735256201089982,
+    "a12": 0.4675
+   }
+  ],
+  "bug_class": {
+   "BUG_1": "địa chỉ tăng sai sau lệnh 32 bit vắt dòng",
+   "BUG_2": "err_plus2 sai khi lỗi ở nửa đầu",
+   "BUG_3": "không dừng nạp khi req_i thấp",
+   "BUG_4": "dòng có lỗi bus vẫn được ghi vào cache",
+   "BUG_5": "branch vào giữa dòng khi cache tắt",
+   "BUG_6": "so sánh tag bỏ qua bit địa chỉ 13",
+   "BUG_7": "hit ở way 1 lấy nhầm nửa dữ liệu way 0 (tag có bit 11, 12 = 1)",
+   "BUG_8": "fill buffer cũ vẫn xuất dữ liệu sau branch",
+   "BUG_9": "lệnh vắt dòng, nửa sau từ cache hit (sâu)",
+   "BUG_10": "4 fill buffer cùng bận (sâu)",
+   "BUG_11": "thay thế khi cả 2 way đầy ghi nhầm way (sâu)",
+   "BUG_12": "busy_o rơi khi còn yêu cầu bus"
+  },
+  "deep": [
+   "BUG_9",
+   "BUG_10",
+   "BUG_11"
+  ],
+  "wall": {
+   "CRT": 0.92,
+   "RFUZZ": 0.94,
+   "DirectFuzz": 1.1,
+   "Uniform": 0.35,
+   "Proposed": 0.38,
+   "Abl-noDiff": 0.31,
+   "Abl-noDeps": 0.34,
+   "Abl-noBandit": 0.34,
+   "Abl-noPrefix": 0.45,
+   "Uniform-v3": 0.29
+  },
+  "tsim": {
+   "CRT": 0.34,
+   "RFUZZ": 0.36,
+   "DirectFuzz": 0.44,
+   "Uniform": 0.11,
+   "Proposed": 0.11,
+   "Abl-noDiff": 0.1,
+   "Abl-noDeps": 0.1,
+   "Abl-noBandit": 0.11,
+   "Abl-noPrefix": 0.18,
+   "Uniform-v3": 0.09
+  },
+  "budget": 600000,
+  "seeds": [
+   3000,
+   3001,
+   3002,
+   3003,
+   3004,
+   3005,
+   3006,
+   3007,
+   3008,
+   3009,
+   3010,
+   3011,
+   3012,
+   3013,
+   3014,
+   3015,
+   3016,
+   3017,
+   3018,
+   3019
+  ],
+  "holm_uniform": 1.0
  }
 }
