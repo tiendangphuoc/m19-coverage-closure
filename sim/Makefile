@@ -1,0 +1,145 @@
+# Flow mô phỏng của đồ án M19. Chạy mọi lệnh từ thư mục sim/, sau khi đã "source setup.sh".
+# Hướng dẫn từng bước: sim/README.md.
+#
+#   make                         in danh sách lệnh (giống make help)
+#   make check                   kiểm công cụ đã cài đủ chưa
+#
+#   make smoke                   kiểm nhanh cả chuỗi trên Verilator (3 IP, vài phút)  -> TB_RESULT: PASS
+#   make full                    thí nghiệm chính: 13 phương pháp x 20 seed x 3 IP -> results/local/
+#   make full NS=2 BUDGET=200000 bản rút gọn để thử (vài phút)
+#
+#   make tb IP=fifo              testbench SV (tb/tb_top.sv) trên ModelSim: sinh stimulus, compile, chạy,
+#                                chấm trace bằng scoreboard + coverage                -> TB_RESULT: PASS
+#   make tb IP=uart SIM=icarus   cùng việc đó trên Icarus Verilog
+#   make tb IP=cache BUG=BUG_3   chạy bản có lỗi cấy BUG_3 (kỳ vọng FAIL nếu lỗi bị kích hoạt)
+#   make tb-all                  make tb cho cả 3 IP
+#   make tb-gui IP=fifo          mở ModelSim GUI, thêm mọi tín hiệu vào cửa sổ wave
+#   make crosscheck SIM=modelsim trace SV == Verilator trên 3 IP, bản đúng và 36 lỗi cấy
+#   make closure IP=uart SIM=modelsim   vòng lặp đóng coverage (Proposed) dùng simulator đã chọn
+#
+#   make formal                  chứng minh bin unreachable (yosys + z3)
+#   make uvm-setup               cài Verilator 5.054 + UVM (một lần, 15-20 phút)
+#   make uvm-check               kiểm chéo môi trường UVM với luồng Python
+#   make uvm-closure IP=fifo     phương pháp đề xuất điều khiển UVM
+#   make clean
+#
+# Một lần chạy "tb" đạt khi log có dòng "TB_RESULT: PASS". Log ở sim/log/, file trung gian ở sim/out/.
+
+SHELL := /bin/bash
+.SHELLFLAGS := -o pipefail -c
+
+IP      ?= fifo
+IPS     ?= fifo cache uart
+SIM     ?= modelsim
+BUG     ?=
+N       ?= 50
+SEED    ?= 1
+VL      ?= 1
+METHOD  ?= Proposed
+NS      ?= 20
+BUDGET  ?= 600000
+SEED0   ?= 2000
+RESULTS ?= ../results/local
+METHODS ?= CRT,Uniform,RFUZZ,DirectFuzz,Proposed,Var-UCB1,Var-NearMiss,Abl-noDiff,Abl-noDeps,Abl-noBandit,Abl-noPrefix,Proposed-v2,Uniform-v3
+
+# setup.sh đặt PYTHON, vlib/vlog/vsim; nếu chưa source thì dùng giá trị mặc định
+PYTHON ?= $(if $(wildcard ../.venv/bin/python),../.venv/bin/python,python3)
+vlib   ?= vlib
+vlog   ?= vlog
+vsim   ?= vsim
+UVM_TOOLS ?= $(HOME)/m19-tools
+# đường dẫn tuyệt đối của Python để dùng sau khi "cd .."
+PY := $(if $(findstring /,$(PYTHON)),$(abspath $(PYTHON)),$(PYTHON))
+
+RUN      := $(IP)$(if $(BUG),_$(BUG))
+OUT      := out/$(RUN)
+LIB      := work_$(RUN)
+DEFS     := IP_$(shell echo $(IP) | tr a-z A-Z) $(BUG)
+COMMA    := ,
+EMPTY    :=
+IPS_LIST := $(subst $(EMPTY) $(EMPTY),$(COMMA),$(strip $(IPS)))
+
+.PHONY: help check smoke full tb tb-all tb-gui stim msim-ini crosscheck closure formal uvm-setup uvm-check uvm-closure clean
+
+help:
+	@sed -n '2,24p' Makefile | sed 's/^# \{0,1\}//'
+
+check:
+	@source ./setup.sh
+
+# ---------------- Luồng chính (Python + Verilator) ----------------
+smoke:
+	@mkdir -p log
+	cd .. && $(PY) sim/smoke.py 2>&1 | tee sim/log/smoke.log
+	@grep -q "TB_RESULT: PASS" log/smoke.log
+
+full:
+	@mkdir -p log $(RESULTS)
+	@echo "Kết quả ghi vào $(RESULTS) (không ghi đè results/ đã nộp). Log: sim/log/full.log"
+	M19_RESULTS=$(abspath $(RESULTS)) METHODS=$(METHODS) $(PYTHON) ../core/exp_full.py $(NS) $(BUDGET) "$(IPS_LIST)" $(SEED0) 2>&1 | tee log/full.log
+	M19_RESULTS=$(abspath $(RESULTS)) $(PYTHON) ../core/summarize.py
+	M19_RESULTS=$(abspath $(RESULTS)) $(PYTHON) ../core/plots.py | tee $(RESULTS)/plots.log
+	@echo "Xong: $(RESULTS)/SUMMARY.md, STATS.md, coverage_curves.png"
+
+# ---------------- Testbench SV (ModelSim / Questa / Icarus) ----------------
+stim:
+	@mkdir -p $(OUT) log
+	$(PYTHON) tb_io.py gen $(IP) $(N) $(SEED) $(OUT)/stim.txt
+
+# ModelSim cho Windows gọi từ WSL: viết modelsim.ini với đường dẫn thư viện tuyệt đối (setup.sh đặt biến)
+msim-ini:
+	@if [ -n "$(M19_MSIM_INI)" ]; then \
+	  sed 's|\$$MODEL_TECH/\.\.|$(M19_MSIM_ROOT)|g' "$(M19_MSIM_INI)" > modelsim.ini; \
+	  echo "đã viết sim/modelsim.ini (thư viện ở $(M19_MSIM_ROOT))"; fi
+
+tb: stim
+ifeq ($(SIM),icarus)
+	iverilog -g2012 -o $(OUT)/tb.vvp $(addprefix -D,$(DEFS)) -c flist/$(IP).f 2>&1 | tee log/$(RUN)_compile.log
+	vvp -n $(OUT)/tb.vvp +STIM=$(OUT)/stim.txt +TRACE=$(OUT)/trace.txt > log/$(RUN)_sim.log
+else
+	@$(MAKE) --no-print-directory msim-ini
+	rm -rf $(LIB)
+	$(vlib) $(LIB)
+	$(vlog) -work $(LIB) -sv $(addprefix +define+,$(DEFS)) -f flist/$(IP).f -l log/$(RUN)_compile.log
+	$(vsim) -c -lib $(LIB) tb_top +STIM=$(OUT)/stim.txt +TRACE=$(OUT)/trace.txt -l log/$(RUN)_sim.log -do "run -all; quit -f"
+endif
+	$(PYTHON) tb_io.py check $(IP) $(OUT)/stim.txt $(OUT)/trace.txt $(if $(filter 1,$(VL)),--verilator) $(if $(BUG),--bug $(BUG)) | tee log/$(RUN).log
+	@grep -q "TB_RESULT: PASS" log/$(RUN).log
+
+tb-all:
+	@fail=0; for ip in $(IPS); do $(MAKE) --no-print-directory tb IP=$$ip || fail=1; done; \
+	echo; for ip in $(IPS); do echo -n "$$ip: "; grep -h TB_RESULT log/$$ip.log || echo MISSING; done; \
+	if [ $$fail = 0 ]; then echo "TẤT CẢ PASS"; else echo "CÓ IP FAIL, xem sim/log/"; exit 1; fi
+
+tb-gui: stim msim-ini
+	rm -rf $(LIB)
+	$(vlib) $(LIB)
+	$(vlog) -work $(LIB) -sv $(addprefix +define+,$(DEFS)) -f flist/$(IP).f
+	$(vsim) -gui -lib $(LIB) -voptargs=+acc tb_top +STIM=$(OUT)/stim.txt +TRACE=$(OUT)/trace.txt -do "add wave -r /tb_top/*; run -all"
+
+crosscheck: msim-ini
+	@mkdir -p log
+	cd .. && $(PY) tb/crosscheck.py $(SIM) 20 2>&1 | tee sim/log/crosscheck_$(SIM).log
+
+closure: msim-ini
+	@mkdir -p log
+	cd .. && SIM_BACKEND=$(SIM) $(PY) sim/closure.py $(IP) $(METHOD) $(SEED0) $(BUDGET) 2>&1 | tee sim/log/closure_$(IP)_$(SIM).log
+
+# ---------------- Formal, UVM ----------------
+formal:
+	cd .. && PATH="$(abspath ../.venv/bin):$$PATH" bash formal/run_formal.sh 2>&1 | tee sim/log/formal.log
+
+uvm-setup:
+	bash ../uvm/setup_tools.sh $(UVM_TOOLS)
+	@echo "Thêm vào ~/.bashrc: export UVM_VERILATOR=$(UVM_TOOLS)/verilator-5.054/bin/verilator UVM_HOME=$(UVM_TOOLS)/uvm"
+
+uvm-check:
+	@mkdir -p log
+	cd .. && $(PY) uvm/crosscheck_uvm.py 30 2>&1 | tee sim/log/uvm_check.log
+
+uvm-closure:
+	@mkdir -p log
+	cd .. && $(PY) uvm/run_closure_uvm.py $(IP) $(METHOD) $(SEED0) $(BUDGET) 2>&1 | tee sim/log/uvm_closure_$(IP).log
+
+clean:
+	rm -rf out log work_* modelsim.ini transcript *.wlf ../build

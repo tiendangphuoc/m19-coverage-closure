@@ -1,7 +1,7 @@
 """Tổng hợp results/*.json thành bảng Markdown (results/SUMMARY.md)."""
 import json, os, sys
 import numpy as np
-R = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results")
+R = os.environ.get("M19_RESULTS") or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results")   # M19_RESULTS: thư mục kết quả khác (sim/Makefile dùng results/local)
 lines = []
 for ip in ["fifo", "cache", "uart", "uart_oss", "fifo_oss", "cache_oss"]:
     p = os.path.join(R, f"{ip}.json")

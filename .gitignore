@@ -6,3 +6,9 @@ transcript
 *.wlf
 results/*.log
 docs/report/pg/
+.venv/
+sim/out/
+sim/log/
+sim/work_*/
+sim/modelsim.ini
+results/local/
