@@ -12,6 +12,13 @@ import numpy as np
 
 NAME, TOP, NOUT = "fifo_oss", "fifo_oss_top", 2
 D = 16
+BUGS = [f"BUG_{i}" for i in range(1, 13)]
+BUG_CLASS = {"BUG_1": "khung dài đúng 16 bị coi là quá dài", "BUG_2": "khung lỗi 1 từ không bị bỏ",
+             "BUG_3": "thiếu cờ good_frame khi từ cuối = 0x00", "BUG_4": "status_depth sai khi đầy",
+             "BUG_5": "thiếu cờ overflow khi đầu ra đang đọc", "BUG_6": "khung quá dài + lỗi làm bỏ luôn khung sau",
+             "BUG_7": "pause có hiệu lực giữa khung", "BUG_8": "đọc + nhận từ cuối khi gần đầy làm mất từ",
+             "BUG_9": "khung tốt sau 2 khung lỗi liên tiếp (sâu)", "BUG_10": ">= 3 khung trong FIFO và FIFO đầy (sâu)",
+             "BUG_11": "khung quá dài đúng 17 từ có cờ lỗi (sâu)", "BUG_12": "tuser của từ giữa khung bị xóa"}
 
 
 # input word : [0]s_req [8:1]s_data [9]s_last [10]s_user (đánh dấu khung lỗi) [11]m_tready [12]pause_req
@@ -60,7 +67,7 @@ DEPS.update({"flen_1": ["good_frame"], "flen_2_7": ["good_frame"], "flen_8_15": 
              "ovf_and_good": ["drop_oversize", "good_frame"], "out_gap_in_frame": ["flen_2_7"],
              "commit_gt_depth": ["commit_1"]})
 
-UNREACHABLE = set()   # xác định SAU bằng formal (formal/fifo_oss_unreach.v)
+UNREACHABLE = {"good_and_bad", "ovf_and_good", "commit_gt_depth", "out_gap_in_frame"}   # PDR: formal/fifo_oss_unreach.v
 
 
 def coverage(stim, trace):
@@ -132,3 +139,95 @@ def coverage(stim, trace):
     stored = np.cumsum(good[:n]) - np.cumsum(oh & (ml == 1))
     if np.any(stored >= 3): hit.add("frames_stored_3")
     return hit
+
+
+# ---------------- scoreboard: mô hình tham chiếu mức giao dịch, viết theo README + chú thích tham số ----------------
+# Đặc tả dùng: FIFO khung (store-and-forward): khung chỉ ra đầu ra sau khi nhận đủ (tlast); khung dài hơn DEPTH bị bỏ
+# + xung status_overflow; khung có tuser=1 ở từ cuối bị bỏ + xung status_bad_frame; khung tốt -> xung status_good_frame;
+# m_axis_tvalid không rơi giữa khung; pause chỉ có hiệu lực giữa các khung (FRAME_PAUSE), khi pause_ack=1 thì
+# m_axis_tvalid=0; s_axis_tready=0 chỉ khi FIFO đầy (status_depth = DEPTH).
+# Cách hiểu chọn SAU khi đọc RTL: xung trạng thái xuất hiện 1 chu kỳ sau bắt tay của từ cuối (cho phép trễ 1-2);
+# status_depth trễ 1 chu kỳ và tính cả từ đã nạp vào tầng pipeline đầu ra nên chỉ kiểm tra cận.
+def check(stim, trace):
+    I = unpack_in(stim); O = unpack_out(trace); n = len(stim)
+    sr, sv, sd, sl, su = (O[k][:n] for k in ("sr", "sv", "sd", "sl", "su"))
+    mv, md, ml, mu = O["mv"], O["md"], O["ml"], O["mu"]; mr = I["mr"]
+    ovf, bad, good, pa, dep, com = O["ovf"], O["bad"], O["good"], O["pack_"], O["dep"], O["com"]
+    # mô hình: tách khung ở đầu vào
+    exp_words = []; exp_pulse = []; cur = []
+    for c in np.nonzero((sv == 1) & (sr == 1))[0]:
+        cur.append((int(sd[c]), int(sl[c]), int(su[c])))
+        if sl[c]:
+            if len(cur) > D: exp_pulse.append((c, "o"))
+            elif su[c]: exp_pulse.append((c, "b"))
+            else:
+                exp_pulse.append((c, "g")); exp_words += [(w, c) for w in cur]
+            cur = []
+    # xung trạng thái: đúng loại, đúng thứ tự, trễ 1-2 chu kỳ
+    got = [(c, t) for c in range(n + 1) for t, a in (("o", ovf), ("b", bad), ("g", good)) if a[c]]
+    k = 0
+    for (c, t) in got:
+        if k >= len(exp_pulse): return c
+        ec, et = exp_pulse[k]
+        if t != et or not (ec + 1 <= c <= ec + 2): return c
+        k += 1
+    if k < len(exp_pulse) and exp_pulse[k][0] + 2 <= n: return exp_pulse[k][0]
+    # dữ liệu đầu ra: đúng thứ tự từ của các khung tốt, chỉ ra sau khi khung nhận đủ
+    oh = np.nonzero((mv[:n] == 1) & (mr == 1))[0]
+    if len(oh) > len(exp_words): return int(oh[len(exp_words)])
+    for i, c in enumerate(oh):
+        (w, tl, tu), cl = exp_words[i]
+        if (int(md[c]), int(ml[c]), int(mu[c])) != (w, tl, tu) or c <= cl: return int(c)
+    # giao thức đầu ra: tvalid giữ tới khi bắt tay, không rơi giữa khung; dữ liệu không đổi khi chờ
+    inframe = False
+    for c in range(n):
+        if c > 0 and mv[c - 1] and not mr[c - 1]:
+            if not mv[c] or md[c] != md[c - 1] or ml[c] != ml[c - 1]: return c
+        if inframe and not mv[c]: return c
+        if mv[c] and mr[c]: inframe = not ml[c]
+        if pa[c] and mv[c]: return c
+        if c > 0 and pa[c] and not pa[c - 1] and inframe: return c
+    # trạng thái: cận của depth, commit <= depth, backpressure chỉ khi đầy
+    if np.any(dep > D) or np.any(com > dep): return int(np.nonzero((dep > D) | (com > dep))[0][0])
+    for c in range(1, n):
+        if sv[c] and not sr[c] and not sr[c - 1] and dep[c] != D: return c
+    return -1
+
+
+# ---------------- sinh stimulus có ràng buộc (knob) ----------------
+KNOBS = {"flen": ["short", "mid", "full", "long", "mix"], "p_bad": [0.0, 0.1, 0.5], "p_umid": [0.0, 0.2],
+         "p_in": [0.3, 0.7, 1.0], "p_ready": [0.05, 0.3, 0.7, 1.0], "ready_mode": ["random", "bursty"],
+         "p_pause": [0.0, 0.01, 0.1], "data": ["rand", "special"], "len": [200, 800, 3000]}
+DEFAULT = dict(flen="mix", p_bad=0.1, p_umid=0.0, p_in=0.7, p_ready=0.7, ready_mode="random", p_pause=0.0,
+               data="rand", len=800)
+FL = {"short": (1, 4), "mid": (2, 16), "full": (14, 19), "long": (17, 31), "mix": (1, 31)}
+
+
+def gen(k, rng):
+    n = k["len"]
+    data = rng.integers(0, 256, n) if k["data"] == "rand" else rng.choice([0x00, 0xff, 0x01, 0xfe], n)
+    last = np.zeros(n, np.int64); user = (rng.random(n) < k["p_umid"]).astype(np.int64)
+    req = (rng.random(n) < k["p_in"]).astype(np.int64)
+    # khung theo thứ tự các chu kỳ có req (bộ phát của wrapper bỏ qua req khi đang giữ từ cũ)
+    idx = np.nonzero(req)[0]; i = 0; lo, hi = FL[k["flen"]]
+    while i < len(idx):
+        L = int(rng.integers(lo, hi)); j = min(i + L, len(idx)) - 1
+        last[idx[j]] = 1; user[idx[j]] = int(rng.random() < k["p_bad"]); i = j + 1
+    if k["ready_mode"] == "bursty":
+        mr = np.zeros(n, np.int64); c = 0; on = False
+        while c < n:
+            L = int(rng.integers(5, 60)); mr[c:c + L] = on; c += L; on = not on if rng.random() < 0.9 else on
+        mr &= (rng.random(n) < max(k["p_ready"], 0.5)).astype(np.int64)
+    else:
+        mr = (rng.random(n) < k["p_ready"]).astype(np.int64)
+    pause = np.zeros(n, np.int64)
+    if k["p_pause"] > 0:
+        c = 0
+        while c < n:
+            if rng.random() < k["p_pause"]:
+                L = int(rng.integers(3, 40)); pause[c:c + L] = 1; c += L
+            else: c += 1
+    return pack(req, data, last, user, mr, pause)
+
+
+FIELD_MASKS = [0x1, 0x1fe, 0x200, 0x400, 0x800, 0x1000]

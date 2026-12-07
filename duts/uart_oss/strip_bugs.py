@@ -19,8 +19,10 @@ def strip(text):
     return "".join(out)
 
 
+import glob
+FILES = sorted(os.path.basename(p) for p in glob.glob(os.path.join(D, 'upstream', '*.v')))
 ok = True
-for f in ("uart.v", "uart_tx.v", "uart_rx.v"):
+for f in FILES:
     a = strip(open(os.path.join(D, f)).read()); b = open(os.path.join(D, "upstream", f)).read()
     print(f, "OK" if a == b else "KHÁC"); ok &= a == b
 sys.exit(0 if ok else 1)
