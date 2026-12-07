@@ -1,5 +1,11 @@
 # Hướng dẫn hiểu đồ án M19: từ nền tảng đến bảo vệ
 
+> **Lưu ý (07/12): tài liệu này còn mô tả bản v2 (seed 1000–1019).** Báo cáo hiện dùng bản v3 (seed 2000–2019). Những điểm đã đổi:
+> phương pháp không còn chỉ nhắm bin biên mà phạt mềm theo độ sâu 0,5^d(b), và lấy bin nguồn là bin hiếm nhất đã phủ;
+> kết quả Đề xuất là 17/20 (FIFO), 18/20 (cache), 20/20 (UART); so với Uniform chỉ có ý nghĩa trên FIFO (p = 0,0015), không còn trên cache;
+> biến thể chọn mục tiêu đều trên cùng bộ máy ("Bỏ độ khó") cho kết quả ngang Đề xuất, nên **không được nói** rằng chọn mục tiêu theo độ khó
+> tốt hơn chọn đều. Các số ở Mục 8 và các câu trả lời Q5, Q7 bên dưới cần được cập nhật theo `results/SUMMARY.md` và `results/STATS.md`.
+
 Tài liệu này giúp bro hiểu đồ án từ gốc để tự trình bày và trả lời câu hỏi. Nên đọc theo thứ tự, mất khoảng 2–3 buổi.
 Phần 1–4 là kiến thức nền, phần 5–9 là đồ án của mình, phần 10 là câu hỏi có thể gặp khi bảo vệ.
 Mỗi thuật ngữ in đậm lần đầu đều có trong bảng thuật ngữ ở cuối.

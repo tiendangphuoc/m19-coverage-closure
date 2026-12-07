@@ -1,7 +1,7 @@
 # Mở .docx bằng LibreOffice, cập nhật mục lục/danh sách hình/bảng, lưu lại .docx và xuất PDF.
 import subprocess, sys, time, os, uno
 from com.sun.star.beans import PropertyValue
-src, out_docx, out_pdf = [os.path.abspath(x) for x in sys.argv[1:4]]
+src, out_docx, out_pdf = [x if x == "-" else os.path.abspath(x) for x in sys.argv[1:4]]
 p = subprocess.Popen(["soffice", "--headless", "--norestore", "--accept=socket,host=localhost,port=2002;urp;"])
 ctx = None
 for _ in range(60):

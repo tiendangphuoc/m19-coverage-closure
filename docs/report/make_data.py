@@ -28,6 +28,12 @@ for ip in ["fifo", "cache", "uart"]:
         pv = 1.0 if np.array_equal(np.unique(np.r_[p, q]), [B + 1]) else mannwhitneyu(p, q, alternative="two-sided").pvalue
         a12 = (np.sum(p[:, None] < q[None, :]) + 0.5 * np.sum(p[:, None] == q[None, :])) / (len(p) * len(q))
         st.append(dict(m=m, p=float(pv), a12=float(a12)))
+    # so sánh phụ: biến thể chọn mục tiêu đều trên cùng bộ máy v3 (Abl-noDiff) và bản v2 so với baseline Uniform
+    def vs(m1, m2):
+        x, y = t100(m1), t100(m2)
+        return dict(p=float(mannwhitneyu(x, y, alternative="two-sided").pvalue),
+                    a12=float((np.sum(x[:, None] < y[None, :]) + 0.5 * np.sum(x[:, None] == y[None, :])) / (len(x) * len(y))))
+    extra = {"noDiff_vs_Uniform": vs("Abl-noDiff", "Uniform"), "v2_vs_Uniform": vs("Proposed-v2", "Uniform")}
     wall = {m: round(float(np.mean([r["wall"] for r in runs if r["method"] == m])), 2) for m in M}
     tsim = {m: round(float(np.mean([r["t_sim"] for r in runs if r["method"] == m])), 2) for m in M}
     # chi phí theo chu kỳ mô phỏng (µs/chu kỳ): các lần chạy dừng sớm khi đóng coverage nên không so trực tiếp wall-time
@@ -37,7 +43,7 @@ for ip in ["fifo", "cache", "uart"]:
     us_total = {m: per_cycle(m, lambda r: r["wall"]) for m in M}
     us_sim = {m: per_cycle(m, lambda r: r["t_sim"]) for m in M}
     # hiệu chỉnh Holm cho 3 so sánh chính (Đề xuất so với Uniform trên 3 IP) được tính ở cuối
-    out[ip] = dict(us_total=us_total, us_sim=us_sim, bins=d["bins"], unreach=d["unreachable"], reach=runs[0]["reach"], rows=rows, det=det, stats=st,
+    out[ip] = dict(extra=extra, us_total=us_total, us_sim=us_sim, bins=d["bins"], unreach=d["unreachable"], reach=runs[0]["reach"], rows=rows, det=det, stats=st,
                    bug_class=d["bug_class"], deep=deep, wall=wall, tsim=tsim)
 pu = sorted((next(x["p"] for x in out[ip]["stats"] if x["m"] == "Uniform"), ip) for ip in out)
 adj = 0.0
