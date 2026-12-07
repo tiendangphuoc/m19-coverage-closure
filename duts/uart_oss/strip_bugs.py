@@ -20,7 +20,7 @@ def strip(text):
 
 
 import glob
-FILES = sorted(os.path.basename(p) for p in glob.glob(os.path.join(D, 'upstream', '*.v')))
+FILES = sorted(os.path.basename(p) for p in glob.glob(os.path.join(D, 'upstream', '*')) if not p.endswith('.txt'))
 ok = True
 for f in FILES:
     a = strip(open(os.path.join(D, f)).read()); b = open(os.path.join(D, "upstream", f)).read()

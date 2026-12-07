@@ -13,8 +13,12 @@ def build(dut, top, bug=None):
     if os.path.exists(exe):
         return exe
     d = os.path.join(ROOT, "duts", dut)
-    srcs = sorted(os.path.join(d, f) for f in os.listdir(d) if f.endswith(".v"))
-    cmd = ["verilator", "--cc", "--exe", "--build", "-O3", "-Wno-fatal", "-Wno-lint",
+    lst = os.path.join(d, "srcs.txt")   # IP nhiều file SystemVerilog: danh sách theo thứ tự biên dịch
+    if os.path.exists(lst):
+        srcs = [os.path.join(d, f.strip()) for f in open(lst) if f.strip()]
+    else:
+        srcs = sorted(os.path.join(d, f) for f in os.listdir(d) if f.endswith(".v"))
+    cmd = ["verilator", "--cc", "--exe", "--build", "-O3", "-Wno-fatal", "-Wno-lint", "-Wno-style", f"-I{d}",
            "--top-module", top, "-Mdir", os.path.join(BUILD, name),
            f'-CFLAGS', f'-O2 -DHARNESS=\\"{os.path.join(d, "harness.h")}\\"',
            os.path.join(ROOT, "core", "harness_main.cpp")] + srcs

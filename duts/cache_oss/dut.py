@@ -13,6 +13,13 @@ import numpy as np
 
 NAME, TOP, NOUT = "cache_oss", "cache_oss_top", 4
 ERR_HI = 0xF   # vùng địa chỉ 0xF000-0xFFFF: bộ nhớ trả lỗi bus (instr_err_i)
+BUGS = [f"BUG_{i}" for i in range(1, 13)]
+BUG_CLASS = {"BUG_1": "địa chỉ tăng sai sau lệnh 32 bit vắt dòng", "BUG_2": "err_plus2 sai khi lỗi ở nửa đầu",
+             "BUG_3": "không dừng nạp khi req_i thấp", "BUG_4": "dòng có lỗi bus vẫn được ghi vào cache",
+             "BUG_5": "branch vào giữa dòng khi cache tắt", "BUG_6": "so sánh tag bỏ qua bit địa chỉ 13",
+             "BUG_7": "hit ở way 1 lấy nhầm nửa dữ liệu way 0 (tag có bit 11, 12 = 1)", "BUG_8": "fill buffer cũ vẫn xuất dữ liệu sau branch",
+             "BUG_9": "lệnh vắt dòng, nửa sau từ cache hit (sâu)", "BUG_10": "4 fill buffer cùng bận (sâu)",
+             "BUG_11": "thay thế khi cả 2 way đầy ghi nhầm way (sâu)", "BUG_12": "busy_o rơi khi còn yêu cầu bus"}
 
 
 # input word: [0]req [1]branch [2]ready [3]gnt (cho phép grant) [4]rv (cho phép trả dữ liệu) [5]enable
@@ -61,7 +68,11 @@ for k in OFF: DEPS[f"hit_first_off_{k}"] = ["hit_first", f"br_off_{k}"]
 for k in range(2, 5): DEPS[f"os_{k}"] = [f"os_{k-1}"]
 for k in range(8): DEPS[f"alloc_idx_{k}"] = ["alloc_way0"]
 
-UNREACHABLE = set()   # xác định SAU bằng formal (formal/cache_oss_unreach.sv)
+# Hai bin dưới là các bảo đảm trong mục "Detailed behaviour" của tài liệu (busy_o = 1 khi còn yêu cầu bus;
+# valid_o giữ tới khi bắt tay hoặc branch). CHƯA chứng minh bằng formal trong đồ án: yosys 0.33 không đọc được
+# SystemVerilog của Ibex (cần sv2v). Bằng chứng: đặc tả + scoreboard kiểm tra như assertion trên mọi lần mô phỏng
+# + 0 lần chạm trong toàn bộ thí nghiệm. Xem docs/IP_MA_NGUON_MO.md.
+UNREACHABLE = {"busy_low_outstanding", "valid_drop"}
 
 
 def _outstanding(O, n):
@@ -146,3 +157,123 @@ def coverage(stim, trace):
         if hs[c] and err[c]: errseen = True
         if v[c] and not rdy[c] and not br[c] and not v[c + 1] and not errseen: hit.add("valid_drop"); break
     return hit
+
+
+# ---------------- bộ nhớ lệnh (giống hàm mem_word trong cache_oss_top.sv) ----------------
+M32 = 0xffffffff
+
+
+def mem_word(a):
+    x = ((a & ~3) ^ 0x9e3779b9) & M32
+    x ^= (x << 13) & M32; x ^= x >> 17; x ^= (x << 5) & M32
+    x = (x * 0x2545F491) & M32
+    return x ^ (x >> 15)
+
+
+def is_err(a):
+    return (a >> 12) == ERR_HI     # a < 0x10000 và a[15:12] = 0xF
+
+
+# ---------------- scoreboard: mô hình tham chiếu mức giao dịch theo mục "Detailed behaviour" ----------------
+# Kiểm tra: (1) sau branch tới A, các lệnh trả ra có addr_o = A, A+2/A+4... theo độ dài lệnh; (2) rdata đúng nội dung
+# bộ nhớ (lệnh nén chỉ so 16 bit thấp); (3) err_o/err_plus2_o đúng vùng lỗi; sau lệnh lỗi không kiểm tra tới branch
+# sau; (4) valid giữ và dữ liệu ổn định tới khi bắt tay hoặc branch; (5) busy_o = 1 khi còn yêu cầu bus chưa trả;
+# (6) req_i thấp liên tục thì số grant mới không quá 8 (đủ hoàn tất các dòng đang nạp).
+# Cách hiểu chọn SAU khi đọc RTL: lệnh nén ở nửa trên của từ có lỗi bus -> err_o, err_plus2_o = 0.
+def _expect(A):
+    W0 = A & ~3
+    if is_err(W0): return dict(err=1, ep2=0, size=None)
+    h = (mem_word(W0) >> (16 * ((A >> 1) & 1))) & 0xffff
+    if (h & 3) != 3: return dict(err=0, ep2=0, size=2, lo=h)
+    if A % 4 == 0: return dict(err=0, ep2=0, size=4, word=mem_word(W0))
+    W1 = W0 + 4
+    if is_err(W1): return dict(err=1, ep2=1, size=None)
+    return dict(err=0, ep2=0, size=4, word=((mem_word(W1) & 0xffff) << 16) | h)
+
+
+def check(stim, trace):
+    I = unpack_in(stim); O = unpack_out(trace); n = len(stim)
+    v, rd, a, err, ep2 = O["valid"], O["rdata"], O["addr"], O["err"], O["errp2"]
+    br, rdy, req = I["br"], I["rdy"], I["req"]
+    exp_addr = None; errseen = True
+    for c in range(n):
+        if br[c]:
+            exp_addr = int(I["addr"][c]); errseen = False; continue
+        if errseen or exp_addr is None: continue
+        if c > 0 and v[c - 1] and not rdy[c - 1] and not br[c - 1]:
+            if not v[c] or a[c] != a[c - 1] or err[c] != err[c - 1]: return c
+            if not err[c]:     # khi err_o = 1, rdata_o không xác định (theo tài liệu)
+                if (rd[c - 1] & 3) == 3 and rd[c] != rd[c - 1]: return c
+                if (rd[c] & 0xffff) != (rd[c - 1] & 0xffff): return c
+        if v[c] and rdy[c]:
+            A = int(a[c])
+            if A != exp_addr: return c
+            e = _expect(A)
+            if int(err[c]) != e["err"]: return c
+            if e["err"]:
+                if int(ep2[c]) != e["ep2"]: return c
+                errseen = True; continue
+            r = int(rd[c])
+            if e["size"] == 2 and (r & 0xffff) != e["lo"]: return c
+            if e["size"] == 4 and r != e["word"]: return c
+            exp_addr = (A + e["size"]) & M32
+    os_ = _outstanding(O, n)
+    bad = np.nonzero((O["busy"][:n] == 0) & (os_[:n] > 0))[0]
+    if len(bad): return int(bad[0])
+    g = (O["ignt"][:n] & O["ireq"][:n]); cnt = 0
+    for c in range(n):
+        if req[c]: cnt = 0; continue
+        if c > 0 and not req[c - 1]: cnt += int(g[c])
+        if cnt > 8: return c
+    return -1
+
+
+# ---------------- sinh stimulus có ràng buộc (knob) ----------------
+# Vùng địa chỉ đích nhảy: near (1 KB, hay hit), wide (32 KB, gấp 8 lần cache: xung đột/thay thế), err (vùng lỗi bus)
+KNOBS = {"region": ["near", "wide", "mix", "err"], "p_br": [0.002, 0.02, 0.1], "align": ["any", "line", "odd"],
+         "p_rdy": [0.3, 0.8, 1.0], "p_gnt": [0.3, 0.8, 1.0], "p_rv": [0.2, 0.6, 1.0],
+         "enable": ["on", "off", "toggle"], "p_inv": [0.0, 0.002, 0.02], "p_reqlow": [0.0, 0.005],
+         "len": [300, 1500, 5000]}
+DEFAULT = dict(region="mix", p_br=0.02, align="any", p_rdy=0.8, p_gnt=0.8, p_rv=0.6, enable="on", p_inv=0.0,
+               p_reqlow=0.0, len=1500)
+
+
+def _targets(k, rng, m):
+    r = k["region"]
+    near = rng.integers(0, 0x200, m) * 2
+    wide = rng.integers(0, 0x4000, m) * 2
+    errr = 0xEFF0 + rng.integers(0, 0x100, m) * 2
+    if r == "near": t = near
+    elif r == "wide": t = wide
+    elif r == "err": t = np.where(rng.random(m) < 0.5, errr, near)
+    else: t = np.where(rng.random(m) < 0.5, near, np.where(rng.random(m) < 0.8, wide, errr))
+    if k["align"] == "line": t = t & ~7
+    elif k["align"] == "odd": t = (t & ~7) | 6
+    return t
+
+
+def gen(k, rng):
+    n = k["len"]
+    br = (rng.random(n) < k["p_br"]).astype(np.int64); br[0] = 1
+    addr = _targets(k, rng, n).astype(np.int64)
+    req = np.ones(n, np.int64)
+    if k["p_reqlow"] > 0:
+        c = 1
+        while c < n:
+            if rng.random() < k["p_reqlow"]:
+                L = int(rng.integers(10, 80)); req[c:c + L] = 0; br[min(c + L, n - 1)] = 1; c += L
+            else: c += 1
+    rdy = (rng.random(n) < k["p_rdy"]).astype(np.int64) & req    # lõi không đưa ready khi req thấp
+    gnt = (rng.random(n) < k["p_gnt"]).astype(np.int64)
+    rv = (rng.random(n) < k["p_rv"]).astype(np.int64)
+    if k["enable"] == "on": en = np.ones(n, np.int64)
+    elif k["enable"] == "off": en = np.zeros(n, np.int64)
+    else:
+        en = np.ones(n, np.int64); c = 0; on = 1
+        while c < n:
+            L = int(rng.integers(20, 300)); en[c:c + L] = on; c += L; on ^= 1
+    inv = (rng.random(n) < k["p_inv"]).astype(np.int64)
+    return pack(req, br, rdy, gnt, rv, en, inv, addr)
+
+
+FIELD_MASKS = [0x1, 0x2, 0x4, 0x8, 0x10, 0x20, 0x40, 0x3fff80]
