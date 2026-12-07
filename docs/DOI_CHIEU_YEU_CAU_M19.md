@@ -8,7 +8,7 @@ Ký hiệu: ✅ đạt · ⚠️ đạt một phần · ❌ chưa làm
 | 1 | Câu hỏi nghiên cứu: sinh stimulus hướng mục tiêu có đóng coverage nhanh hơn CRT không | ✅ | Chương 1 báo cáo; `docs/KE_HOACH.md` |
 | 2 | Giải thuật chọn bin mục tiêu theo độ khó và phụ thuộc trạng thái, kết hợp bandit/mutation | ✅ | `methods/strategies.py` (Thompson sampling theo độ khó, DEPS, frontier, mutation, prefix reuse) |
 | 3 | Thử trên nhiều loại IP điều khiển phức tạp | ⚠️ | Có 3 loại: FIFO, cache controller, UART. Nhưng đây là IP nhỏ tự viết (khoảng 100–175 dòng Verilog), chưa phải IP công nghiệp/mã nguồn mở lớn |
-| 4 | Môi trường SystemVerilog/UVM hoặc tương đương mở | ⚠️ | Dùng Python + Verilator/Icarus, coverage định nghĩa bằng Python. Có testbench SV cho ModelSim (`tb/`) nhưng mới kiểm bằng Icarus (trace trùng bit với Verilator), chưa chạy trên ModelSim thật. Không có UVM/covergroup |
+| 4 | Môi trường SystemVerilog/UVM hoặc tương đương mở | ✅ (UVM chạy trên Verilator) | Có môi trường UVM `uvm/` (agent, scoreboard SV, covergroup SV cho 3 IP), thuật toán Python điều khiển stimulus vào UVM. Đã chạy thật trên Verilator 5.054 + UVM 2020-3.1: trùng Python trên 3 IP, bản đúng + 36 bản lỗi; phương pháp đề xuất đóng 100% coverage qua UVM. Chưa chạy trên Questa/VCS; thí nghiệm 20 seed chính vẫn chạy trên luồng Python + Verilator (nhanh hơn) |
 | 5 | Baseline: CRT, chọn mục tiêu đều (uniform), DirectFuzz | ⚠️ | Có đủ CRT, Uniform, DirectFuzz, thêm RFUZZ. Bản v3: RFUZZ có hàng đợi FIFO + năng lượng đều; DirectFuzz có hàng đợi ưu tiên, năng lượng theo khoảng cách, fallback ngẫu nhiên sau 10 lượt. Vẫn là bản chuyển thể (phản hồi functional coverage, không dùng mã gốc) |
 | 6 | Cùng simulator, cùng ngân sách, nhiều seed | ✅ | 20 seed đánh giá mới (2000–2019) tách khỏi seed tinh chỉnh (100–119); hai vòng trước (0–9, 1000–1019) đã thành seed đã xem và được ghi rõ trong báo cáo |
 | 7 | Đo thời gian/số chu kỳ đạt ngưỡng coverage | ✅ | `results/SUMMARY.md`, `coverage_curves.png` |
@@ -27,7 +27,7 @@ Ký hiệu: ✅ đạt · ⚠️ đạt một phần · ❌ chưa làm
 Phạm vi đã được thu gọn: IP nhỏ nên mỗi lần mô phỏng chỉ mất vài ms, toàn bộ pipeline chạy tự động. Phần tốn thời gian thật sự còn lại là bạn kiểm tra, hiểu và chạy lại.
 
 ## Nên làm thêm trước 25/12
-1. Chạy `tb/run_modelsim.do` trên ModelSim của bạn để xác nhận yêu cầu 4.
-2. Hỏi GVHD: Python + Verilator/ModelSim có được tính là "môi trường tương đương mở" không, hay bắt buộc UVM.
+1. Nếu trường có Questa: biên dịch `uvm/` trên Questa (lệnh ở `uvm/README.md`) để có thêm một simulator thương mại.
+2. Hỏi GVHD: chạy UVM trên Verilator (mã nguồn mở) có đủ không, hay cần chạy trên Questa.
 3. Tùy chọn: thêm một IP mã nguồn mở lớn hơn, hoặc tăng số seed lên 30–50 để kiểm định so với Uniform mạnh hơn.
 4. Ghi rõ các giới hạn trên trong mục "Hạn chế" của báo cáo (báo cáo hiện đã nêu phần lớn).

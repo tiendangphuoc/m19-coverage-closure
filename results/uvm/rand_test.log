@@ -1,0 +1,27 @@
+== fifo
+UVM_INFO /tmp/uvm_src/src/base/uvm_root.svh(476) @ 0: reporter [UVM/RELNOTES] 
+UVM_INFO /tmp/uvm_src/src/base/uvm_root.svh(552) @ 0: reporter [NO_DPI_TSTNAME] UVM_NO_DPI defined--getting UVM_TESTNAME directly, without DPI
+UVM_INFO @ 0: reporter [RNTST] Running test m19_rand_test...
+UVM_INFO /tmp/uvm_src/src/base/uvm_traversal.svh(345) @ 0: reporter [UVM/COMP/NAMECHECK] This implementation of the component name checks requires DPI to be enabled
+UVM_INFO /home/user/m19-coverage-closure/uvm/m19_base.svh(78) @ 220660000: uvm_test_top.env.cov [COV] coverage plan: 42/164 bin đã phủ sau 20 test
+UVM_INFO /home/user/m19-coverage-closure/uvm/m19_base.svh(79) @ 220660000: uvm_test_top.env.cov [COV] covergroup FIFO: cnt 18.2%, op x vùng 66.7%, ngưỡng 19.3%, sự kiện 61.5%
+UVM_INFO /home/user/m19-coverage-closure/uvm/m19_base.svh(44) @ 220660000: uvm_test_top.env.sb [SB] scoreboard: 0/20 test lệch mô hình tham chiếu
+UVM_INFO /tmp/uvm_src/src/base/uvm_report_server.svh(1009) @ 220660000: reporter [UVM/REPORT/SERVER] 
+== cache
+UVM_INFO /tmp/uvm_src/src/base/uvm_root.svh(476) @ 0: reporter [UVM/RELNOTES] 
+UVM_INFO /tmp/uvm_src/src/base/uvm_root.svh(552) @ 0: reporter [NO_DPI_TSTNAME] UVM_NO_DPI defined--getting UVM_TESTNAME directly, without DPI
+UVM_INFO @ 0: reporter [RNTST] Running test m19_rand_test...
+UVM_INFO /tmp/uvm_src/src/base/uvm_traversal.svh(345) @ 0: reporter [UVM/COMP/NAMECHECK] This implementation of the component name checks requires DPI to be enabled
+UVM_INFO /home/user/m19-coverage-closure/uvm/m19_base.svh(78) @ 220660000: uvm_test_top.env.cov [COV] coverage plan: 27/66 bin đã phủ sau 20 test
+UVM_INFO /home/user/m19-coverage-closure/uvm/m19_base.svh(79) @ 220660000: uvm_test_top.env.cov [COV] covergroup cache: FSM 52.2%, truy cập 68.5%, chờ/flush/bận 40.7%, sự kiện 50.0%
+UVM_INFO /home/user/m19-coverage-closure/uvm/m19_base.svh(44) @ 220660000: uvm_test_top.env.sb [SB] scoreboard: 0/20 test lệch mô hình tham chiếu
+UVM_INFO /tmp/uvm_src/src/base/uvm_report_server.svh(1009) @ 220660000: reporter [UVM/REPORT/SERVER] 
+== uart
+UVM_INFO /tmp/uvm_src/src/base/uvm_root.svh(476) @ 0: reporter [UVM/RELNOTES] 
+UVM_INFO /tmp/uvm_src/src/base/uvm_root.svh(552) @ 0: reporter [NO_DPI_TSTNAME] UVM_NO_DPI defined--getting UVM_TESTNAME directly, without DPI
+UVM_INFO @ 0: reporter [RNTST] Running test m19_rand_test...
+UVM_INFO /tmp/uvm_src/src/base/uvm_traversal.svh(345) @ 0: reporter [UVM/COMP/NAMECHECK] This implementation of the component name checks requires DPI to be enabled
+UVM_INFO /home/user/m19-coverage-closure/uvm/m19_base.svh(78) @ 220660000: uvm_test_top.env.cov [COV] coverage plan: 25/65 bin đã phủ sau 20 test
+UVM_INFO /home/user/m19-coverage-closure/uvm/m19_base.svh(79) @ 220660000: uvm_test_top.env.cov [COV] covergroup UART: khung 76.2%, số phần tử FIFO 60.0%, back-to-back 100.0%, sự kiện 17.6%
+UVM_INFO /home/user/m19-coverage-closure/uvm/m19_base.svh(44) @ 220660000: uvm_test_top.env.sb [SB] scoreboard: 0/20 test lệch mô hình tham chiếu
+UVM_INFO /tmp/uvm_src/src/base/uvm_report_server.svh(1009) @ 220660000: reporter [UVM/REPORT/SERVER] 

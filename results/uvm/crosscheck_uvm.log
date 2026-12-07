@@ -1,0 +1,50 @@
+fifo  golden : trace UVM==Verilator True; scoreboard SV==Python True (lỗi 0/30); coverage SV==Python True (115/164 bin); 0.8s
+   coverage plan: 115/164 bin đã phủ sau 30 test
+   covergroup FIFO: cnt 100.0%, op x vùng 100.0%, ngưỡng 53.1%, sự kiện 92.3%
+   scoreboard: 0/30 test lệch mô hình tham chiếu
+fifo  BUG_1  : trace UVM==Verilator True; scoreboard SV==Python True (lỗi 4/30); coverage SV==Python True (109/164 bin); 0.9s
+fifo  BUG_2  : trace UVM==Verilator True; scoreboard SV==Python True (lỗi 13/30); coverage SV==Python True (113/164 bin); 85.3s
+fifo  BUG_3  : trace UVM==Verilator True; scoreboard SV==Python True (lỗi 18/30); coverage SV==Python True (114/164 bin); 86.2s
+fifo  BUG_4  : trace UVM==Verilator True; scoreboard SV==Python True (lỗi 3/30); coverage SV==Python True (115/164 bin); 115.8s
+fifo  BUG_5  : trace UVM==Verilator True; scoreboard SV==Python True (lỗi 26/30); coverage SV==Python True (135/164 bin); 113.7s
+fifo  BUG_6  : trace UVM==Verilator True; scoreboard SV==Python True (lỗi 0/30); coverage SV==Python True (115/164 bin); 102.3s
+fifo  BUG_7  : trace UVM==Verilator True; scoreboard SV==Python True (lỗi 23/30); coverage SV==Python True (115/164 bin); 79.9s
+fifo  BUG_8  : trace UVM==Verilator True; scoreboard SV==Python True (lỗi 3/30); coverage SV==Python True (115/164 bin); 171.2s
+fifo  BUG_9  : trace UVM==Verilator True; scoreboard SV==Python True (lỗi 0/30); coverage SV==Python True (115/164 bin); 85.1s
+fifo  BUG_10 : trace UVM==Verilator True; scoreboard SV==Python True (lỗi 0/30); coverage SV==Python True (115/164 bin); 168.5s
+fifo  BUG_11 : trace UVM==Verilator True; scoreboard SV==Python True (lỗi 24/30); coverage SV==Python True (115/164 bin); 185.0s
+fifo  BUG_12 : trace UVM==Verilator True; scoreboard SV==Python True (lỗi 1/30); coverage SV==Python True (115/164 bin); 85.9s
+cache golden : trace UVM==Verilator True; scoreboard SV==Python True (lỗi 0/30); coverage SV==Python True (61/66 bin); 1.5s
+   coverage plan: 61/66 bin đã phủ sau 30 test
+   covergroup cache: FSM 100.0%, truy cập 100.0%, chờ/flush/bận 92.0%, sự kiện 83.3%
+   scoreboard: 0/30 test lệch mô hình tham chiếu
+cache BUG_1  : trace UVM==Verilator True; scoreboard SV==Python True (lỗi 11/30); coverage SV==Python True (61/66 bin); 83.8s
+cache BUG_2  : trace UVM==Verilator True; scoreboard SV==Python True (lỗi 11/30); coverage SV==Python True (61/66 bin); 92.0s
+cache BUG_3  : trace UVM==Verilator True; scoreboard SV==Python True (lỗi 5/30); coverage SV==Python True (61/66 bin); 77.8s
+cache BUG_4  : trace UVM==Verilator True; scoreboard SV==Python True (lỗi 20/30); coverage SV==Python True (61/66 bin); 77.7s
+cache BUG_5  : trace UVM==Verilator True; scoreboard SV==Python True (lỗi 3/30); coverage SV==Python True (61/66 bin); 78.8s
+cache BUG_6  : trace UVM==Verilator True; scoreboard SV==Python True (lỗi 22/30); coverage SV==Python True (60/66 bin); 99.7s
+cache BUG_7  : trace UVM==Verilator True; scoreboard SV==Python True (lỗi 9/30); coverage SV==Python True (61/66 bin); 82.4s
+cache BUG_8  : trace UVM==Verilator True; scoreboard SV==Python True (lỗi 25/30); coverage SV==Python True (60/66 bin); 83.7s
+cache BUG_9  : trace UVM==Verilator True; scoreboard SV==Python True (lỗi 0/30); coverage SV==Python True (61/66 bin); 110.0s
+cache BUG_10 : trace UVM==Verilator True; scoreboard SV==Python True (lỗi 0/30); coverage SV==Python True (61/66 bin); 113.9s
+cache BUG_11 : trace UVM==Verilator True; scoreboard SV==Python True (lỗi 0/30); coverage SV==Python True (61/66 bin); 96.7s
+cache BUG_12 : trace UVM==Verilator True; scoreboard SV==Python True (lỗi 23/30); coverage SV==Python True (61/66 bin); 94.0s
+uart  golden : trace UVM==Verilator True; scoreboard SV==Python True (lỗi 0/30); coverage SV==Python True (58/65 bin); 3.5s
+   coverage plan: 58/65 bin đã phủ sau 30 test
+   covergroup UART: khung 97.0%, số phần tử FIFO 100.0%, back-to-back 100.0%, sự kiện 100.0%
+   scoreboard: 0/30 test lệch mô hình tham chiếu
+uart  BUG_1  : trace UVM==Verilator True; scoreboard SV==Python True (lỗi 3/30); coverage SV==Python True (58/65 bin); 3.2s
+uart  BUG_2  : trace UVM==Verilator True; scoreboard SV==Python True (lỗi 22/30); coverage SV==Python True (58/65 bin); 3.3s
+uart  BUG_3  : trace UVM==Verilator True; scoreboard SV==Python True (lỗi 9/30); coverage SV==Python True (58/65 bin); 3.3s
+uart  BUG_4  : trace UVM==Verilator True; scoreboard SV==Python True (lỗi 5/30); coverage SV==Python True (58/65 bin); 3.7s
+uart  BUG_5  : trace UVM==Verilator True; scoreboard SV==Python True (lỗi 6/30); coverage SV==Python True (57/65 bin); 3.3s
+uart  BUG_6  : trace UVM==Verilator True; scoreboard SV==Python True (lỗi 8/30); coverage SV==Python True (57/65 bin); 3.6s
+uart  BUG_7  : trace UVM==Verilator True; scoreboard SV==Python True (lỗi 1/30); coverage SV==Python True (58/65 bin); 3.2s
+uart  BUG_8  : trace UVM==Verilator True; scoreboard SV==Python True (lỗi 13/30); coverage SV==Python True (58/65 bin); 3.3s
+uart  BUG_9  : trace UVM==Verilator True; scoreboard SV==Python True (lỗi 9/30); coverage SV==Python True (57/65 bin); 3.3s
+uart  BUG_10 : trace UVM==Verilator True; scoreboard SV==Python True (lỗi 11/30); coverage SV==Python True (58/65 bin); 3.2s
+uart  BUG_11 : trace UVM==Verilator True; scoreboard SV==Python True (lỗi 0/30); coverage SV==Python True (58/65 bin); 3.2s
+uart  BUG_12 : trace UVM==Verilator True; scoreboard SV==Python True (lỗi 3/30); coverage SV==Python True (58/65 bin); 3.2s
+TẤT CẢ TRÙNG KHỚP
+EXIT 0

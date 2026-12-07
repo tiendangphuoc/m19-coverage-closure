@@ -30,13 +30,18 @@ def make(method, dut, ctx, rng):
     raise ValueError(method)
 
 
-BACKEND = os.environ.get("SIM_BACKEND", "verilator")   # verilator | icarus | modelsim
+BACKEND = os.environ.get("SIM_BACKEND", "verilator")   # verilator | icarus | modelsim | uvm
 
 
 def _simulate(dut, exe, tests):
+    """Trả về (trace, coverage). coverage = None nghĩa là tính bằng dut.coverage() Python trên trace;
+    với backend uvm, coverage lấy từ coverage collector SystemVerilog của môi trường UVM."""
     if BACKEND == "verilator":
-        return sim.run(exe, tests, dut.NOUT)
-    return sim.run_text(dut.NAME, tests, dut.NOUT, BACKEND)
+        return sim.run(exe, tests, dut.NOUT), None
+    if BACKEND == "uvm":   # môi trường UVM (uvm/): mỗi batch là một lần chạy UVM
+        tr, _sb, cov, _log = sim.run_uvm(dut.NAME, tests, dut.NOUT, full=True)
+        return tr, cov
+    return sim.run_text(dut.NAME, tests, dut.NOUT, BACKEND), None
 
 
 def run(dut, method, seed, budget, batch=20, keep_tests=True):
@@ -49,10 +54,10 @@ def run(dut, method, seed, budget, batch=20, keep_tests=True):
     curve = []; tests_all = []
     while cyc < budget and not reach <= ctx.covered:
         tests = m.propose(batch)
-        ts = time.time(); tr = _simulate(dut, exe, tests); t_sim += time.time() - ts
+        ts = time.time(); tr, cov = _simulate(dut, exe, tests); t_sim += time.time() - ts
         hits, news = [], []
-        for s, t in zip(tests, tr):
-            h = dut.coverage(s, t) & set(dut.BINS)
+        for i, (s, t) in enumerate(zip(tests, tr)):
+            h = (cov[i] if cov is not None else dut.coverage(s, t)) & set(dut.BINS)
             news.append(ctx.add(h)); hits.append(h)
             cyc += len(s)
             curve.append((cyc, len(ctx.covered & reach), time.time() - t0))
