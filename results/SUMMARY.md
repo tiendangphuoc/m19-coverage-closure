@@ -53,3 +53,48 @@
 | Abl-noPrefix | 20/20 | 143k | 248k | 0.0 | 11.9 | 3.0 | 36k |
 | Proposed-v2 | 19/20 | 143k | 317k | 0.1 | 11.9 | 3.0 | 40k |
 | Uniform-v3 | 19/20 | 170k | 351k | 0.1 | 12.0 | 3.0 | 55k |
+
+### UART_OSS (64 bin, 1 unreachable đã chứng minh; ngân sách 3,000,000 chu kỳ)
+
+| Phương pháp | Đạt 100% (seed) | Chu kỳ tới 95% (trung vị) | Chu kỳ tới 100% (trung vị) | Bin còn thiếu (TB) | Lỗi bắt được /12 | Lỗi sâu /3 | Chu kỳ tới lỗi sâu (trung vị) |
+|---|---|---|---|---|---|---|---|
+| CRT | 0/20 | không đạt | không đạt | 17.4 | 6.9 | 0.9 | không bắt |
+| Uniform | 18/20 | 373k | 958k | 0.1 | 10.1 | 2.3 | 103k |
+| RFUZZ | 0/20 | không đạt | không đạt | 21.1 | 5.8 | 1.0 | không bắt |
+| DirectFuzz | 0/20 | không đạt | không đạt | 20.3 | 5.6 | 1.0 | không bắt |
+| Proposed | 19/20 | 357k | 966k | 0.1 | 10.5 | 2.4 | 135k |
+| Abl-noDiff | 18/20 | 284k | 941k | 0.1 | 9.9 | 2.2 | 133k |
+| Abl-noDeps | 20/20 | 355k | 1001k | 0.0 | 10.6 | 2.4 | 90k |
+| Abl-noBandit | 16/20 | 486k | 1531k | 0.2 | 10.6 | 2.5 | 53k |
+| Abl-noPrefix | 18/20 | 382k | 1349k | 0.1 | 11.1 | 2.7 | 143k |
+| Uniform-v3 | 18/20 | 442k | 1500k | 0.1 | 10.8 | 2.5 | 105k |
+
+### FIFO_OSS (60 bin, 4 unreachable đã chứng minh; ngân sách 600,000 chu kỳ)
+
+| Phương pháp | Đạt 100% (seed) | Chu kỳ tới 95% (trung vị) | Chu kỳ tới 100% (trung vị) | Bin còn thiếu (TB) | Lỗi bắt được /12 | Lỗi sâu /3 | Chu kỳ tới lỗi sâu (trung vị) |
+|---|---|---|---|---|---|---|---|
+| CRT | 0/20 | không đạt | không đạt | 4.0 | 8.1 | 2.0 | 26k |
+| Uniform | 20/20 | 4k | 7k | 0.0 | 10.2 | 1.8 | 14k |
+| RFUZZ | 0/20 | 23k | không đạt | 1.3 | 9.9 | 2.0 | 21k |
+| DirectFuzz | 0/20 | 22k | không đạt | 1.2 | 9.8 | 2.0 | 19k |
+| Proposed | 20/20 | 4k | 8k | 0.0 | 10.2 | 1.8 | 12k |
+| Abl-noDiff | 20/20 | 4k | 8k | 0.0 | 10.2 | 1.9 | 15k |
+| Abl-noDeps | 20/20 | 4k | 7k | 0.0 | 10.2 | 1.8 | 11k |
+| Abl-noBandit | 20/20 | 6k | 10k | 0.0 | 10.4 | 1.9 | 20k |
+| Abl-noPrefix | 20/20 | 4k | 8k | 0.0 | 10.2 | 1.8 | 12k |
+| Uniform-v3 | 20/20 | 5k | 8k | 0.0 | 10.3 | 1.8 | 14k |
+
+### CACHE_OSS (45 bin, 2 unreachable theo đặc tả, chưa chứng minh formal; ngân sách 600,000 chu kỳ)
+
+| Phương pháp | Đạt 100% (seed) | Chu kỳ tới 95% (trung vị) | Chu kỳ tới 100% (trung vị) | Bin còn thiếu (TB) | Lỗi bắt được /12 | Lỗi sâu /3 | Chu kỳ tới lỗi sâu (trung vị) |
+|---|---|---|---|---|---|---|---|
+| CRT | 0/20 | không đạt | không đạt | 4.5 | 10.0 | 3.0 | 2k |
+| Uniform | 20/20 | 49k | 113k | 0.0 | 11.2 | 2.7 | 22k |
+| RFUZZ | 0/20 | 276k | không đạt | 2.6 | 10.9 | 3.0 | 2k |
+| DirectFuzz | 0/20 | 364k | không đạt | 2.6 | 10.9 | 3.0 | 2k |
+| Proposed | 18/20 | 69k | 113k | 0.1 | 11.0 | 2.7 | 13k |
+| Abl-noDiff | 20/20 | 63k | 122k | 0.0 | 11.3 | 2.7 | 17k |
+| Abl-noDeps | 20/20 | 42k | 124k | 0.0 | 11.2 | 2.7 | 21k |
+| Abl-noBandit | 19/20 | 55k | 108k | 0.1 | 11.2 | 2.9 | 13k |
+| Abl-noPrefix | 18/20 | 85k | 203k | 0.2 | 11.4 | 2.8 | 13k |
+| Uniform-v3 | 20/20 | 64k | 115k | 0.0 | 11.6 | 2.9 | 13k |

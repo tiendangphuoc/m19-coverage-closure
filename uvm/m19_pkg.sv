@@ -1,4 +1,4 @@
-// Gói UVM của đồ án M19. Biên dịch với đúng một trong IP_FIFO / IP_CACHE / IP_UART.
+// Gói UVM của đồ án M19. Biên dịch với đúng một trong IP_FIFO / IP_CACHE / IP_UART / IP_FIFO_OSS.
 package m19_pkg;
   import uvm_pkg::*;
   `include "uvm_macros.svh"
@@ -7,6 +7,8 @@ package m19_pkg;
   localparam int NOUT = 1;
 `elsif IP_CACHE
   localparam int NOUT = 3;
+`elsif IP_FIFO_OSS
+  localparam int NOUT = 2;
 `else
   localparam int NOUT = 2;
 `endif
@@ -25,6 +27,11 @@ package m19_pkg;
   `include "cache_cov.svh"
   typedef cache_sb  ip_sb;
   typedef cache_cov ip_cov;
+`elsif IP_FIFO_OSS
+  `include "fifo_oss_sb.svh"
+  `include "fifo_oss_cov.svh"
+  typedef fifo_oss_sb  ip_sb;
+  typedef fifo_oss_cov ip_cov;
 `elsif IP_UART
   `include "uart_sb.svh"
   `include "uart_cov.svh"

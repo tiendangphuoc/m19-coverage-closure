@@ -3,12 +3,13 @@ import json, os, sys
 import numpy as np
 R = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results")
 lines = []
-for ip in ["fifo", "cache", "uart"]:
+for ip in ["fifo", "cache", "uart", "uart_oss", "fifo_oss", "cache_oss"]:
     p = os.path.join(R, f"{ip}.json")
     if not os.path.exists(p): continue
     d = json.load(open(p)); runs = d["runs"]
     deep = [k for k, v in d["bug_class"].items() if "sâu" in v]
-    lines += [f"\n### {ip.upper()} ({d['bins']} bin, {len(d['unreachable'])} unreachable đã chứng minh; ngân sách {d['budget']:,} chu kỳ)\n",
+    proof = "theo đặc tả, chưa chứng minh formal" if ip == "cache_oss" else "đã chứng minh"
+    lines += [f"\n### {ip.upper()} ({d['bins']} bin, {len(d['unreachable'])} unreachable {proof}; ngân sách {d['budget']:,} chu kỳ)\n",
               "| Phương pháp | Đạt 100% (seed) | Chu kỳ tới 95% (trung vị) | Chu kỳ tới 100% (trung vị) | Bin còn thiếu (TB) | Lỗi bắt được /" + str(len(d['bug_class'])) + " | Lỗi sâu /" + str(len(deep)) + " | Chu kỳ tới lỗi sâu (trung vị) |",
               "|---|---|---|---|---|---|---|---|"]
     for m in dict.fromkeys(r["method"] for r in runs):

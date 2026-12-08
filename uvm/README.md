@@ -64,6 +64,13 @@ Môi trường: Verilator **5.054** (tự biên dịch từ mã nguồn), UVM **
    Chậm hơn luồng gốc khoảng 15 đến 70 lần (mỗi lô là một lần khởi động UVM).
 3. `m19_rand_test` (ngẫu nhiên có ràng buộc thuần UVM, không cần Python) chạy được trên 3 IP (`results/uvm/rand_test.log`).
 
+4. **IP mã nguồn mở `fifo_oss`** (`axis_fifo` của Alex Forencich, MIT): thêm nhánh `IP_FIFO_OSS`, gồm
+   `tb/io_fifo_oss.svh`, `uvm/fifo_oss_sb.svh` (scoreboard SV mức giao dịch) và `uvm/fifo_oss_cov.svh` (covergroup, 56 bin reachable).
+   `crosscheck_uvm.py 30 fifo_oss --bugs` kiểm bản đúng + 12 bản lỗi (`results/uvm/crosscheck_uvm_fifo_oss.log`), và
+   `run_closure_uvm.py fifo_oss Proposed 3000 600000` cho đường coverage qua UVM (`results/uvm/closure_uvm_fifo_oss.log`).
+   Kết quả: 13/13 biến thể trùng khớp; closure đạt 100% tại 6.400 chu kỳ, trùng hệt luồng gốc.
+   UART và icache mã nguồn mở chưa có nhánh UVM (chỉ chạy trên luồng Verilator + Python).
+
 **Chưa chạy:** Questa/ModelSim, VCS, Xcelium. Mã viết theo chuẩn IEEE 1800 và UVM chuẩn, nhưng chưa được thử
 trên simulator thương mại. ModelSim bản Intel/Starter thường không hỗ trợ covergroup và class ngẫu nhiên; cần Questa.
 Thí nghiệm chính (20 seed × 12 cấu hình) vẫn chạy trên luồng Python + Verilator vì nhanh hơn nhiều;
@@ -78,6 +85,7 @@ export UVM_VERILATOR=~/m19-tools/verilator-5.054/bin/verilator UVM_HOME=~/m19-to
 python uvm/crosscheck_uvm.py 30              # bản đúng, 3 IP (mỗi IP biên dịch UVM lần đầu khoảng 2 phút)
 python uvm/crosscheck_uvm.py 30 fifo --bugs  # thêm 12 bản lỗi cấy
 python uvm/run_closure_uvm.py uart Proposed 2000 600000
+python uvm/crosscheck_uvm.py 30 fifo_oss --bugs   # IP mã nguồn mở axis_fifo
 SIM_BACKEND=uvm python core/exp_smoke.py fifo 200000 2   # vòng lặp của mọi phương pháp chạy với UVM làm simulator (đánh giá lỗi cấy vẫn dùng Verilator)
 
 # chạy tay file thực thi UVM đã biên dịch (build/uvm_<ip>_golden/Vm19_top)

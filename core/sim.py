@@ -13,8 +13,12 @@ def build(dut, top, bug=None):
     if os.path.exists(exe):
         return exe
     d = os.path.join(ROOT, "duts", dut)
-    srcs = sorted(os.path.join(d, f) for f in os.listdir(d) if f.endswith(".v"))
-    cmd = ["verilator", "--cc", "--exe", "--build", "-O3", "-Wno-fatal", "-Wno-lint",
+    lst = os.path.join(d, "srcs.txt")   # IP nhiều file SystemVerilog: danh sách theo thứ tự biên dịch
+    if os.path.exists(lst):
+        srcs = [os.path.join(d, f.strip()) for f in open(lst) if f.strip()]
+    else:
+        srcs = sorted(os.path.join(d, f) for f in os.listdir(d) if f.endswith(".v"))
+    cmd = ["verilator", "--cc", "--exe", "--build", "-O3", "-Wno-fatal", "-Wno-lint", "-Wno-style", f"-I{d}",
            "--top-module", top, "-Mdir", os.path.join(BUILD, name),
            f'-CFLAGS', f'-O2 -DHARNESS=\\"{os.path.join(d, "harness.h")}\\"',
            os.path.join(ROOT, "core", "harness_main.cpp")] + srcs
@@ -142,6 +146,14 @@ UVM_VERILATOR = os.environ.get("UVM_VERILATOR", "verilator")
 UVM_HOME = os.environ.get("UVM_HOME", "")
 
 
+def _dut_srcs(dut_name):
+    """File RTL của IP (+ wrapper): theo srcs.txt nếu có, nếu không là mọi file .v trong duts/<ip>/."""
+    d = os.path.join(ROOT, "duts", dut_name); lst = os.path.join(d, "srcs.txt")
+    if os.path.exists(lst):
+        return [os.path.join(d, f.strip()) for f in open(lst) if f.strip()]
+    return sorted(os.path.join(d, f) for f in os.listdir(d) if f.endswith(".v"))
+
+
 def build_uvm(dut_name, bug=None):
     name = f"uvm_{dut_name}_{bug or 'golden'}"
     os.makedirs(BUILD, exist_ok=True)
@@ -156,7 +168,8 @@ def build_uvm(dut_name, bug=None):
            "-Wno-fatal", "-Wno-lint", "-Wno-style", "--timescale", "1ns/1ps", "--top-module", "m19_top", "-Mdir", mdir,
            "+define+UVM_NO_DPI", f"+define+IP_{dut_name.upper()}", f"+incdir+{u}",
            f"+incdir+{os.path.join(ROOT, 'uvm')}", f"+incdir+{os.path.join(ROOT, 'tb')}",
-           os.path.join(u, "uvm_pkg.sv"), os.path.join(ROOT, "duts", dut_name, f"{dut_name}.v"),
+           os.path.join(u, "uvm_pkg.sv")] + _dut_srcs(dut_name) + [
+           f"+incdir+{os.path.join(ROOT, 'duts', dut_name)}",
            os.path.join(ROOT, "uvm", "m19_if.sv"), os.path.join(ROOT, "uvm", "m19_pkg.sv"),
            os.path.join(ROOT, "uvm", "m19_top.sv")]
     if bug:

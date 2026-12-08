@@ -156,7 +156,8 @@ của FIFO bật khoảng 50% số chu kỳ, khiến FIFO không bao giờ đầ
 > (3) bandit phân bổ ngân sách giữa các cách sinh test. So với constrained-random, RFUZZ và DirectFuzz, phương pháp đóng được
 > coverage còn ba baseline đó thì không. So với chọn mục tiêu đều, phương pháp nhanh hơn có ý nghĩa trên FIFO (p = 0,0015).
 > Ablation cho thấy phần có ích là bandit và cắt tiền tố; riêng việc chọn mục tiêu theo độ khó thì em chưa chứng minh được
-> là tốt hơn chọn đều."
+> là tốt hơn chọn đều. Em kiểm tra lại trên 3 IP mã nguồn mở (UART và axis_fifo của Alex Forencich, icache của Ibex)
+> với 20 seed mới: phương pháp có hướng vẫn thắng CRT, RFUZZ và DirectFuzz, nhưng đề xuất **không** thắng chọn đều."
 
 ---
 
@@ -268,6 +269,18 @@ Mỗi IP có 12 lỗi, bật bằng `ifdef BUG_n` khi build. Ví dụ:
 
 "**Giữ lại (held-out)**" nghĩa là các lỗi này **không dùng để chỉnh phương pháp**. Chúng chỉ dùng để đánh giá ở cuối,
 giống tập test trong học máy. Lỗi bị "bắt" khi scoreboard báo sai trên một test nào đó.
+
+### 6.7 Ba IP mã nguồn mở (bộ kiểm tra độc lập)
+
+Vì IP tự viết dễ bị nghi "mình ra đề, mình giải", đồ án thêm 3 IP do người khác viết, mỗi loại M19 một cái:
+- `uart_oss`: UART AXI-Stream của Alex Forencich (MIT), 64 bin, 1 bin unreachable chứng minh bằng k-induction.
+- `fifo_oss`: `axis_fifo` (FIFO khung) của Alex Forencich (MIT), 60 bin, 4 bin unreachable chứng minh bằng PDR.
+- `cache_oss`: instruction cache của lõi Ibex/lowRISC (Apache-2.0), 45 bin, 2 bin unreachable theo đặc tả (chưa chứng minh formal vì Yosys không đọc được SV của Ibex).
+
+Thứ tự làm: chốt coverage plan (chỉ đọc README/tài liệu) → commit → mới đọc RTL, cấy 12 lỗi, viết scoreboard.
+RTL gốc giữ trong `upstream/`, lệnh `strip_bugs.py` chứng minh bỏ lỗi đi thì trùng từng byte với bản gốc.
+Mọi điểm cần nói thật (lỗi viết sau khi đọc RTL, đã thay lỗi tương đương, tinh chỉnh ngân sách UART trên seed thử...)
+ghi trong `docs/IP_MA_NGUON_MO.md`.
 
 ---
 
@@ -388,6 +401,19 @@ Lỗi sâu: CRT, RFUZZ, DirectFuzz bắt khoảng 1/3 lỗi sâu trên FIFO và 
 | "Bandit toán tử và cắt tiền tố có đóng góp đo được" | "Chọn mục tiêu theo độ khó tốt hơn chọn đều" (Abl-noDiff ngang) |
 | "Đồ thị phụ thuộc ở dạng phạt mềm không còn gây hại, nhưng chưa chứng minh có ích" | "Đồ thị phụ thuộc là chìa khóa" |
 | "Coverage cao hơn đi kèm bắt nhiều lỗi sâu hơn **so với CRT**" | "Coverage cao hơn nghĩa là bắt lỗi tốt hơn" |
+| "Trên 3 IP mã nguồn mở, phương pháp có hướng vẫn đóng coverage còn CRT/fuzzing thì không" | "Đề xuất thắng Uniform trên IP mã nguồn mở" (p = 0,90 / 0,21 / 0,72) |
+
+### 8.7 Kết quả trên IP mã nguồn mở (seed 3000–3019)
+
+| IP | Đề xuất đạt 100% | Uniform đạt 100% | CRT/RFUZZ/DirectFuzz | Đề xuất vs Uniform |
+|---|---|---|---|---|
+| UART_OSS (3M chu kỳ) | 19/20 | 18/20 | 0/20 | p = 0,90 |
+| FIFO_OSS (600k) | 20/20 | 20/20 | 0/20 | p = 0,21 |
+| CACHE_OSS (600k) | 18/20 | 20/20 | 0/20 | p = 0,72 |
+
+Cách đọc: "có hướng thắng không hướng" lặp lại được trên IP người khác viết; "đề xuất thắng chọn đều" thì không.
+Có một lỗi sâu không ai bắt được (FIFO_OSS BUG_10) và ba lỗi "sâu" của cache_oss thật ra dễ (CRT bắt sau khoảng 2k chu kỳ).
+Ngoài ra tìm được một hành vi đáng chú ý của `uart_rx.v` gốc: đọc byte cũ đúng chu kỳ byte mới đến vẫn bật overrun.
 
 Trung thực về giới hạn là điểm cộng khi bảo vệ.
 
@@ -395,7 +421,9 @@ Trung thực về giới hạn là điểm cộng khi bảo vệ.
 
 ## 9. Hạn chế (threats to validity)
 
-1. **IP nhỏ, tự viết**, không phải IP công nghiệp. Kết quả có thể khác trên thiết kế lớn.
+1. **IP nhỏ.** Đã thêm 3 IP mã nguồn mở, nhưng vẫn là IP cỡ nhỏ; kết quả có thể khác trên thiết kế lớn.
+   Coverage plan của IP mã nguồn mở viết sau khi đọc tài liệu (trước RTL); lỗi cấy viết sau khi đọc RTL.
+   2 bin unreachable của cache_oss chưa chứng minh formal.
 2. **Lỗi cấy thủ công**, không có lỗi thật. Lỗi sâu do chính mình thiết kế nên có nguy cơ thiên vị.
 3. **Đồ thị phụ thuộc do người viết coverage plan khai báo**, tốn công và có thể sai. (Hướng mở: tự học từ dữ liệu.)
 4. **RFUZZ/DirectFuzz là bản chuyển thể**, dùng functional coverage chứ không phải mux toggle, không dùng mã gốc.

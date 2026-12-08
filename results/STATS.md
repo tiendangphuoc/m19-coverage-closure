@@ -39,3 +39,35 @@ Không đạt trong ngân sách được tính là = ngân sách + 1 (xếp hạ
 | UART | Abl-noPrefix | 0.473 | 0.43 |
 | UART | Proposed-v2 | 0.473 | 0.57 |
 | UART | Uniform-v3 | 0.0207 | 0.71 |
+
+## IP mã nguồn mở (seed 3000-3019)
+
+| IP | So với | p-value | A12 |
+|---|---|---|---|
+| UART_OSS | CRT | 2.99e-08 | 0.97 |
+| UART_OSS | Uniform | 0.903 | 0.51 |
+| UART_OSS | RFUZZ | 2.99e-08 | 0.97 |
+| UART_OSS | DirectFuzz | 2.99e-08 | 0.97 |
+| UART_OSS | Abl-noDiff | 0.579 | 0.45 |
+| UART_OSS | Abl-noDeps | 0.903 | 0.51 |
+| UART_OSS | Abl-noBandit | 0.0383 | 0.69 |
+| UART_OSS | Abl-noPrefix | 0.199 | 0.62 |
+| UART_OSS | Uniform-v3 | 0.0468 | 0.69 |
+| FIFO_OSS | CRT | 7.95e-09 | 1.00 |
+| FIFO_OSS | Uniform | 0.213 | 0.38 |
+| FIFO_OSS | RFUZZ | 7.95e-09 | 1.00 |
+| FIFO_OSS | DirectFuzz | 7.95e-09 | 1.00 |
+| FIFO_OSS | Abl-noDiff | 0.401 | 0.42 |
+| FIFO_OSS | Abl-noDeps | 0.394 | 0.42 |
+| FIFO_OSS | Abl-noBandit | 0.44 | 0.57 |
+| FIFO_OSS | Abl-noPrefix | 1 | 0.50 |
+| FIFO_OSS | Uniform-v3 | 0.372 | 0.42 |
+| CACHE_OSS | CRT | 1.05e-07 | 0.95 |
+| CACHE_OSS | Uniform | 0.715 | 0.47 |
+| CACHE_OSS | RFUZZ | 1.05e-07 | 0.95 |
+| CACHE_OSS | DirectFuzz | 1.05e-07 | 0.95 |
+| CACHE_OSS | Abl-noDiff | 0.946 | 0.49 |
+| CACHE_OSS | Abl-noDeps | 0.968 | 0.51 |
+| CACHE_OSS | Abl-noBandit | 0.465 | 0.43 |
+| CACHE_OSS | Abl-noPrefix | 0.0987 | 0.65 |
+| CACHE_OSS | Uniform-v3 | 0.735 | 0.47 |

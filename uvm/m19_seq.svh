@@ -57,6 +57,12 @@ class m19_rand_seq extends uvm_sequence #(m19_item);
                                     v[18] dist {1 := 8, 0 := 2}; v[19] dist {0 := 300, 1 := 1};
                                     v[20] dist {0 := 300, 1 := 1}; v[31:21] == 0; })
           `uvm_error("RAND", "randomize lỗi")
+`elsif IP_FIFO_OSS
+        // axis_fifo (mã nguồn mở): req gửi từ, tlast ~1/6, tuser ở từ cuối ~1/10, m_tready, pause thưa
+        if (!req.randomize() with { v[0] dist {1 := 7, 0 := 3}; v[9] dist {1 := 1, 0 := 5};
+                                    v[10] dist {1 := 1, 0 := 9}; v[11] dist {1 := 7, 0 := 3};
+                                    v[12] dist {1 := 1, 0 := 50}; v[31:13] == 0; })
+          `uvm_error("RAND", "randomize lỗi")
 `else
         // UART: ghi cấu hình ở chu kỳ đầu; ghi TX thưa; đường RX rảnh (mức 1)
         if (!req.randomize() with { v[0] == (c == 0); c == 0 -> v[6:1] == g; v[7] dist {1 := 5, 0 := 95};

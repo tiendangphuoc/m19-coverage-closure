@@ -59,3 +59,43 @@ FIG = os.path.join(os.path.dirname(R), "docs", "report", "fig")
 if os.path.isdir(FIG):
     fig.tight_layout(); fig.savefig(os.path.join(FIG, "seeds100.png"), dpi=160)
     import shutil; shutil.copy(os.path.join(R, "coverage_curves.png"), os.path.join(FIG, "coverage_curves.png"))
+
+# IP mã nguồn mở (seed đánh giá 3000-3019): đường coverage + kiểm định, ghi thêm vào STATS.md
+OSS = [ip for ip in ["uart_oss", "fifo_oss", "cache_oss"] if os.path.exists(os.path.join(R, f"{ip}.json"))]
+if OSS:
+    NAME_OSS = {"uart_oss": "UART mở (alexforencich)", "fifo_oss": "FIFO mở (axis_fifo)", "cache_oss": "Cache mở (Ibex icache)"}
+    fig, axs = plt.subplots(1, len(OSS), figsize=(13, 3.8), squeeze=False); axs = axs[0]
+    lines = ["\n## IP mã nguồn mở (seed 3000-3019)\n", "| IP | So với | p-value | A12 |", "|---|---|---|---|"]
+    for ax, ip in zip(axs, OSS):
+        d = json.load(open(os.path.join(R, f"{ip}.json"))); B = d["budget"]
+        reach = d["runs"][0]["reach"]
+        # trục x: tới lúc mọi phương pháp chính đã đóng hoặc hết ngân sách (để thấy rõ đoạn đầu)
+        xmax = B
+        grid = np.linspace(0, xmax, 241)
+        for m, col in MAIN:
+            ys = []
+            for r in d["runs"]:
+                if r["method"] != m: continue
+                c = np.array(r["curve"]); y = np.interp(grid, c[:, 0], c[:, 1], left=0, right=c[-1, 1]); ys.append(y / reach * 100)
+            ys = np.array(ys); med = np.median(ys, 0)
+            ax.fill_between(grid / 1000, np.percentile(ys, 25, 0), np.percentile(ys, 75, 0), color=col, alpha=0.15, lw=0)
+            ax.plot(grid / 1000, med, color=col, lw=2, label=m)
+        ax.set_title(f"{NAME_OSS[ip]} ({reach} bin)", loc="left", fontsize=11)
+        ax.set_xlabel("Chu kỳ mô phỏng (nghìn)"); ax.grid(axis="y", color="#e5e5e5", lw=0.8)
+        ax.set_ylim(40, 101); ax.set_xlim(0, xmax / 1000)
+        if ip == "fifo_oss": ax.set_xscale("symlog", linthresh=10); ax.set_xlim(0, xmax / 1000)
+        def t100(m):
+            return np.array([r["t100"][0] if r["t100"][0] is not None else B + 1 for r in d["runs"] if r["method"] == m])
+        p = t100("Proposed")
+        for m in dict.fromkeys(r["method"] for r in d["runs"]):
+            if m == "Proposed": continue
+            q = t100(m)
+            pv = 1.0 if np.array_equal(np.unique(np.r_[p, q]), [B + 1]) else mannwhitneyu(p, q, alternative="two-sided").pvalue
+            a12 = (np.sum(p[:, None] < q[None, :]) + 0.5 * np.sum(p[:, None] == q[None, :])) / (len(p) * len(q))
+            lines.append(f"| {ip.upper()} | {m} | {pv:.3g} | {a12:.2f} |")
+    axs[0].set_ylabel("Functional coverage (%)"); axs[0].legend(frameon=False, loc="lower right", fontsize=8)
+    fig.suptitle("IP mã nguồn mở: đường đóng coverage, trung vị và khoảng tứ phân vị trên 20 seed (3000-3019)", x=0.01, ha="left", fontsize=11)
+    fig.tight_layout(); fig.savefig(os.path.join(R, "coverage_curves_oss.png"), dpi=160)
+    if os.path.isdir(FIG): fig.savefig(os.path.join(FIG, "coverage_oss.png"), dpi=160)
+    open(os.path.join(R, "STATS.md"), "a").write("\n".join(lines) + "\n")
+    print("\n".join(lines))

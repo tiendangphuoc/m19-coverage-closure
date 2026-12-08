@@ -1,0 +1,3 @@
+fifo_oss Proposed seed 3000 [uvm      ] phủ 56.0/56 bin reachable, đạt 100% tại 6400 chu kỳ, 22200 chu kỳ, 20 test, 0.8s (mô phỏng 0.8s)
+fifo_oss Proposed seed 3000 [verilator] phủ 56.0/56 bin reachable, đạt 100% tại 6400 chu kỳ, 22200 chu kỳ, 20 test, 0.0s (mô phỏng 0.0s)
+Đường coverage UVM == Verilator gốc (cùng seed): True
