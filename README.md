@@ -1,6 +1,6 @@
 # M19: Sinh stimulus hướng mục tiêu để đóng functional coverage
 
-Đồ án 2 (đồ án môn học, bản thu gọn của đề tài M19 trong danh mục ICSLab, hạn 25/12/2026).
+Đồ án 2 (đồ án môn học, bản thu gọn của đề tài M19 trong danh mục ICSLab, hạn 20/12/2026).
 
 **Câu hỏi:** chọn mục tiêu (coverage bin còn thiếu) theo độ khó và quan hệ phụ thuộc trạng thái, kết hợp
 bandit phân bổ ngân sách giữa các toán tử sinh test, có rút ngắn thời gian đóng coverage không?

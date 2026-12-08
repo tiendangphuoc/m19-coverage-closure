@@ -26,7 +26,7 @@ Ký hiệu: ✅ đạt · ⚠️ đạt một phần · ❌ chưa làm
 ## Vì sao làm nhanh
 Phạm vi đã được thu gọn: IP nhỏ nên mỗi lần mô phỏng chỉ mất vài ms, toàn bộ pipeline chạy tự động. Phần tốn thời gian thật sự còn lại là bạn kiểm tra, hiểu và chạy lại.
 
-## Nên làm thêm trước 25/12
+## Nên làm thêm trước 20/12
 1. Điền họ tên, MSSV, GVHD ở bìa; dán phiếu nhiệm vụ; sửa lời cảm ơn (bản nháp đã có, phần [thầy/cô hướng dẫn] cần thay tên).
 2. Nếu trường có Questa/ModelSim: chạy `tb/run_modelsim.do` hoặc biên dịch `uvm/` một lần và lưu log.
 3. Hỏi GVHD: chạy UVM trên Verilator (mã nguồn mở) có đủ không.
