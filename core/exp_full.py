@@ -10,7 +10,7 @@ NS = int(sys.argv[1]) if len(sys.argv) > 1 else 10
 BUDGET = int(sys.argv[2]) if len(sys.argv) > 2 else 600000
 IPS = sys.argv[3].split(",") if len(sys.argv) > 3 and sys.argv[3] else ["fifo", "cache", "uart"]
 SEED0 = int(sys.argv[4]) if len(sys.argv) > 4 else 1000   # seed đánh giá cuối, tách khỏi seed tinh chỉnh (100+)
-OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results")
+OUT = os.environ.get("M19_RESULTS") or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results")   # M19_RESULTS: thư mục kết quả khác (sim/Makefile dùng results/local)
 os.makedirs(OUT, exist_ok=True)
 
 for ip in IPS:
