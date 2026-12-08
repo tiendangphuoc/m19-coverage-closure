@@ -4,6 +4,7 @@ Không đạt trong ngân sách được tính là = ngân sách + 1 (xếp hạ
 | IP | So với | p-value | A12 |
 |---|---|---|---|
 | FIFO | CRT | 3.51e-07 | 0.93 |
+| FIFO | CRT-RandKnob | 0.0551 | 0.68 |
 | FIFO | Uniform | 0.00146 | 0.79 |
 | FIFO | RFUZZ | 3.51e-07 | 0.93 |
 | FIFO | DirectFuzz | 3.51e-07 | 0.93 |
@@ -16,6 +17,7 @@ Không đạt trong ngân sách được tính là = ngân sách + 1 (xếp hạ
 | FIFO | Proposed-v2 | 0.0876 | 0.66 |
 | FIFO | Uniform-v3 | 0.00213 | 0.78 |
 | CACHE | CRT | 1.05e-07 | 0.95 |
+| CACHE | CRT-RandKnob | 0.0021 | 0.78 |
 | CACHE | Uniform | 0.148 | 0.64 |
 | CACHE | RFUZZ | 1.05e-07 | 0.95 |
 | CACHE | DirectFuzz | 1.05e-07 | 0.95 |
@@ -28,6 +30,7 @@ Không đạt trong ngân sách được tính là = ngân sách + 1 (xếp hạ
 | CACHE | Proposed-v2 | 0.882 | 0.48 |
 | CACHE | Uniform-v3 | 0.155 | 0.63 |
 | UART | CRT | 8.01e-09 | 1.00 |
+| UART | CRT-RandKnob | 0.0679 | 0.33 |
 | UART | Uniform | 0.156 | 0.63 |
 | UART | RFUZZ | 8.01e-09 | 1.00 |
 | UART | DirectFuzz | 8.01e-09 | 1.00 |
@@ -53,6 +56,7 @@ Không đạt trong ngân sách được tính là = ngân sách + 1 (xếp hạ
 | UART_OSS | Abl-noBandit | 0.0383 | 0.69 |
 | UART_OSS | Abl-noPrefix | 0.199 | 0.62 |
 | UART_OSS | Uniform-v3 | 0.0468 | 0.69 |
+| UART_OSS | CRT-RandKnob | 0.598 | 0.45 |
 | FIFO_OSS | CRT | 7.95e-09 | 1.00 |
 | FIFO_OSS | Uniform | 0.213 | 0.38 |
 | FIFO_OSS | RFUZZ | 7.95e-09 | 1.00 |
@@ -62,6 +66,7 @@ Không đạt trong ngân sách được tính là = ngân sách + 1 (xếp hạ
 | FIFO_OSS | Abl-noBandit | 0.44 | 0.57 |
 | FIFO_OSS | Abl-noPrefix | 1 | 0.50 |
 | FIFO_OSS | Uniform-v3 | 0.372 | 0.42 |
+| FIFO_OSS | CRT-RandKnob | 0.239 | 0.39 |
 | CACHE_OSS | CRT | 1.05e-07 | 0.95 |
 | CACHE_OSS | Uniform | 0.715 | 0.47 |
 | CACHE_OSS | RFUZZ | 1.05e-07 | 0.95 |
@@ -71,3 +76,4 @@ Không đạt trong ngân sách được tính là = ngân sách + 1 (xếp hạ
 | CACHE_OSS | Abl-noBandit | 0.465 | 0.43 |
 | CACHE_OSS | Abl-noPrefix | 0.0987 | 0.65 |
 | CACHE_OSS | Uniform-v3 | 0.735 | 0.47 |
+| CACHE_OSS | CRT-RandKnob | 0.239 | 0.61 |

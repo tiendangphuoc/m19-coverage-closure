@@ -159,3 +159,12 @@ Muốn chứng minh hai bin của cache_oss trên máy có sv2v:
 1. Dùng `sv2v` chuyển các file trong `duts/cache_oss/srcs.txt` sang Verilog.
 2. Thêm assert cho hai bin vào wrapper.
 3. Chạy với `formal/pdr.sh`.
+
+## 8. Cập nhật sau chấm thử: baseline CRT knob ngẫu nhiên và vòng xác nhận 50 seed
+
+- Baseline **CRT knob ngẫu nhiên** (mỗi test rút một bộ knob ngẫu nhiên, không phản hồi coverage) được chạy thêm trên seed 3000–3019.
+  Nó đóng coverage ở 20/20 seed trên cả ba IP mở. So với Proposed: UART_OSS p = 0,60; FIFO_OSS p = 0,24; CACHE_OSS p = 0,24
+  (không khác biệt có ý nghĩa). Nghĩa là trên IP mở, chỉ cần đa dạng hóa ràng buộc là đã đủ.
+- Vòng xác nhận 50 seed 5000–5049 (thiết kế chốt trước trong `docs/KIEM_DINH_XAC_NHAN.md`, kết quả ở `results/confirm50/STATS.md`):
+  trên UART_OSS, CRT knob ngẫu nhiên **nhanh hơn** Proposed có ý nghĩa (p Holm = 0,033, A12 = 0,35); FIFO_OSS và CACHE_OSS ngang.
+  So với Uniform v3, Proposed không khác biệt có ý nghĩa trên IP mở nào sau hiệu chỉnh Holm.

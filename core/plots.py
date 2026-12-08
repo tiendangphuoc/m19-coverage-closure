@@ -5,7 +5,7 @@ import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from scipy.stats import mannwhitneyu
 R = os.environ.get("M19_RESULTS") or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results")   # M19_RESULTS: thư mục kết quả khác (sim/Makefile dùng results/local)
-MAIN = [("Proposed", "#257de0"), ("Uniform", "#f47230"), ("DirectFuzz", "#00b894"), ("CRT", "#f2a600"), ("RFUZZ", "#ee7fac")]
+MAIN = [("Proposed", "#257de0"), ("Uniform-v3", "#f47230"), ("CRT-RandKnob", "#7a5af8"), ("DirectFuzz", "#00b894"), ("CRT", "#f2a600")]
 IPS = ["fifo", "cache", "uart"]
 plt.rcParams.update({"font.size": 10, "axes.spines.top": False, "axes.spines.right": False})
 fig, axs = plt.subplots(1, 3, figsize=(13, 3.8))
@@ -30,7 +30,7 @@ for ax, ip in zip(axs, IPS):
     def t100(m):
         return np.array([r["t100"][0] if r["t100"][0] is not None else B + 1 for r in d["runs"] if r["method"] == m])
     p = t100("Proposed")
-    for m in [x for x in ["CRT", "Uniform", "RFUZZ", "DirectFuzz", "Var-UCB1", "Var-NearMiss", "Abl-noDiff", "Abl-noDeps", "Abl-noBandit", "Abl-noPrefix", "Proposed-v2", "Uniform-v3"] if any(r["method"] == x for r in d["runs"])]:
+    for m in [x for x in ["CRT", "CRT-RandKnob", "Uniform", "RFUZZ", "DirectFuzz", "Var-UCB1", "Var-NearMiss", "Abl-noDiff", "Abl-noDeps", "Abl-noBandit", "Abl-noPrefix", "Proposed-v2", "Uniform-v3"] if any(r["method"] == x for r in d["runs"])]:
         q = t100(m)
         if np.array_equal(np.unique(np.r_[p, q]), [B + 1]): pv = 1.0
         else: pv = mannwhitneyu(p, q, alternative="two-sided").pvalue
@@ -44,17 +44,17 @@ open(os.path.join(R, "STATS.md"), "w").write("\n".join(stat_lines) + "\n")
 print("\n".join(stat_lines))
 
 # Biểu đồ số seed đạt 100% của mọi phương pháp (Hình 5-2 của báo cáo)
-ALL = [("CRT", "CRT"), ("RFUZZ", "RFUZZ"), ("DirectFuzz", "DirectFuzz"), ("Uniform", "Uniform"), ("Proposed", "Đề xuất"),
+ALL = [("CRT", "CRT"), ("CRT-RandKnob", "CRT knob ngẫu nhiên"), ("RFUZZ", "RFUZZ"), ("DirectFuzz", "DirectFuzz"), ("Uniform", "Uniform v2"), ("Uniform-v3", "Uniform v3"), ("Proposed", "Đề xuất"),
        ("Var-UCB1", "UCB1"), ("Var-NearMiss", "near-miss"),
-       ("Abl-noDiff", "−độ khó"), ("Abl-noDeps", "−phụ thuộc"), ("Abl-noBandit", "−bandit"), ("Abl-noPrefix", "−tiền tố"), ("Proposed-v2", "bản v2"), ("Uniform-v3", "Uniform v3")]
+       ("Abl-noDiff", "−độ khó"), ("Abl-noDeps", "−phụ thuộc"), ("Abl-noBandit", "−bandit"), ("Abl-noPrefix", "−tiền tố"), ("Proposed-v2", "bản v2")]
 fig, ax = plt.subplots(figsize=(12.5, 3.8))
 for k, (ip, col) in enumerate(zip(IPS, ["#257de0", "#f47230", "#00b894"])):
     runs = json.load(open(os.path.join(R, f"{ip}.json")))["runs"]
     n = [sum(r["t100"][0] is not None for r in runs if r["method"] == m) for m, _ in ALL]
     ax.bar(np.arange(len(ALL)) + (k - 1) * 0.27, n, 0.25, color=col, label=ip.upper())
-ax.set_xticks(np.arange(len(ALL))); ax.set_xticklabels([lab for _, lab in ALL])
+ax.set_xticks(np.arange(len(ALL))); ax.set_xticklabels([lab for _, lab in ALL], rotation=25, ha="right")
 ax.set_yticks(range(0, 21, 5)); ax.set_ylabel("Số seed đạt 100% (trên 20)"); ax.grid(axis="y", color="#e5e5e5", lw=0.8)
-ax.set_axisbelow(True); ax.legend(frameon=False, loc="upper left", ncol=3)
+ax.set_axisbelow(True); ax.set_ylim(0, 23); ax.legend(frameon=False, loc="upper center", ncol=3, bbox_to_anchor=(0.5, 1.12))
 FIG = os.path.join(os.path.dirname(R), "docs", "report", "fig")
 if os.path.isdir(FIG):
     fig.tight_layout(); fig.savefig(os.path.join(FIG, "seeds100.png"), dpi=160)
