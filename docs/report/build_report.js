@@ -132,7 +132,7 @@ add(table("So sánh đồ án với các công trình tham khảo chính",
    ["Bin unreachable", "không xét", "không xét", "không xét", "chứng minh bằng formal, báo cáo riêng"]],
   [22, 25, 30, 30, 38], { size: 20, alignLeft: [0] }));
 add(H2("1.3 Nhiệm vụ đồ án"));
-add(P("Đồ án là bản thu gọn của đề tài M19 (lộ trình gốc dành cho luận văn khoảng 18 tháng), thực hiện từ 06/12 đến 25/12/2026. Các nhiệm vụ cụ thể:"));
+add(P("Đồ án là bản thu gọn của đề tài M19 (lộ trình gốc dành cho luận văn khoảng 18 tháng), thực hiện từ 06/12 đến 20/12/2026. Các nhiệm vụ cụ thể:"));
 add(N("**Nhiệm vụ 1:** Tìm hiểu kiểm chứng dựa trên mô phỏng, functional coverage, constrained-random và fuzzing RTL. Đọc ba bài tham khảo R64, R65, R66 của đề tài.", "nv"));
 add(N("**Nhiệm vụ 2:** Thiết kế ba IP điều khiển bằng Verilog (FIFO, cache controller, UART). Mỗi IP có mô hình tham chiếu, scoreboard, coverage plan cố định trước thí nghiệm và 12 lỗi cấy giữ lại.", "nv"));
 add(N("**Nhiệm vụ 3:** Chứng minh các bin không thể đạt bằng phương pháp hình thức và báo cáo riêng.", "nv"));
