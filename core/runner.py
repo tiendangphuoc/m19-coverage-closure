@@ -13,6 +13,8 @@ P3 = dict(frontier=False, depth_w=0.5, mix=1.0)
 
 def make(method, dut, ctx, rng):
     if method == "CRT": return S.CRT(dut, ctx, rng)
+    # Bổ sung sau khi chấm thử báo cáo: CRT với knob ngẫu nhiên mỗi test (baseline CRT mạnh hơn)
+    if method == "CRT-RandKnob": return S.CRTRandKnob(dut, ctx, rng)
     if method == "Uniform": return S.Targeted(dut, ctx, rng, target="uniform", bandit=False, name="Uniform")
     if method == "DirectFuzz": return S.DirectFuzz(dut, ctx, rng)
     if method == "RFUZZ": return S.DirectFuzz(dut, ctx, rng, directed=False)

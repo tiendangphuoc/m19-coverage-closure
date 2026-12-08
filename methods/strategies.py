@@ -57,6 +57,18 @@ class CRT:
     def update(self, tests, hits): pass
 
 
+class CRTRandKnob(CRT):
+    """B1b: constrained-random mạnh hơn, không phản hồi: mỗi test rút một bộ knob ngẫu nhiên đều
+    trong KNOBS (giống một regression CRT gồm nhiều biến thể ràng buộc/cấu hình). Bổ sung sau vòng v3."""
+    name = "CRT-RandKnob"
+    def propose(self, k):
+        out = []
+        for _ in range(k):
+            kn = {d: v[self.rng.integers(len(v))] for d, v in self.dut.KNOBS.items()}
+            out.append(self.dut.gen(kn, self.rng))
+        return out
+
+
 # ----------------------------------------------------------------------------
 class Targeted:
     """Khung hướng mục tiêu dùng chung cho B2 (uniform target), đề xuất và ablation.
