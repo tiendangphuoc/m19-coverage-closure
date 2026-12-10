@@ -27,7 +27,7 @@ Ký hiệu: ✅ đạt · ⚠️ đạt một phần · ❌ chưa làm
 Phạm vi đã được thu gọn: IP nhỏ nên mỗi lần mô phỏng chỉ mất vài ms, toàn bộ pipeline chạy tự động. Phần tốn thời gian thật sự còn lại là bạn kiểm tra, hiểu và chạy lại.
 
 ## Nên làm thêm trước 20/12
-1. Dán phiếu nhiệm vụ có chữ ký vào trang 2 của báo cáo (trang đã chừa sẵn). Bìa (họ tên, MSSV, GVHD) và lời cảm ơn đã điền ngày 10/12.
+1. Dán phiếu nhiệm vụ có chữ ký vào trang 2 của báo cáo (trang đã chừa sẵn). Bìa (họ tên, MSSV, GVHD) đã điền và trang lời cảm ơn đã bỏ ngày 10/12.
 2. Nếu trường có Questa/ModelSim: chạy `tb/run_modelsim.do` hoặc biên dịch `uvm/` một lần và lưu log.
 3. Hỏi GVHD: chạy UVM trên Verilator (mã nguồn mở) có đủ không.
 4. Chuẩn bị trả lời khi bảo vệ: vì sao kết quả âm (độ khó/phụ thuộc không giúp) vẫn là đóng góp; vì sao CRT knob ngẫu nhiên là baseline đúng; vì sao phải chốt trước vòng 50 seed.
