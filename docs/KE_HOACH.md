@@ -57,7 +57,7 @@ Ngày ghi theo thời điểm commit trong repo; các mốc M0–M4 được là
 | Mốc | Ngày | Nội dung |
 |---|---|---|
 | M5 | 08–10/12 | Kéo bản `main` mới nhất (đã gồm PR #6) về máy; chạy `sim/` trên máy mình (`install.sh`, `make smoke`, `make full`) và so với `results/`; nếu trường có ModelSim/Questa thì chạy `tb/run_modelsim.do` và lưu log. Trao đổi với GVHD: xác nhận việc chuyển từ M17 sang M19, hỏi chạy UVM trên Verilator có đủ không |
-| M6 | 10–11/12 | Điền bìa (họ tên, MSSV, GVHD), dán phiếu nhiệm vụ, sửa lời cảm ơn; dựng lại docx/pdf |
+| M6 | 10–11/12 | Điền bìa (họ tên, MSSV, GVHD), dán phiếu nhiệm vụ, sửa lời cảm ơn; dựng lại docx/pdf. **10/12: đã điền bìa, lời cảm ơn, dựng lại docx/pdf; còn dán phiếu nhiệm vụ vào trang 2 (tự làm)** |
 | M7 | 11–15/12 | Đọc hiểu đồ án: `docs/HUONG_DAN_HIEU_DO_AN.md`, `methods/strategies.py`, các `duts/`, kết quả và thống kê; tự trả lời bộ câu hỏi bảo vệ |
 | M8 | 16–17/12 | Làm slide bảo vệ |
 | M9 | 18/12 | Thuyết trình thử, luyện vấn đáp, chỉnh slide và báo cáo theo chỗ còn vướng |
