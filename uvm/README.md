@@ -76,7 +76,10 @@ Môi trường: Verilator **5.054** (tự biên dịch từ mã nguồn), UVM **
    SV == Python từng test, trace ModelSim == Verilator từng bit. Cần 4 chỉnh sửa không đổi chức năng: `check()` đổi
    thành `ref_check()` (trùng `uvm_component::check()` của UVM 1.2), `vsim -nodpiexports` (bản cài không kèm gcc,
    lỗi vsim-7019), khai báo `tsh_full` trong `uart.v` trước khi dùng, thông báo log tiếng Việt không dấu.
-   Chưa chạy trên ModelSim: các bản lỗi cấy, `fifo_oss`, vòng lặp đóng coverage qua UVM.
+6. **Đóng coverage qua UVM trên ModelSim** (12/12/2026, `make uvm-msim-closure-all`, Proposed seed 2000, 600.000 chu kỳ):
+   FIFO 161/161 tại 265.266 chu kỳ (78 s), cache 64/64 tại 198.008 (43 s), UART 63/63 tại 280.711 (36 s);
+   đường coverage trùng hệt luồng Verilator cùng seed (`UVM_RESULT: PASS` cả 3 IP).
+   Chưa chạy trên ModelSim: các bản lỗi cấy (`make uvm-msim-bugs`), kiểm % covergroup, `fifo_oss`, phương pháp/seed khác.
 
 **Chưa chạy:** Questa, VCS, Xcelium. ModelSim bản Intel/Starter không chạy được UVM.
 Thí nghiệm chính (20 seed × 12 cấu hình) vẫn chạy trên luồng Python + Verilator vì nhanh hơn nhiều;

@@ -48,12 +48,12 @@ Vẫn trong WSL, sau `source sim/setup.sh` và `cd sim`:
 
 | Lệnh | Làm gì | Thời gian ước tính |
 |---|---|---|
-| `make uvm-msim-closure IP=uart` | thử nhanh: phương pháp đề xuất (seed 2000) đóng coverage UART, mỗi lô test là một lần chạy ModelSim | vài phút |
-| `make uvm-msim-closure-all` | như trên cho cả 3 IP | khoảng 10-30 phút |
+| `make uvm-msim-closure IP=uart` | thử nhanh: phương pháp đề xuất (seed 2000) đóng coverage UART, mỗi lô test là một lần chạy ModelSim | khoảng 1 phút |
+| `make uvm-msim-closure-all` | như trên cho cả 3 IP | khoảng 3 phút (đo 12/12: 78 s + 43 s + 36 s) |
 | `make uvm-msim-bugs IPS=fifo` | 30 test trên bản đúng + 12 bản lỗi cấy của FIFO | khoảng 5-10 phút |
 | `make uvm-msim-bugs` | như trên cho cả 3 IP (39 lần biên dịch) | khoảng 15-30 phút |
 
-Thời gian là ước tính, chưa đo trên ModelSim; phần lớn là thời gian khởi động vsim cho mỗi lô.
+Thời gian của `uvm-msim-bugs` là ước tính; phần lớn là thời gian khởi động vsim cho mỗi lô.
 
 Đạt khi thấy:
 - `uvm-msim-closure`: `Đường coverage UVM (modelsim) == Verilator gốc (cùng seed): True` và `UVM_RESULT: PASS`.
@@ -100,4 +100,6 @@ Vẫn lỗi thì gửi các file `sim/log/uvm_*` để xem.
 - **Đã chạy trên ModelSim SE-64 2020.4** (12/12/2026, Windows + WSL): `make uvm-msim-all` cho FIFO, cache, UART,
   mỗi IP 50 test ở bản đúng, cả 3 IP `UVM_RESULT: PASS` (scoreboard, bin coverage, trace đều trùng Python/Verilator).
   Script dùng thư viện UVM 1.2 biên dịch sẵn của bản cài (`<cài đặt>/uvm-1.2`) và `vsim -nodpiexports`.
-- Chưa chạy trên ModelSim: bản lỗi cấy (`BUG=`), `fifo_oss`, chế độ `rand`, `nocg`/`norand`, Questa.
+- **Đóng coverage trên ModelSim** (12/12/2026, `make uvm-msim-closure-all`): 3 IP PASS, đường coverage trùng Verilator
+  (FIFO 78 s, cache 43 s, UART 36 s).
+- Chưa chạy trên ModelSim: bản lỗi cấy (`make uvm-msim-bugs`), kiểm % covergroup, `fifo_oss`, chế độ `rand`, `nocg`/`norand`, Questa.

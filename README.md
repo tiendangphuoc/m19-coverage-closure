@@ -66,7 +66,8 @@ SystemVerilog, coverage của UVM được đưa ngược lại cho thuật toá
 Đã chạy thật trên Verilator 5.054 + UVM 2020-3.1 (bản cho Verilator): trace, kết quả scoreboard và danh sách
 bin của UVM trùng với luồng Python trên 3 IP, bản đúng và 36 bản lỗi cấy; phương pháp đề xuất điều khiển UVM
 đóng 100% coverage trên cả 3 IP với đường coverage trùng hệt luồng gốc (cùng seed). Đã chạy lại trên
-ModelSim SE-64 2020.4 (12/12/2026, 50 test mỗi IP, bản đúng: scoreboard, bin coverage và trace trùng Python/Verilator), lệnh `cd sim && make uvm-msim-all`, hướng dẫn `uvm/CHAY_MODELSIM.md`.
+ModelSim SE-64 2020.4 (12/12/2026, 50 test mỗi IP, bản đúng: scoreboard, bin coverage và trace trùng Python/Verilator), lệnh `cd sim && make uvm-msim-all`;
+và phương pháp đề xuất (seed 2000, ngân sách 600.000 chu kỳ) điều khiển UVM trên ModelSim đóng 100% bin reachable trên cả 3 IP, đường coverage trùng hệt luồng Verilator cùng seed (`make uvm-msim-closure-all`), hướng dẫn `uvm/CHAY_MODELSIM.md`.
 Chưa chạy trên Questa/VCS/Xcelium. Chi tiết và lệnh chạy: `uvm/README.md`, log: `results/uvm/`.
 
 ```bash

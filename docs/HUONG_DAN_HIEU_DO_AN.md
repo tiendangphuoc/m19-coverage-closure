@@ -428,7 +428,7 @@ Trung thực về giới hạn là điểm cộng khi bảo vệ.
 3. **Đồ thị phụ thuộc do người viết coverage plan khai báo**, tốn công và có thể sai. (Hướng mở: tự học từ dữ liệu.)
 4. **RFUZZ/DirectFuzz là bản chuyển thể**, dùng functional coverage chứ không phải mux toggle, không dùng mã gốc.
    So với công cụ gốc có thể khác.
-5. **UVM chạy chính trên Verilator**; trên simulator thương mại mới kiểm chéo trên ModelSim SE-64 2020.4 (50 test mỗi IP, bản đúng). Thí nghiệm 20 seed chạy trên luồng Python (nhanh hơn);
+5. **UVM chạy chính trên Verilator**; trên simulator thương mại mới kiểm chéo trên ModelSim SE-64 2020.4 (50 test mỗi IP, bản đúng) và chạy một lần đóng coverage (Proposed, seed 2000) trên 3 IP. Thí nghiệm 20 seed chạy trên luồng Python (nhanh hơn);
    luồng UVM chỉ được đối chiếu trên một số lần chạy (trùng kết quả), chưa chạy lại toàn bộ thí nghiệm.
 6. **20 seed** là ít cho các khác biệt nhỏ. Cần thêm seed để kết luận chắc về FIFO/UART.
 7. Đã có ba vòng đánh giá (seed 0–9, 1000–1019, 2000–2019); phương pháp được sửa sau mỗi vòng (tinh chỉnh trên seed riêng). Vẫn có nguy cơ phương pháp "hợp" với 3 IP này, và kết quả so với Uniform đổi IP giữa v2 (cache) và v3 (FIFO), nên chưa ổn định.
@@ -447,7 +447,7 @@ Có. Thư mục `uvm/` là môi trường UVM gồm sequence, driver, monitor, s
 và bandit viết bằng Python vì cần thống kê và lưu trữ test linh hoạt; Python sinh stimulus ra file, sequence UVM đọc file đó và
 coverage của UVM được trả lại cho Python. Em đã chạy trên Verilator 5.054 + UVM 2020: kết quả trùng với luồng Python trên
 3 IP và 36 bản lỗi, và phương pháp đề xuất điều khiển UVM đóng 100% coverage. Thí nghiệm 20 seed chạy trên luồng Python vì
-nhanh hơn 15–70 lần. Em đã chạy lại môi trường UVM trên ModelSim SE-64 2020.4 với 50 test mỗi IP và kết quả cũng trùng; em chưa chạy trên Questa.
+nhanh hơn 15–70 lần. Em đã chạy lại môi trường UVM trên ModelSim SE-64 2020.4 với 50 test mỗi IP và kết quả cũng trùng; phương pháp đề xuất điều khiển UVM trên ModelSim cũng đóng 100% coverage trên 3 IP với đường coverage trùng hệt Verilator (seed 2000); em chưa chạy trên Questa.
 
 **Q2b. Vì sao có hai bản coverage (Python và SV)? Lỡ hai bản khác nhau thì sao?**
 Bản Python cho thí nghiệm nhanh, bản SV là covergroup chuẩn của UVM. `uvm/crosscheck_uvm.py` kiểm từng test, từng bin: hai bản
