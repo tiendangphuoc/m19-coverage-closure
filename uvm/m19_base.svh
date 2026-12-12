@@ -30,9 +30,9 @@ virtual class m19_sb_base extends m19_collector;
     string f;
     if ($value$plusargs("SB=%s", f)) fd = $fopen(f, "w");
   endfunction
-  pure virtual function int check();
+  pure virtual function int ref_check();   // không đặt tên check(): trùng uvm_component::check() của UVM 1.2
   function void process_test(int unsigned tid);
-    int c = check();
+    int c = ref_check();
     if (c >= 0) begin
       nfail++;
       `uvm_info("SB", $sformatf("test %0d: lệch mô hình tham chiếu tại chu kỳ %0d", tid, c), UVM_HIGH)
