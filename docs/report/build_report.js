@@ -543,23 +543,20 @@ const cover = [
   C("SINH STIMULUS HƯỚNG MỤC TIÊU ĐỂ ĐÓNG FUNCTIONAL COVERAGE CHO CÁC IP ĐIỀU KHIỂN", { run: { bold: true, size: 30 } }),
   C("(Goal-directed stimulus generation for functional coverage closure of control IPs)", { run: { italics: true } }),
   ...Array(3).fill(new Paragraph({ children: [] })),
-  new Paragraph({ children: [new TextRun("SVTH: [Họ và tên sinh viên]")], indent: { left: mm(65) } }),
-  new Paragraph({ children: [new TextRun("MSSV: [Mã số sinh viên]")], indent: { left: mm(65) } }),
-  new Paragraph({ children: [new TextRun("GVHD: [Họ và tên giảng viên hướng dẫn]")], indent: { left: mm(65) } }),
+  new Paragraph({ children: [new TextRun("SVTH: Đặng Phước Tiến")], indent: { left: mm(65) } }),
+  new Paragraph({ children: [new TextRun("MSSV: 2470455")], indent: { left: mm(65) } }),
+  new Paragraph({ children: [new TextRun("GVHD: PGS. TS. Trần Hoàng Linh")], indent: { left: mm(65) } }),
   ...Array(3).fill(new Paragraph({ children: [] })),
   C("TP. HỒ CHÍ MINH, THÁNG 12 NĂM 2026", { run: { bold: true } }),
 ];
 const taskPage = [
   new Paragraph({ children: [] }),
-  C("(Dán phiếu nhiệm vụ đồ án có chữ ký vào đây, nếu khoa yêu cầu)", { run: { italics: true } }),
+  C("PHIẾU NHIỆM VỤ ĐỒ ÁN", { run: { bold: true, size: 28 } }),
+  new Paragraph({ children: [] }),
+  C("(Trang dành cho phiếu nhiệm vụ đồ án có chữ ký của GVHD. Thay trang này bằng bản scan phiếu nhiệm vụ trước khi nộp.)", { run: { italics: true } }),
 ];
 const pre = [
-  new Paragraph({ style: "PreTitle", children: [new TextRun("LỜI CẢM ƠN")] }),
-  P("Em xin chân thành cảm ơn [thầy/cô hướng dẫn] đã định hướng đề tài, góp ý về cách đặt câu hỏi nghiên cứu và cách đánh giá trung thực trong suốt quá trình thực hiện đồ án. Em cũng cảm ơn phòng thí nghiệm ICSLab, Khoa Điện – Điện tử, Trường Đại học Bách khoa – ĐHQG TP.HCM đã cung cấp danh mục đề tài và tài liệu tham khảo. Em cảm ơn các tác giả của Verilator, Yosys, thư viện UVM cho Verilator và các IP mã nguồn mở (verilog-uart, verilog-axis, Ibex) đã công bố công cụ và mã nguồn, nhờ đó đồ án có thể thực hiện hoàn toàn bằng công cụ mở. Cuối cùng, em cảm ơn gia đình và bạn bè đã động viên em trong thời gian thực hiện đồ án."),
-  new Paragraph({ children: [] }),
-  new Paragraph({ children: [new TextRun("Tp. Hồ Chí Minh, ngày     tháng 12 năm 2026")], alignment: AlignmentType.RIGHT }),
-  new Paragraph({ children: [new TextRun("Sinh viên")], alignment: AlignmentType.RIGHT, indent: { right: mm(20) } }),
-  new Paragraph({ style: "PreTitle", children: [new TextRun("TÓM TẮT ĐỒ ÁN")], pageBreakBefore: true }),
+  new Paragraph({ style: "PreTitle", children: [new TextRun("TÓM TẮT ĐỒ ÁN")] }),
   P("Đóng functional coverage là một trong những công việc tốn kém nhất của kiểm chứng thiết kế, vì phần đuôi gồm các bin khó cần những tổ hợp cấu hình và trạng thái hiếm. Đồ án nghiên cứu câu hỏi của đề tài M19: chọn mục tiêu và thay đổi ràng buộc stimulus theo các bin còn thiếu có rút ngắn thời gian đóng coverage hay không."),
   P("Đồ án xây dựng một khung kiểm chứng mở (Verilator, Icarus, Python), kèm môi trường SystemVerilog/UVM có scoreboard và covergroup do thuật toán điều khiển, cho ba IP điều khiển tự thiết kế: FIFO 32 phần tử có ngưỡng cấu hình, cache controller 2-way write-back và UART cấu hình được. Mỗi IP có scoreboard theo mô hình tham chiếu, coverage plan cố định (164, 66 và 65 bin) và 12 lỗi cấy giữ lại. Các bin unreachable được chứng minh bằng k-induction hoặc PDR. Phương pháp đề xuất gồm ba thành phần: chọn bin mục tiêu bằng Thompson sampling theo điểm độ khó (xác suất đạt bin khi đã ở trạng thái tiền điều kiện, phạt theo độ sâu trên đồ thị phụ thuộc trạng thái) nhân với số bin được mở khóa; tái dùng tiền tố test cắt đúng tại chu kỳ đầu tiên chạm một bin nguồn đã phủ, tìm bằng tìm kiếm nhị phân trên trace; và bandit có chiết khấu phân bổ ngân sách giữa bốn toán tử sinh test."),
   P(`Đồ án đánh giá trên sáu IP: ba IP tự viết và ba IP mã nguồn mở do người khác viết (UART và axis_fifo của Alex Forencich, giấy phép MIT; instruction cache của lõi Ibex, Apache-2.0), với coverage plan chốt trước thí nghiệm, 12 lỗi cấy mỗi IP và các bộ seed tách khỏi seed tinh chỉnh. Kết luận chính được kiểm lại bằng một vòng xác nhận 50 seed mới trên cả sáu IP, có phép so sánh chính và hiệu chỉnh Holm được chốt trước khi chạy.`),
@@ -577,7 +574,7 @@ const pageProps = { page: { size: { width: mm(210), height: mm(297) }, margin: {
 const footer = new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ children: [PageNumber.CURRENT] })] })] });
 
 const doc = new Document({
-  creator: "SVTH", title: "Đồ án 2 – M19: Sinh stimulus hướng mục tiêu để đóng functional coverage",
+  creator: "Đặng Phước Tiến", title: "Đồ án 2 – M19: Sinh stimulus hướng mục tiêu để đóng functional coverage",
   features: { updateFields: true },
   styles: {
     default: { document: { run: { font: FONT, size: 26 }, paragraph: { spacing: { before: 120, after: 120, line: LINE, lineRule: LineRuleType.AUTO } } } },
