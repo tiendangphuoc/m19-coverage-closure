@@ -11,7 +11,7 @@ class m19_driver extends uvm_driver #(m19_item);
   function new(string name, uvm_component parent); super.new(name, parent); endfunction
   function void build_phase(uvm_phase phase);
     if (!uvm_config_db#(virtual m19_if)::get(this, "", "vif", vif))
-      `uvm_fatal("NOVIF", "không có virtual interface")
+      `uvm_fatal("NOVIF", "khong co virtual interface")
   endfunction
   task tick(); #5 vif.clk = 1; vif.smp = 1; #5 vif.clk = 0; vif.smp = 0; endtask
   task sample_only(); #5 vif.smp = 1; #5 vif.smp = 0; endtask
@@ -47,7 +47,7 @@ class m19_monitor extends uvm_monitor;
   function new(string name, uvm_component parent); super.new(name, parent); ap = new("ap", this); endfunction
   function void build_phase(uvm_phase phase);
     if (!uvm_config_db#(virtual m19_if)::get(this, "", "vif", vif))
-      `uvm_fatal("NOVIF", "không có virtual interface")
+      `uvm_fatal("NOVIF", "khong co virtual interface")
   endfunction
   task run_phase(uvm_phase phase);
     forever begin

@@ -3,7 +3,7 @@ class fifo_sb extends m19_sb_base;
   `uvm_component_utils(fifo_sb)
   localparam int D = 32;
   function new(string name, uvm_component parent); super.new(name, parent); endfunction
-  function int check();
+  function int ref_check();
     int q[$]; bit ovf = 0, udf = 0;
     for (int c = 0; c <= n; c++) begin
       int af = c < n ? vin[c][16:12] : 0;

@@ -25,8 +25,8 @@ module uart (
   reg [2:0] rs; assign rxst = rs; reg [4:0] rcnt; reg [3:0] rbit; reg [7:0] rsh; reg rpar_ok, rstop2;
   reg rprev; reg tb2b;   // tb2b: TX vừa rời STOP (cho BUG_10)
   wire busy = (ts != S_IDLE) || (rs != S_IDLE) || !tx_empty;
+  reg [7:0] tsh_full;   // khai báo trước khi dùng (ModelSim báo lỗi nếu dùng trước)
   wire tpar_bit = (cfg[3:2] == 2'd1) ? ^tsh_full : ~^tsh_full;
-  reg [7:0] tsh_full;
   wire par_en = cfg[3:2] == 2'd1 || cfg[3:2] == 2'd2;
 `ifdef BUG_3
   wire rpar_exp = (cfg[3:2] == 2'd1) ? ^rsh : ^rsh;        // odd parity tính như even

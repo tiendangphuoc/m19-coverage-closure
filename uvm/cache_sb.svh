@@ -5,7 +5,7 @@ class cache_sb extends m19_sb_base;
   `uvm_component_utils(cache_sb)
   localparam int IDLE = 0, FLUSH = 3, FWB = 4;
   function new(string name, uvm_component parent); super.new(name, parent); endfunction
-  function int check();
+  function int ref_check();
     byte unsigned arch[256], back[256];
     for (int i = 0; i < 256; i++) begin arch[i] = 8'((i * 7 + 3) & 'hff); back[i] = arch[i]; end
     for (int c = 0; c < n; c++) begin

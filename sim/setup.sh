@@ -6,6 +6,9 @@
 #
 # Script chỉ dò công cụ và in trạng thái, không cài gì. Muốn cài: bash sim/install.sh
 #
+# Môi trường UVM (make uvm-msim) cần ModelSim SE/DE hoặc Questa (có class, UVM), ví dụ:
+#   MODELSIM_DIR=/mnt/c/modeltech64_2020.4/win64 source sim/setup.sh
+#
 # ModelSim/Questa được tìm theo thứ tự:
 #   1. MODELSIM_DIR = thư mục chứa vsim (Linux) hoặc vsim.exe (Windows, gọi từ WSL), nếu bạn đặt:
 #        MODELSIM_DIR=/mnt/c/intelFPGA_lite/18.1/modelsim_ase/win32aloem source sim/setup.sh
@@ -42,6 +45,7 @@ fi
 if [ -z "$_m19_bin" ]; then
   for _m19_d in /mnt/[cd]/intelFPGA*/*/modelsim_ase/win32aloem /mnt/[cd]/intelFPGA*/*/modelsim_ae/win32aloem \
                 /mnt/[cd]/altera*/*/modelsim_ase/win32aloem /mnt/[cd]/questasim*/win64 \
+                /mnt/[cd]/modeltech64_*/win64 \
                 /opt/intelFPGA*/*/modelsim_ase/bin /opt/intelFPGA*/*/questa_fse/bin "$HOME"/intelFPGA*/*/modelsim_ase/bin \
                 "$HOME"/intelFPGA*/*/questa_fse/bin /opt/questasim*/bin; do
     if [ -e "$_m19_d/vsim" ] || [ -e "$_m19_d/vsim.exe" ]; then _m19_bin="$_m19_d"; break; fi
@@ -56,8 +60,16 @@ if [ -n "$_m19_bin" ] && [ -e "$_m19_bin/vsim.exe" ] && [ ! -e "$_m19_bin/vsim" 
   export PATH="$_m19_bin:$PATH"
   export vlib=vlib.exe vlog=vlog.exe vsim=vsim.exe M19_MSIM_WIN=1
   _m19_root="$(cd "$_m19_bin/.." && pwd)"
+  if [ ! -e "$_m19_root/tcl.fs" ] && [ ! -d "$_m19_root/tcl" ]; then
+    # vsim.exe cần thư viện Tcl (thư mục tcl/ hoặc file nén tcl.fs từ bản 2020) để khởi động; thiếu thì báo
+    # "Tcl initialization: couldn't read file ... init.tcl"
+    echo "setup.sh: LỖI bản ModelSim ở $_m19_root thiếu tcl.fs / tcl/ (cài chưa đủ), vsim sẽ không chạy. Cài lại ModelSim."
+  fi
+  if command -v wslpath >/dev/null 2>&1; then
+    export M19_MSIM_ROOT="$(wslpath -m "$_m19_root")"   # cho make uvm-msim tìm verilog_src/uvm-1.2
+  fi
   if [ -f "$_m19_root/modelsim.ini" ] && command -v wslpath >/dev/null 2>&1; then
-    export M19_MSIM_INI="$_m19_root/modelsim.ini" M19_MSIM_ROOT="$(wslpath -m "$_m19_root")"
+    export M19_MSIM_INI="$_m19_root/modelsim.ini"
   else
     echo "setup.sh: CẢNH BÁO không thấy $_m19_root/modelsim.ini hoặc lệnh wslpath"
   fi

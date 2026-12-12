@@ -22,7 +22,12 @@ module m19_top;
   assign vif.o1 = o1;
   assign vif.o2 = o2;
   initial begin
+    // Tên test đọc bằng $value$plusargs: với +define+UVM_NO_DPI, UVM 1.2 (ModelSim/Questa) không đọc được
+    // +UVM_TESTNAME từ dòng lệnh, nên truyền thẳng vào run_test. Mặc định m19_file_test.
+    string test;
+    test = "m19_file_test";
+    void'($value$plusargs("UVM_TESTNAME=%s", test));
     uvm_config_db#(virtual m19_if)::set(null, "*", "vif", vif);
-    run_test("m19_file_test");   // đổi bằng +UVM_TESTNAME=m19_rand_test
+    run_test(test);
   end
 endmodule

@@ -71,8 +71,14 @@ Môi trường: Verilator **5.054** (tự biên dịch từ mã nguồn), UVM **
    Kết quả: 13/13 biến thể trùng khớp; closure đạt 100% tại 6.400 chu kỳ, trùng hệt luồng gốc.
    UART và icache mã nguồn mở chưa có nhánh UVM (chỉ chạy trên luồng Verilator + Python).
 
-**Chưa chạy:** Questa/ModelSim, VCS, Xcelium. Mã viết theo chuẩn IEEE 1800 và UVM chuẩn, nhưng chưa được thử
-trên simulator thương mại. ModelSim bản Intel/Starter thường không hỗ trợ covergroup và class ngẫu nhiên; cần Questa.
+5. **ModelSim SE-64 2020.4** (12/12/2026, máy Windows + WSL, `make uvm-msim-all`): FIFO, cache, UART, mỗi IP 50 test
+   ở bản đúng, UVM 1.2 biên dịch sẵn của bản cài. Cả 3 IP `UVM_RESULT: PASS`: scoreboard SV == Python, danh sách bin
+   SV == Python từng test, trace ModelSim == Verilator từng bit. Cần 4 chỉnh sửa không đổi chức năng: `check()` đổi
+   thành `ref_check()` (trùng `uvm_component::check()` của UVM 1.2), `vsim -nodpiexports` (bản cài không kèm gcc,
+   lỗi vsim-7019), khai báo `tsh_full` trong `uart.v` trước khi dùng, thông báo log tiếng Việt không dấu.
+   Chưa chạy trên ModelSim: các bản lỗi cấy, `fifo_oss`, vòng lặp đóng coverage qua UVM.
+
+**Chưa chạy:** Questa, VCS, Xcelium. ModelSim bản Intel/Starter không chạy được UVM.
 Thí nghiệm chính (20 seed × 12 cấu hình) vẫn chạy trên luồng Python + Verilator vì nhanh hơn nhiều;
 kết quả mục 1 và 2 cho thấy hai luồng cho cùng kết quả trên các lần đã chạy.
 
@@ -93,9 +99,14 @@ build/uvm_fifo_golden/Vm19_top +STIM=stim.txt +TRACE=trace.txt +SB=sb.txt +COV=c
 build/uvm_fifo_golden/Vm19_top +UVM_TESTNAME=m19_rand_test +NTESTS=20 +NCYC=1000
 ```
 
-Trên Questa (chưa thử, lệnh tham khảo):
+Trên ModelSim SE/DE hoặc Questa (chưa chạy thử): xem **`uvm/CHAY_MODELSIM.md`**. Tóm tắt:
 
 ```bash
-vlog -sv +define+IP_FIFO +incdir+uvm +incdir+tb duts/fifo/fifo.v uvm/m19_if.sv uvm/m19_pkg.sv uvm/m19_top.sv
-vsim -c m19_top +STIM=stim.txt +COV=cov.txt +SB=sb.txt -do "run -all; quit -f"
+MODELSIM_DIR=/mnt/c/modeltech64_2020.4/win64 source sim/setup.sh   # WSL + ModelSim cho Windows
+cd sim && make uvm-msim IP=fifo          # -> UVM_RESULT: PASS
+# hoặc trong Transcript của ModelSim, đứng ở sim/:  do ../uvm/run_uvm.do fifo rand gui
 ```
+
+`uvm/run_uvm.do` dùng thư viện UVM 1.2 biên dịch sẵn của bản cài (`<cài đặt>/uvm-1.2`, DPI dựng sẵn, không cần trình biên dịch C). Hai công tắc cho bản simulator
+thiếu tính năng: `+define+M19_NO_CG` bỏ covergroup (danh sách bin theo tên vẫn ghi ra `cov.txt`) và
+`+define+M19_NO_RAND` cho `m19_rand_test` sinh bằng `$urandom` thay vì `randomize()`.

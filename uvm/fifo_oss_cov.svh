@@ -3,6 +3,7 @@
 class fifo_oss_cov extends m19_cov_base;
   `uvm_component_utils(fifo_oss_cov)
   localparam int D = 16;
+`ifndef M19_NO_CG   // +define+M19_NO_CG: bỏ covergroup (simulator không hỗ trợ / không có license); bin theo tên vẫn chạy
   covergroup cg_depth with function sample(int dep, int com);
     option.per_instance = 1;
     cp_dep: coverpoint dep { bins k[] = {[0:16]}; }
@@ -20,17 +21,24 @@ class fifo_oss_cov extends m19_cov_base;
     cp_good: coverpoint good { bins hit = {1}; }
     x_st: cross cp_ovf, cp_bad, cp_good { ignore_bins unreach = x_st; }   // 2 xung cùng lúc: unreachable
   endgroup
+`endif
   function new(string name, uvm_component parent);
     super.new(name, parent);
+`ifndef M19_NO_CG
     cg_depth = new(); cg_flen = new(); cg_status = new();
+`endif
   endfunction
   function int num_plan_bins(); return 60; endfunction
   function void sample_test();
     int L; bit inframe; int stored; byte ev[$]; int run;
     for (int c = 0; c <= n; c++) begin
       int dep = o1[c][4:0], com = o1[c][9:5];
+`ifndef M19_NO_CG
       cg_depth.sample(dep, com);
+`endif
+`ifndef M19_NO_CG
       cg_status.sample(o0[c][23], o0[c][24], o0[c][25]);
+`endif
       if (dep <= D) hit_bin($sformatf("depth_%0d", dep));
       if (com <= D) hit_bin($sformatf("commit_%0d", com));
       if (o0[c][23]) hit_bin("drop_oversize");
@@ -56,7 +64,9 @@ class fifo_oss_cov extends m19_cov_base;
       if (mv && mr) begin
         L++; inframe = 1;
         if (ml) begin
+`ifndef M19_NO_CG
           cg_flen.sample(L);
+`endif
           if (L == 1) hit_bin("flen_1"); else if (L < 8) hit_bin("flen_2_7");
           else if (L < D) hit_bin("flen_8_15"); else if (L == D) hit_bin("flen_16");
           L = 0; inframe = 0;
@@ -101,7 +111,11 @@ class fifo_oss_cov extends m19_cov_base;
     end
   endfunction
   function string cg_report();
-    return $sformatf("covergroup: depth/commit %.1f%%, độ dài khung %.1f%%, xung trạng thái %.1f%%",
+`ifdef M19_NO_CG
+    return "covergroup: tat (M19_NO_CG), chi co danh sach bin theo ten";
+`else
+    return $sformatf("covergroup: depth/commit %.1f%%, do dai khung %.1f%%, xung trang thai %.1f%%",
                      cg_depth.get_inst_coverage(), cg_flen.get_inst_coverage(), cg_status.get_inst_coverage());
+`endif
   endfunction
 endclass

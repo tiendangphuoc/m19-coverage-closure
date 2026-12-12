@@ -1,0 +1,77 @@
+# Chạy môi trường UVM trên ModelSim
+
+Máy cần **ModelSim SE/DE hoặc Questa** (có class và UVM). Ví dụ `C:\modeltech64_2020.4` (ModelSim SE-64 2020.4,
+có sẵn UVM 1.2). Bản **ModelSim Intel Starter** (trong `C:\intelFPGA_lite`) không chạy được UVM; bản đó chỉ dùng cho `make tb`.
+
+## Cách 1. Từ WSL, một lệnh (nên dùng)
+
+```bash
+cd /mnt/d/Master/DA2/m19-coverage-closure
+git pull
+MODELSIM_DIR=/mnt/c/modeltech64_2020.4/win64 source sim/setup.sh
+cd sim
+make uvm-msim IP=fifo
+```
+
+Đạt khi dòng cuối là `UVM_RESULT: PASS`. Lần đầu lâu hơn khoảng 1 phút vì phải biên dịch thư viện UVM.
+
+Các lệnh khác:
+
+```bash
+make uvm-msim-all                   # cả 3 IP: fifo, cache, uart
+make uvm-msim IP=cache BUG=BUG_3    # bản có lỗi cấy BUG_3
+make uvm-msim IP=uart N=100         # 100 test thay vì 50
+```
+
+Một lần `make uvm-msim` làm 3 việc: Python sinh stimulus (`sim/out/uvm_<ip>/stim.txt`), ModelSim chạy UVM
+(`uvm/run_uvm.do`) và ghi `trace.txt`, `sb.txt`, `cov.txt`, rồi `uvm/check_uvm_out.py` so với Python:
+
+```
+fifo: 50 test, ... chu kỳ
+  1. scoreboard SV == Python: True  (SV báo 0/50 test lệch mô hình)
+  2. coverage SV == Python:   True  (.../161 bin reachable)
+  3. trace ModelSim == Verilator: True
+UVM_RESULT: PASS
+```
+
+1. Scoreboard viết bằng SV báo lỗi ở đúng các chu kỳ mà scoreboard Python báo.
+2. Danh sách bin coverage do SV đánh dấu trùng với Python, từng test.
+3. Output DUT trên ModelSim trùng từng bit với Verilator.
+
+Với `BUG=...`, `PASS` nghĩa là SV và Python **cùng** bắt được lỗi cấy (hoặc cùng không bắt được).
+Phần trăm covergroup in trong `sim/log/uvm_<ip>_sim.log`, dòng có `[COV]`.
+
+## Cách 2. Trong giao diện ModelSim (không cần WSL, Python)
+
+1. Mở ModelSim.
+2. Gõ vào cửa sổ Transcript:
+   ```
+   cd D:/Master/DA2/m19-coverage-closure/sim
+   do ../uvm/run_uvm.do fifo rand gui
+   ```
+3. ModelSim chạy test ngẫu nhiên thuần UVM (20 test × 1000 chu kỳ) và mở dạng sóng.
+   Xem Transcript: dòng `[SB] scoreboard: 0/20 test lech mo hinh tham chieu` và các dòng `[COV]`.
+
+Đổi `fifo` thành `cache` hoặc `uart`. Bỏ chữ `rand` thì cần `stim.txt` do Python sinh (dùng Cách 1).
+
+## Nếu báo lỗi
+
+| Thấy gì | Làm gì |
+|---|---|
+| Lỗi ở `covergroup`, hoặc license `svverification` | thêm `NOCG=1` (make) hoặc `nocg` (do). Danh sách bin vẫn chấm được, chỉ mất phần trăm covergroup |
+| Lỗi license ở `randomize` (chỉ khi chạy `rand`) | thêm `norand` |
+| Báo không hỗ trợ `class` | bản ModelSim này không chạy được UVM. Dùng `MODELSIM_DIR` trỏ tới bản SE/Questa |
+| `KHONG TIM THAY uvm_pkg.sv` | `make uvm-msim IP=fifo UVM_SRC=C:/modeltech64_2020.4/verilog_src/uvm-1.2/src` |
+| `Tcl initialization: couldn't read file ".../tcl/tcl8.6/init.tcl"` | bản cài ModelSim chưa đủ (thiếu file `tcl.fs`, `modelsim.ini`). Cài lại ModelSim |
+| `vsim-7019 Can't locate a C/C++ compiler for 'DPI Export Compilation'` | script đã thêm `-nodpiexports` cho vsim để tránh lỗi này. Nếu vẫn gặp: chạy `git pull` để lấy bản mới |
+| `vsim.exe: command not found` | kiểm lại đường dẫn `MODELSIM_DIR` (thư mục chứa `vsim.exe`) |
+
+Vẫn lỗi thì gửi các file `sim/log/uvm_*` để xem.
+
+## Đã kiểm và chưa kiểm
+
+- Mã UVM đã chạy thật trên Verilator 5.054 (xem `uvm/README.md`) và biên dịch lại được sau khi thêm `M19_NO_CG`, `M19_NO_RAND`.
+- **Đã chạy trên ModelSim SE-64 2020.4** (12/12/2026, Windows + WSL): `make uvm-msim-all` cho FIFO, cache, UART,
+  mỗi IP 50 test ở bản đúng, cả 3 IP `UVM_RESULT: PASS` (scoreboard, bin coverage, trace đều trùng Python/Verilator).
+  Script dùng thư viện UVM 1.2 biên dịch sẵn của bản cài (`<cài đặt>/uvm-1.2`) và `vsim -nodpiexports`.
+- Chưa chạy trên ModelSim: bản lỗi cấy (`BUG=`), `fifo_oss`, chế độ `rand`, `nocg`/`norand`, Questa.

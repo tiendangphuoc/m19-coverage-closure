@@ -8,6 +8,7 @@ class cache_cov extends m19_cov_base;
   static string IB[3] = '{"0", "1-3", "4+"};
 
   // trạng thái FSM và chuyển trạng thái
+`ifndef M19_NO_CG   // +define+M19_NO_CG: bỏ covergroup (simulator không hỗ trợ / không có license); bin theo tên vẫn chạy
   covergroup cg_fsm with function sample(int st, int prev, bit has_prev);
     option.per_instance = 1;
     cp_st: coverpoint st { bins s[] = {[0:4]}; }
@@ -46,10 +47,13 @@ class cache_cov extends m19_cov_base;
     cp_f: coverpoint hit_after_refill { bins hit = {1}; }
     // ready_not_idle, memwrite_in_refill: unreachable (formal/), không đưa vào covergroup
   endgroup
+`endif
 
   function new(string name, uvm_component parent);
     super.new(name, parent);
+`ifndef M19_NO_CG
     cg_fsm = new(); cg_acc = new(); cg_misc = new(); cg_evt = new();
+`endif
   endfunction
   function int num_plan_bins(); return 5 + 9 + 8 + 6 + 8 + 5 + 5 + 5 + 3 + 4 + 8; endfunction
   function bit h(string b); return test_hits.exists(b); endfunction
@@ -64,7 +68,9 @@ class cache_cov extends m19_cov_base;
       int pv = c > 0 ? int'(o0[c-1][11:9]) : 0;
       bit [15:0] val = o1[c][15:0], dir = o1[c][31:16];
       if (st < 5) hit_bin({"st_", SN[st]});
+`ifndef M19_NO_CG
       cg_fsm.sample(st, pv, c > 0);
+`endif
       if (c > 0 && pv != st && pv < 5 && st < 5 &&
           ((pv == IDLE && st inside {WB, REFILL, FLUSH}) || (pv == WB && st == REFILL) ||
            (pv == REFILL && st == IDLE) || (pv == FLUSH && st inside {FWB, IDLE}) ||
@@ -89,7 +95,9 @@ class cache_cov extends m19_cov_base;
           string op = we ? "wr" : "rd";
           if (rdy) begin
             hit_bin($sformatf("%s_hit_w%0d", op, o2[c][8]));
+`ifndef M19_NO_CG
             cg_acc.sample(we, 1, o2[c][8], 0, idx);
+`endif
           end else begin
             int w = o2[c][9]; int l = idx * 2 + w; int kind;
             string kn;
@@ -98,7 +106,9 @@ class cache_cov extends m19_cov_base;
             kn = kind == 0 ? "inv" : kind == 2 ? "dirty" : "clean";
             hit_bin({"miss_", op, "_", kn});
             if (kind == 2) hit_bin($sformatf("evict_dirty_set%0d", idx));
+`ifndef M19_NO_CG
             cg_acc.sample(we, 0, w, kind, idx);
+`endif
             ms_idx.push_back(idx); ms_tag.push_back(a >> 5);
           end
           if (c > 0 && o0[c-1][11:9] == REFILL && rdy && (o0[c-1][21:14] >> 2) == (a >> 2))
@@ -122,20 +132,28 @@ class cache_cov extends m19_cov_base;
           if (req) hit_bin("inv_while_req");
         end
         if (req && !idle && st < 5) begin busy = st; hit_bin({"req_busy_", SN[st]}); end
+`ifndef M19_NO_CG
         cg_misc.sample(wbg, rfg, fld, invd, busy);
+`endif
       end
     end
     // thrash: 3 miss liên tiếp cùng set, 3 tag khác nhau
     for (int j = 2; j < ms_idx.size(); j++)
       if (ms_idx[j-2] == ms_idx[j-1] && ms_idx[j-1] == ms_idx[j] && ms_tag[j-2] != ms_tag[j-1] &&
           ms_tag[j-1] != ms_tag[j] && ms_tag[j-2] != ms_tag[j]) begin hit_bin("thrash3"); break; end
+`ifndef M19_NO_CG
     cg_evt.sample(h("inv_while_req"), h("flush_and_inv"), h("all_valid"), h("all_dirty"), h("thrash3"),
                   h("hit_after_refill"));
+`endif
   endfunction
 
   function string cg_report();
-    return $sformatf("covergroup cache: FSM %0.1f%%, truy cập %0.1f%%, chờ/flush/bận %0.1f%%, sự kiện %0.1f%%",
+`ifdef M19_NO_CG
+    return "covergroup: tat (M19_NO_CG), chi co danh sach bin theo ten";
+`else
+    return $sformatf("covergroup cache: FSM %0.1f%%, truy cap %0.1f%%, cho/flush/ban %0.1f%%, su kien %0.1f%%",
                      cg_fsm.get_inst_coverage(), cg_acc.get_inst_coverage(), cg_misc.get_inst_coverage(),
                      cg_evt.get_inst_coverage());
+`endif
   endfunction
 endclass

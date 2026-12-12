@@ -78,7 +78,7 @@ endclass
 class uart_sb extends m19_sb_base;
   `uvm_component_utils(uart_sb)
   function new(string name, uvm_component parent); super.new(name, parent); endfunction
-  function int check();
+  function int ref_check();
     uart_ref r = new();
     for (int c = 0; c <= n; c++) begin
       bit [31:0] g = o0[c];

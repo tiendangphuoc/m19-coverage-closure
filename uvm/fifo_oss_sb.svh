@@ -3,7 +3,7 @@ class fifo_oss_sb extends m19_sb_base;
   `uvm_component_utils(fifo_oss_sb)
   localparam int D = 16;
   function new(string name, uvm_component parent); super.new(name, parent); endfunction
-  function int check();
+  function int ref_check();
     int cur_d[$], cur_l[$], cur_u[$];
     int ew_d[$], ew_l[$], ew_u[$], ew_c[$];   // từ của khung tốt dự kiến ở đầu ra + chu kỳ nhận tlast
     int ep_c[$]; byte ep_t[$];               // xung trạng thái dự kiến

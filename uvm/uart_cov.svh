@@ -5,6 +5,7 @@ class uart_cov extends m19_cov_base;
   static string PARN[4] = '{"none", "even", "odd", "none"};   // parity = 3 coi như none
 
   // khung hoàn tất (TX: SP->IDLE, RX: rx_done) x tốc độ baud x parity x định dạng
+`ifndef M19_NO_CG   // +define+M19_NO_CG: bỏ covergroup (simulator không hỗ trợ / không có license); bin theo tên vẫn chạy
   covergroup cg_frame with function sample(bit is_rx, int div, int par, bit stop2, bit bits7);
     option.per_instance = 1;
     cp_dir: coverpoint is_rx;
@@ -51,10 +52,13 @@ class uart_cov extends m19_cov_base;
     cp_17: coverpoint cfg_err_rx_busy { bins hit = {1}; }
     // tx_low_idle, rx_push_full_no_ovr: unreachable (formal/), không đưa vào covergroup
   endgroup
+`endif
 
   function new(string name, uvm_component parent);
     super.new(name, parent);
+`ifndef M19_NO_CG
     cg_frame = new(); cg_cnt = new(); cg_b2b = new(); cg_evt = new();
+`endif
   endfunction
   function int num_plan_bins(); return 24 + 8 + 2 + 7 + 10 + 4 + 4 + 6; endfunction
   function bit h(string b); return test_hits.exists(b); endfunction
@@ -66,7 +70,9 @@ class uart_cov extends m19_cov_base;
   function void frame(string dir, int g);
     hit_bin($sformatf("%s_div%0d_%s", dir, g & 3, PARN[(g >> 2) & 3]));
     hit_bin($sformatf("%s_stop%0d_bits%0d", dir, ((g >> 4) & 1) + 1, 8 - ((g >> 5) & 1)));
+`ifndef M19_NO_CG
     cg_frame.sample(dir == "rx", g & 3, (g >> 2) & 3, (g >> 4) & 1, (g >> 5) & 1);
+`endif
   endfunction
 
   function void sample_test();
@@ -76,12 +82,16 @@ class uart_cov extends m19_cov_base;
       if (done(c)) frame("rx", cfg(c));
       if (tc <= 4) hit_bin($sformatf("txcnt_%0d", tc));
       if (rc <= 4) hit_bin($sformatf("rxcnt_%0d", rc));
+`ifndef M19_NO_CG
       cg_cnt.sample(tc, rc);
+`endif
       if (ts(c) != I_ && rs(c) != I_) hit_bin("txrx_both_busy");
       if (ts(c) == I_ && !o0[c][0] && (c == 0 || ts(c-1) == I_)) hit_bin("tx_low_idle");
       if (c + 2 <= n && ts(c) == SP && ts(c+1) == I_ && ts(c+2) == ST) begin
         hit_bin($sformatf("tx_b2b_div%0d", cfg(c) & 3));
+`ifndef M19_NO_CG
         cg_b2b.sample(cfg(c) & 3);
+`endif
       end
     end
     for (int c = 1; c <= n; c++) begin
@@ -116,15 +126,21 @@ class uart_cov extends m19_cov_base;
       if ((o[13] || o[14] || o[15] || o[16]) && clr) hit_bin("clr_while_err");
       if (done(c+1) && o[29:27] == 4 && !rd && !clr && !o0[c+1][16]) hit_bin("rx_push_full_no_ovr");
     end
+`ifndef M19_NO_CG
     cg_evt.sample(h("perr_even"), h("perr_odd"), h("ferr"), h("brk"), h("brk_bits7"), h("ovr"),
                   h("false_start"), h("perr_and_ferr"), h("ferr_stop2_second"), h("tx_wr_full"),
                   h("rx_rd_empty"), h("cfg_err"), h("cfg_change"), h("txrx_both_busy"),
                   h("rx_done_rd_full"), h("clr_while_err"), h("cfg_err_rx_busy"));
+`endif
   endfunction
 
   function string cg_report();
-    return $sformatf("covergroup UART: khung %0.1f%%, số phần tử FIFO %0.1f%%, back-to-back %0.1f%%, sự kiện %0.1f%%",
+`ifdef M19_NO_CG
+    return "covergroup: tat (M19_NO_CG), chi co danh sach bin theo ten";
+`else
+    return $sformatf("covergroup UART: khung %0.1f%%, so phan tu FIFO %0.1f%%, back-to-back %0.1f%%, su kien %0.1f%%",
                      cg_frame.get_inst_coverage(), cg_cnt.get_inst_coverage(), cg_b2b.get_inst_coverage(),
                      cg_evt.get_inst_coverage());
+`endif
   endfunction
 endclass
