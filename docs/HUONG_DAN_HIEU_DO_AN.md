@@ -428,7 +428,7 @@ Trung thực về giới hạn là điểm cộng khi bảo vệ.
 3. **Đồ thị phụ thuộc do người viết coverage plan khai báo**, tốn công và có thể sai. (Hướng mở: tự học từ dữ liệu.)
 4. **RFUZZ/DirectFuzz là bản chuyển thể**, dùng functional coverage chứ không phải mux toggle, không dùng mã gốc.
    So với công cụ gốc có thể khác.
-5. **UVM chạy chính trên Verilator**; trên simulator thương mại mới kiểm chéo trên ModelSim SE-64 2020.4 (50 test mỗi IP, bản đúng) và chạy một lần đóng coverage (Proposed, seed 2000) trên 3 IP. Thí nghiệm 20 seed chạy trên luồng Python (nhanh hơn);
+5. **UVM chạy chính trên Verilator**; trên simulator thương mại mới kiểm chéo trên ModelSim SE-64 2020.4 (50 test mỗi IP, bản đúng) và chạy một lần đóng coverage (Proposed, seed 2000) trên 3 IP; bản đúng + 36 lỗi cấy và % covergroup cũng trùng Python trên ModelSim. Thí nghiệm 20 seed chạy trên luồng Python (nhanh hơn);
    luồng UVM chỉ được đối chiếu trên một số lần chạy (trùng kết quả), chưa chạy lại toàn bộ thí nghiệm.
 6. **20 seed** là ít cho các khác biệt nhỏ. Cần thêm seed để kết luận chắc về FIFO/UART.
 7. Đã có ba vòng đánh giá (seed 0–9, 1000–1019, 2000–2019); phương pháp được sửa sau mỗi vòng (tinh chỉnh trên seed riêng). Vẫn có nguy cơ phương pháp "hợp" với 3 IP này, và kết quả so với Uniform đổi IP giữa v2 (cache) và v3 (FIFO), nên chưa ổn định.

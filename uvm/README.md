@@ -79,7 +79,10 @@ Môi trường: Verilator **5.054** (tự biên dịch từ mã nguồn), UVM **
 6. **Đóng coverage qua UVM trên ModelSim** (12/12/2026, `make uvm-msim-closure-all`, Proposed seed 2000, 600.000 chu kỳ):
    FIFO 161/161 tại 265.266 chu kỳ (78 s), cache 64/64 tại 198.008 (43 s), UART 63/63 tại 280.711 (36 s);
    đường coverage trùng hệt luồng Verilator cùng seed (`UVM_RESULT: PASS` cả 3 IP).
-   Chưa chạy trên ModelSim: các bản lỗi cấy (`make uvm-msim-bugs`), kiểm % covergroup, `fifo_oss`, phương pháp/seed khác.
+7. **Lỗi cấy + % covergroup trên ModelSim** (12/12/2026, `make uvm-msim-bugs`): 30 test, 3 IP × (bản đúng + 12 lỗi) = 39 biến thể,
+   `TẤT CẢ TRÙNG KHỚP` (trace, scoreboard, bin theo tên); % covergroup ModelSim == tính từ bin Python (`uvm/cg_expect.py`):
+   FIFO [100, 100, 53.1, 92.3], cache [100, 100, 92.0, 83.3], UART [97.0, 100, 100, 100]. 7 lỗi không bị kích hoạt, giống Verilator.
+   Chưa chạy trên ModelSim: `fifo_oss`, phương pháp/seed khác của vòng lặp đóng coverage, thí nghiệm 20 seed.
 
 **Chưa chạy:** Questa, VCS, Xcelium. ModelSim bản Intel/Starter không chạy được UVM.
 Thí nghiệm chính (20 seed × 12 cấu hình) vẫn chạy trên luồng Python + Verilator vì nhanh hơn nhiều;
