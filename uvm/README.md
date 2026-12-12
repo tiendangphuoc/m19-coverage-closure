@@ -101,6 +101,6 @@ cd sim && make uvm-msim IP=fifo          # -> UVM_RESULT: PASS
 # hoặc trong Transcript của ModelSim, đứng ở sim/:  do ../uvm/run_uvm.do fifo rand gui
 ```
 
-`uvm/run_uvm.do` biên dịch UVM 1.2 có sẵn trong bản cài với `+define+UVM_NO_DPI`. Hai công tắc cho bản simulator
+`uvm/run_uvm.do` dùng thư viện UVM 1.2 biên dịch sẵn của bản cài (`<cài đặt>/uvm-1.2`, DPI dựng sẵn, không cần trình biên dịch C). Hai công tắc cho bản simulator
 thiếu tính năng: `+define+M19_NO_CG` bỏ covergroup (danh sách bin theo tên vẫn ghi ra `cov.txt`) và
 `+define+M19_NO_RAND` cho `m19_rand_test` sinh bằng `$urandom` thay vì `randomize()`.

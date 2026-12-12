@@ -8,9 +8,13 @@
 #   do ../uvm/run_uvm.do fifo rand norand     m19_rand_test nhưng không gọi randomize() (thiếu license)
 #   do ../uvm/run_uvm.do fifo gui             mở dạng sóng sau khi chạy
 #
-# Thư viện UVM: biên dịch một lần từ mã nguồn UVM có sẵn trong bản cài ModelSim/Questa
-# (<cài đặt>/verilog_src/uvm-1.2/src) với +define+UVM_NO_DPI, vào thư viện sim/work_uvm_lib.
-# Muốn dùng UVM khác: gõ "set UVM_SRC C:/duong/dan/uvm/src" trước lệnh do.
+# Thư viện UVM: mặc định dùng UVM 1.2 biên dịch sẵn trong bản cài (<cài đặt>/uvm-1.2, đã có sẵn
+# uvm_dpi.dll và dpiexportobj nên KHÔNG cần trình biên dịch C). Mã nguồn <cài đặt>/verilog_src/uvm-1.2/src
+# chỉ dùng cho uvm_macros.svh.
+#   do ../uvm/run_uvm.do fifo uvmsrc        tự biên dịch UVM từ mã nguồn với +define+UVM_NO_DPI vào
+#                                           sim/work_uvm_lib (dùng khi bản cài không có uvm-1.2 biên dịch sẵn;
+#                                           vsim có thể đòi trình biên dịch C, lỗi vsim-7019)
+# Muốn chỉ đường khác: "set UVM_SRC <thư mục uvm_pkg.sv>" / "set UVM_PRE <thư mục uvm-1.2 biên dịch sẵn>" trước lệnh do.
 #
 # Kết quả: out/uvm_<ip>[_BUG_n]/trace.txt, sb.txt, cov.txt; log ở log/uvm_<...>_compile.log, _sim.log.
 # So với Python: python ../uvm/check_uvm_out.py <ip> out/uvm_<ip> (make uvm-msim làm sẵn bước này).
@@ -32,14 +36,16 @@ for {set i 2} {$i <= $nargs} {incr i} { shift; lappend opts $1 }
 set root ..
 set test m19_file_test
 set bug ""
-set defs [list +define+UVM_NO_DPI +define+IP_[string toupper $ip]]
+set defs [list +define+IP_[string toupper $ip]]
 set gui 0
+set uvmsrc 0
 foreach o $opts {
   switch -glob -- $o {
     rand    { set test m19_rand_test }
     nocg    { lappend defs +define+M19_NO_CG }
     norand  { lappend defs +define+M19_NO_RAND }
     gui     { set gui 1 }
+    uvmsrc  { set uvmsrc 1 }
     BUG_*   { set bug $o; lappend defs +define+$o }
     default { echo "Bo qua tham so khong biet: $o" }
   }
@@ -76,13 +82,27 @@ if {$UVM_SRC eq "" || ![file exists $UVM_SRC/uvm_pkg.sv]} {
 }
 echo "UVM: $UVM_SRC"
 
-# ---------- biên dịch thư viện UVM (một lần) ----------
-set uvmlib work_uvm_lib
-if {![file exists $uvmlib/_info]} {
-  if {[file exists $uvmlib]} { vdel -lib $uvmlib -all }
-  vlib $uvmlib
-  vlog -work $uvmlib -sv -timescale 1ns/1ps +define+UVM_NO_DPI +incdir+$UVM_SRC $UVM_SRC/uvm_pkg.sv \
-       -l log/uvm_lib_compile.log
+# ---------- thư viện UVM ----------
+if {![info exists UVM_PRE] || $UVM_PRE eq ""} {
+  # <cài đặt>/verilog_src/uvm-1.2/src -> <cài đặt>/uvm-1.2
+  set UVM_PRE [file dirname [file dirname [file dirname $UVM_SRC]]]/[file tail [file dirname $UVM_SRC]]
+}
+if {!$uvmsrc && [file exists $UVM_PRE/_info]} {
+  # UVM biên dịch sẵn (có DPI dựng sẵn). Đặt tên logic m19_uvm trong sim/modelsim.ini
+  # (tên mtiUvm có sẵn của bản cài trỏ tới uvm-1.1d, không dùng).
+  vmap m19_uvm $UVM_PRE
+  set uvmlib m19_uvm
+  echo "UVM bien dich san: $UVM_PRE"
+} else {
+  if {!$uvmsrc} { echo "Khong thay UVM bien dich san o $UVM_PRE, tu bien dich tu ma nguon" }
+  lappend defs +define+UVM_NO_DPI
+  set uvmlib work_uvm_lib
+  if {![file exists $uvmlib/_info]} {
+    if {[file exists $uvmlib]} { vdel -lib $uvmlib -all }
+    vlib $uvmlib
+    vlog -work $uvmlib -sv -timescale 1ns/1ps +define+UVM_NO_DPI +incdir+$UVM_SRC $UVM_SRC/uvm_pkg.sv \
+         -l log/uvm_lib_compile.log
+  }
 }
 
 # ---------- biên dịch DUT + testbench UVM ----------
