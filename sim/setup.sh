@@ -60,10 +60,10 @@ if [ -n "$_m19_bin" ] && [ -e "$_m19_bin/vsim.exe" ] && [ ! -e "$_m19_bin/vsim" 
   export PATH="$_m19_bin:$PATH"
   export vlib=vlib.exe vlog=vlog.exe vsim=vsim.exe M19_MSIM_WIN=1
   _m19_root="$(cd "$_m19_bin/.." && pwd)"
-  if [ ! -f "$_m19_root/tcl/tcl8.6/init.tcl" ] && [ ! -f "$_m19_root/tcl/tcl8.5/init.tcl" ]; then
-    # vsim.exe cần <cài đặt>/tcl/... để khởi động; thiếu thì báo "Tcl initialization: couldn't read file ... init.tcl"
-    echo "setup.sh: LỖI bản ModelSim ở $_m19_root thiếu thư mục tcl/ (cài chưa đủ), vsim sẽ không chạy."
-    echo "          Cài lại ModelSim, hoặc chép thư mục tcl/ từ bộ cài gốc vào $_m19_root/tcl, rồi source lại."
+  if [ ! -e "$_m19_root/tcl.fs" ] && [ ! -d "$_m19_root/tcl" ]; then
+    # vsim.exe cần thư viện Tcl (thư mục tcl/ hoặc file nén tcl.fs từ bản 2020) để khởi động; thiếu thì báo
+    # "Tcl initialization: couldn't read file ... init.tcl"
+    echo "setup.sh: LỖI bản ModelSim ở $_m19_root thiếu tcl.fs / tcl/ (cài chưa đủ), vsim sẽ không chạy. Cài lại ModelSim."
   fi
   if command -v wslpath >/dev/null 2>&1; then
     export M19_MSIM_ROOT="$(wslpath -m "$_m19_root")"   # cho make uvm-msim tìm verilog_src/uvm-1.2

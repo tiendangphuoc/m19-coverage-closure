@@ -62,7 +62,7 @@ Phần trăm covergroup in trong `sim/log/uvm_<ip>_sim.log`, dòng có `[COV]`.
 | Lỗi license ở `randomize` (chỉ khi chạy `rand`) | thêm `norand` |
 | Báo không hỗ trợ `class` | bản ModelSim này không chạy được UVM. Dùng `MODELSIM_DIR` trỏ tới bản SE/Questa |
 | `KHONG TIM THAY uvm_pkg.sv` | `make uvm-msim IP=fifo UVM_SRC=C:/modeltech64_2020.4/verilog_src/uvm-1.2/src` |
-| `Tcl initialization: couldn't read file ".../tcl/tcl8.6/init.tcl"` | bản cài ModelSim thiếu thư mục `tcl/` (cài chưa đủ). Cài lại ModelSim, hoặc chép thư mục `tcl` từ bộ cài gốc vào thư mục cài (cạnh `win64`) |
+| `Tcl initialization: couldn't read file ".../tcl/tcl8.6/init.tcl"` | bản cài ModelSim chưa đủ (thiếu file `tcl.fs`, `modelsim.ini`). Cài lại ModelSim |
 | `vsim.exe: command not found` | kiểm lại đường dẫn `MODELSIM_DIR` (thư mục chứa `vsim.exe`) |
 
 Vẫn lỗi thì gửi các file `sim/log/uvm_*` để xem.
