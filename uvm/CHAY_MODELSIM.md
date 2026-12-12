@@ -31,6 +31,7 @@ fifo: 50 test, ... chu kỳ
   1. scoreboard SV == Python: True  (SV báo 0/50 test lệch mô hình)
   2. coverage SV == Python:   True  (.../161 bin reachable)
   3. trace ModelSim == Verilator: True
+  4. % covergroup SV == tính từ bin Python: True  (SV [...], Python [...])
 UVM_RESULT: PASS
 ```
 
@@ -40,6 +41,31 @@ UVM_RESULT: PASS
 
 Với `BUG=...`, `PASS` nghĩa là SV và Python **cùng** bắt được lỗi cấy (hoặc cùng không bắt được).
 Phần trăm covergroup in trong `sim/log/uvm_<ip>_sim.log`, dòng có `[COV]`.
+
+## Chạy đầy đủ trên ModelSim (đóng coverage, lỗi cấy)
+
+Vẫn trong WSL, sau `source sim/setup.sh` và `cd sim`:
+
+| Lệnh | Làm gì | Thời gian ước tính |
+|---|---|---|
+| `make uvm-msim-closure IP=uart` | thử nhanh: phương pháp đề xuất (seed 2000) đóng coverage UART, mỗi lô test là một lần chạy ModelSim | vài phút |
+| `make uvm-msim-closure-all` | như trên cho cả 3 IP | khoảng 10-30 phút |
+| `make uvm-msim-bugs IPS=fifo` | 30 test trên bản đúng + 12 bản lỗi cấy của FIFO | khoảng 5-10 phút |
+| `make uvm-msim-bugs` | như trên cho cả 3 IP (39 lần biên dịch) | khoảng 15-30 phút |
+
+Thời gian là ước tính, chưa đo trên ModelSim; phần lớn là thời gian khởi động vsim cho mỗi lô.
+
+Đạt khi thấy:
+- `uvm-msim-closure`: `Đường coverage UVM (modelsim) == Verilator gốc (cùng seed): True` và `UVM_RESULT: PASS`.
+  Coverage của mỗi lô lấy từ coverage SV chạy trên ModelSim; đường coverage phải trùng hệt luồng Verilator cùng seed.
+- `uvm-msim-bugs`: mỗi dòng `trace ModelSim==Verilator True; scoreboard SV==Python True; coverage SV==Python True`,
+  dòng `% covergroup SV == tính từ bin Python: True`, và cuối cùng `TẤT CẢ TRÙNG KHỚP`.
+
+**% covergroup được kiểm thế nào:** `uvm/cg_expect.py` tính trước phần trăm của từng covergroup từ danh sách bin theo
+tên (trung bình các coverpoint/cross, mỗi cái = số bin trúng / số bin, theo chuẩn IEEE 1800), rồi so với con số
+ModelSim in ra (làm tròn 0,1%). `make uvm-msim` và `make uvm-msim-bugs` đều có bước này.
+
+Log ở `sim/log/uvm_msim_closure_<ip>.log` và `sim/log/uvm_msim_bugs.log`.
 
 ## Cách 2. Trong giao diện ModelSim (không cần WSL, Python)
 

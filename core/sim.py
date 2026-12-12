@@ -189,9 +189,71 @@ def build_uvm(dut_name, bug=None):
     return exe
 
 
+# ---------------- Môi trường UVM trên ModelSim / Questa (UVM_SIM=modelsim) ----------------
+# Biên dịch một lần bằng uvm/run_uvm.do (chế độ compileonly), rồi mỗi lô stimulus là một lần vsim -c.
+# Chạy từ thư mục sim/ (Makefile đã viết sim/modelsim.ini); mọi đường dẫn truyền cho vsim là tương đối,
+# để dùng được cả ModelSim cho Windows gọi từ WSL. Biến môi trường: vsim (setup.sh đặt), M19_UVM_SRC
+# (thư mục uvm_pkg.sv), M19_UVM_OPTS (vd. "nocg"), M19_DPIEXP (mặc định -nodpiexports).
+UVM_SIM = os.environ.get("UVM_SIM", "verilator")   # verilator | modelsim
+SIMDIR = os.path.join(ROOT, "sim")
+_MSIM_LIB = {}
+
+
+def _msim_build(dut_name, bug=None):
+    run = f"uvm_{dut_name}" + (f"_{bug}" if bug else "")
+    if run in _MSIM_LIB:
+        return run, _MSIM_LIB[run]
+    vsim = os.environ.get("vsim") or "vsim"
+    pre = f"set UVM_SRC {os.environ['M19_UVM_SRC']}; " if os.environ.get("M19_UVM_SRC") else ""
+    opts = " ".join(x for x in (bug or "", os.environ.get("M19_UVM_OPTS", ""), "compileonly") if x)
+    r = subprocess.run([vsim, "-c", "-do", f"{pre}do ../uvm/run_uvm.do {dut_name} {opts}"],
+                       cwd=SIMDIR, capture_output=True, text=True, errors="replace")
+    f = os.path.join(SIMDIR, "out", run, "uvmlib.txt")
+    if r.returncode != 0 or not os.path.exists(f):
+        raise RuntimeError(f"ModelSim biên dịch {run} lỗi, xem sim/log/{run}_compile.log\n" + r.stdout[-3000:] + r.stderr[-2000:])
+    _MSIM_LIB[run] = open(f).read().strip()
+    return run, _MSIM_LIB[run]
+
+
+def _msim_run(dut_name, tests, bug=None):
+    run, uvmlib = _msim_build(dut_name, bug)
+    vsim = os.environ.get("vsim") or "vsim"
+    tmp = os.path.join(SIMDIR, "out", "msim_tmp"); os.makedirs(tmp, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=tmp) as td:
+        rel = lambda x: os.path.relpath(os.path.join(td, x), SIMDIR).replace(os.sep, "/")
+        write_stim_txt(os.path.join(td, "stim.txt"), tests)
+        cmd = [vsim, "-c", "-lib", f"work_{run}", "-L", uvmlib] + \
+              [x for x in os.environ.get("M19_DPIEXP", "-nodpiexports").split() if x] + \
+              ["-onfinish", "stop", "m19_top", "+UVM_TESTNAME=m19_file_test", f"+STIM={rel('stim.txt')}",
+               f"+TRACE={rel('trace.txt')}", f"+SB={rel('sb.txt')}", f"+COV={rel('cov.txt')}",
+               "+UVM_VERBOSITY=UVM_LOW", "-do", "run -all; quit -f"]
+        r = subprocess.run(cmd, cwd=SIMDIR, capture_output=True, text=True, errors="replace")
+        outs = [os.path.join(td, x) for x in ("trace.txt", "sb.txt", "cov.txt")]
+        if r.returncode != 0 or not all(os.path.exists(x) for x in outs):
+            raise RuntimeError("vsim lỗi:\n" + r.stdout[-3000:] + r.stderr[-2000:])
+        return [open(x).read() for x in outs] + [r.stdout]
+
+
+def _parse_uvm_out(tr_txt, sb_txt, cov_txt, nout):
+    with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as f:
+        f.write(tr_txt); p = f.name
+    try:
+        tr = read_trace_txt(p, nout)
+    finally:
+        os.unlink(p)
+    sb = [int(l.split()[1]) for l in sb_txt.splitlines() if l.strip()]
+    cov = [set(l.split()[1:]) for l in cov_txt.splitlines() if l.strip()]
+    return tr, sb, cov
+
+
 def run_uvm(dut_name, tests, nout, bug=None, full=False):
     """Chạy batch stimulus trên môi trường UVM. Trả về list trace; full=True trả thêm
-    (kết quả scoreboard SV: list chu kỳ lỗi hoặc -1, coverage SV: list tập bin theo test, log)."""
+    (kết quả scoreboard SV: list chu kỳ lỗi hoặc -1, coverage SV: list tập bin theo test, log).
+    Simulator: Verilator >= 5.054 (mặc định) hoặc ModelSim/Questa (UVM_SIM=modelsim)."""
+    if UVM_SIM == "modelsim":
+        tr_txt, sb_txt, cov_txt, log = _msim_run(dut_name, tests, bug)
+        tr, sb, cov = _parse_uvm_out(tr_txt, sb_txt, cov_txt, nout)
+        return (tr, sb, cov, log) if full else tr
     exe = build_uvm(dut_name, bug)
     with tempfile.TemporaryDirectory() as td:
         fi, fo, fs, fc = (os.path.join(td, x) for x in ("stim.txt", "trace.txt", "sb.txt", "cov.txt"))

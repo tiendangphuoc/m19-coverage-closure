@@ -7,6 +7,7 @@
 #   do ../uvm/run_uvm.do fifo nocg            bỏ covergroup (bản ModelSim/Questa không hỗ trợ covergroup)
 #   do ../uvm/run_uvm.do fifo rand norand     m19_rand_test nhưng không gọi randomize() (thiếu license)
 #   do ../uvm/run_uvm.do fifo gui             mở dạng sóng sau khi chạy
+#   do ../uvm/run_uvm.do fifo compileonly     chỉ biên dịch (dùng bởi core/sim.py, UVM_SIM=modelsim)
 #
 # Thư viện UVM: mặc định dùng UVM 1.2 biên dịch sẵn trong bản cài (<cài đặt>/uvm-1.2, đã có sẵn
 # uvm_dpi.dll và dpiexportobj nên KHÔNG cần trình biên dịch C). Mã nguồn <cài đặt>/verilog_src/uvm-1.2/src
@@ -38,6 +39,7 @@ set test m19_file_test
 set bug ""
 set defs [list +define+IP_[string toupper $ip]]
 set gui 0
+set compileonly 0
 set uvmsrc 0
 foreach o $opts {
   switch -glob -- $o {
@@ -46,6 +48,7 @@ foreach o $opts {
     norand  { lappend defs +define+M19_NO_RAND }
     gui     { set gui 1 }
     uvmsrc  { set uvmsrc 1 }
+    compileonly { set compileonly 1 }
     BUG_*   { set bug $o; lappend defs +define+$o }
     default { echo "Bo qua tham so khong biet: $o" }
   }
@@ -59,7 +62,7 @@ file mkdir log
 # ---------- mô phỏng ----------
 set args [list +UVM_TESTNAME=$test +TRACE=$out/trace.txt +SB=$out/sb.txt +COV=$out/cov.txt]
 if {$test eq "m19_file_test"} {
-  if {![file exists $out/stim.txt]} {
+  if {!$compileonly && ![file exists $out/stim.txt]} {
     m19_fail "Chua co $out/stim.txt. Sinh bang: make uvm-msim IP=$ip (trong WSL), hoac chay che do 'rand'."
   }
   lappend args +STIM=$out/stim.txt
@@ -120,6 +123,15 @@ vlib $lib
 eval vlog -work $lib -sv -timescale 1ns/1ps -L $uvmlib $defs +incdir+$UVM_SRC +incdir+$root/uvm \
      +incdir+$root/tb +incdir+$dutdir $srcs \
      $root/uvm/m19_if.sv $root/uvm/m19_pkg.sv $root/uvm/m19_top.sv -l log/${run}_compile.log
+
+# compileonly: chỉ biên dịch (core/sim.py gọi khi dùng ModelSim làm simulator cho vòng lặp đóng coverage,
+# rồi tự chạy vsim cho từng lô). Ghi tên thư viện UVM để Python dùng lại.
+set fh [open $out/uvmlib.txt w]; puts $fh $uvmlib; close $fh
+if {$compileonly} {
+  echo "Da bien dich $run (thu vien UVM: $uvmlib)"
+  if {[batch_mode]} { quit -f }
+  return
+}
 
 # ---------- mô phỏng ----------
 set vopt [expr {$gui ? "-voptargs=+acc" : ""}]
