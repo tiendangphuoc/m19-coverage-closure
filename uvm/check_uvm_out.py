@@ -1,16 +1,19 @@
 """Chấm kết quả UVM chạy trên ModelSim/Questa (uvm/run_uvm.do) bằng luồng Python.
 
-  python uvm/check_uvm_out.py <ip> <thư mục out> [--verilator] [--bug BUG_n]
+  python uvm/check_uvm_out.py <ip> <thư mục out> [--verilator] [--bug BUG_n] [--log <log mô phỏng>]
 
 Thư mục out chứa stim.txt (Python sinh), trace.txt, sb.txt, cov.txt (UVM ghi). Kiểm 3 điều, giống crosscheck_uvm.py:
   1. scoreboard SV (sb.txt) báo cùng chu kỳ lỗi với dut.check() của Python trên cùng trace;
   2. bin theo tên của coverage SV (cov.txt) trùng dut.coverage() của Python, từng test;
   3. (--verilator) trace của ModelSim trùng từng bit với Verilator trên cùng stimulus.
+  4. (--log) phần trăm covergroup SV in trong log == giá trị tính từ bin theo tên (uvm/cg_expect.py).
 In một dòng "UVM_RESULT: PASS" hoặc "UVM_RESULT: FAIL ..." ở cuối."""
 import sys, os, importlib
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
 from core import sim
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cg_expect
 
 
 def read_stim_txt(path):
@@ -25,7 +28,9 @@ def read_stim_txt(path):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     bug = sys.argv[sys.argv.index("--bug") + 1] if "--bug" in sys.argv else None
-    if bug in args: args.remove(bug)
+    logf = sys.argv[sys.argv.index("--log") + 1] if "--log" in sys.argv else None
+    for x in (bug, logf):
+        if x in args: args.remove(x)
     ip, out = args[0], args[1]
     dut = importlib.import_module(f"duts.{ip}.dut")
     p = lambda f: os.path.join(out, f)
@@ -58,7 +63,15 @@ def main():
         vl = sim.run(sim.build(dut.NAME, dut.TOP, bug), tests, dut.NOUT)
         same_tr = all(np.array_equal(a, b) for a, b in zip(tr, vl))
         print(f"  3. trace ModelSim == Verilator: {same_tr}")
-    ok = same_sb and not diff_cov and same_tr is not False
+    cg_ok = None
+    if logf:
+        log = open(logf, errors="replace").read() if os.path.exists(logf) else ""
+        cg_ok, cg_sv, cg_py = cg_expect.compare(ip, log, set().union(*cov))
+        if cg_ok is None:
+            print("  4. % covergroup: không kiểm (log không có dòng covergroup, ví dụ chạy nocg)")
+        else:
+            print(f"  4. % covergroup SV == tính từ bin Python: {cg_ok}  (SV {cg_sv}, Python {cg_py})")
+    ok = same_sb and not diff_cov and same_tr is not False and cg_ok is not False
     if ok:
         note = f" (scoreboard bắt lỗi cấy ở {sum(x >= 0 for x in sb)} test)" if bug and any(x >= 0 for x in sb) else ""
         print("UVM_RESULT: PASS" + note)

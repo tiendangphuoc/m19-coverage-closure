@@ -25,6 +25,9 @@
 #   make uvm-msim IP=fifo        môi trường UVM trên ModelSim/Questa: sinh stimulus, chạy uvm/run_uvm.do,
 #                                so scoreboard/coverage/trace với Python      -> UVM_RESULT: PASS
 #   make uvm-msim-all            uvm-msim cho cả 3 IP (thêm NOCG=1 nếu ModelSim không có covergroup)
+#   make uvm-msim-closure IP=uart  phương pháp đề xuất đóng coverage với UVM trên ModelSim, so với Verilator
+#   make uvm-msim-closure-all    như trên cho cả 3 IP
+#   make uvm-msim-bugs           UVM trên ModelSim với bản đúng + 12 lỗi cấy mỗi IP, so với Python/Verilator
 #   make clean
 #
 # Một lần chạy "tb" đạt khi log có dòng "TB_RESULT: PASS". Log ở sim/log/, file trung gian ở sim/out/.
@@ -64,10 +67,10 @@ COMMA    := ,
 EMPTY    :=
 IPS_LIST := $(subst $(EMPTY) $(EMPTY),$(COMMA),$(strip $(IPS)))
 
-.PHONY: help check smoke full tb tb-all tb-gui stim msim-ini crosscheck closure formal uvm-setup uvm-check uvm-closure uvm-msim uvm-msim-all clean
+.PHONY: help check smoke full tb tb-all tb-gui stim msim-ini crosscheck closure formal uvm-setup uvm-check uvm-closure uvm-msim uvm-msim-all uvm-msim-closure uvm-msim-closure-all uvm-msim-bugs clean
 
 help:
-	@sed -n '2,27p' Makefile | sed 's/^# \{0,1\}//'
+	@sed -n '2,30p' Makefile | sed 's/^# \{0,1\}//'
 
 check:
 	@source ./setup.sh
@@ -164,13 +167,32 @@ uvm-msim: msim-ini
 	rm -f out/$(UVM_RUN)/trace.txt out/$(UVM_RUN)/sb.txt out/$(UVM_RUN)/cov.txt
 	@echo "UVM_RESULT: FAIL ModelSim dừng giữa chừng (lỗi biên dịch/mô phỏng), xem sim/log/$(UVM_RUN)_compile.log, $(UVM_RUN)_sim.log" > log/$(UVM_RUN).log
 	$(vsim) -c -do "$(if $(UVM_SRC),set UVM_SRC $(UVM_SRC); )do ../uvm/run_uvm.do $(IP) $(UVM_OPTS)"
-	$(PYTHON) ../uvm/check_uvm_out.py $(IP) out/$(UVM_RUN) $(if $(filter 1,$(VL)),--verilator) $(if $(BUG),--bug $(BUG)) | tee log/$(UVM_RUN).log
+	$(PYTHON) ../uvm/check_uvm_out.py $(IP) out/$(UVM_RUN) $(if $(filter 1,$(VL)),--verilator) $(if $(BUG),--bug $(BUG)) --log log/$(UVM_RUN)_sim.log | tee log/$(UVM_RUN).log
 	@grep -q "UVM_RESULT: PASS" log/$(UVM_RUN).log
 
 uvm-msim-all:
 	@fail=0; for ip in $(IPS); do $(MAKE) --no-print-directory uvm-msim IP=$$ip || fail=1; done; \
 	echo; for ip in $(IPS); do echo -n "$$ip: "; grep -hs UVM_RESULT log/uvm_$$ip.log || echo "FAIL chưa chạy (xem sim/log/uvm_$${ip}_compile.log)"; done; \
 	if [ $$fail = 0 ]; then echo "TẤT CẢ PASS"; else echo "CÓ IP FAIL, xem sim/log/"; exit 1; fi
+
+# Vòng lặp đóng coverage và lỗi cấy với UVM trên ModelSim: Python gọi vsim cho từng lô (core/sim.py, UVM_SIM=modelsim)
+NB       ?= 30
+MSIM_ENV := UVM_SIM=modelsim M19_UVM_SRC="$(UVM_SRC)" M19_UVM_OPTS="$(if $(NOCG),nocg)"
+
+uvm-msim-closure: msim-ini
+	@mkdir -p log
+	cd .. && $(MSIM_ENV) $(PY) uvm/run_closure_uvm.py $(IP) $(METHOD) $(SEED0) $(BUDGET) 2>&1 | tee sim/log/uvm_msim_closure_$(IP).log
+	@grep -q "UVM_RESULT: PASS" log/uvm_msim_closure_$(IP).log
+
+uvm-msim-closure-all:
+	@fail=0; for ip in $(IPS); do $(MAKE) --no-print-directory uvm-msim-closure IP=$$ip || fail=1; done; \
+	echo; for ip in $(IPS); do echo -n "$$ip: "; grep -hs UVM_RESULT log/uvm_msim_closure_$$ip.log || echo "FAIL chưa chạy"; done; \
+	if [ $$fail = 0 ]; then echo "TẤT CẢ PASS"; else echo "CÓ IP FAIL, xem sim/log/"; exit 1; fi
+
+uvm-msim-bugs: msim-ini
+	@mkdir -p log
+	cd .. && $(MSIM_ENV) $(PY) uvm/crosscheck_uvm.py $(NB) $(IPS_LIST) --bugs 2>&1 | tee sim/log/uvm_msim_bugs.log
+	@grep -q "TẤT CẢ TRÙNG KHỚP" log/uvm_msim_bugs.log
 
 clean:
 	rm -rf out log work_* modelsim.ini transcript *.wlf ../build
