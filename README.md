@@ -65,8 +65,9 @@ SystemVerilog, coverage của UVM được đưa ngược lại cho thuật toá
 
 Đã chạy thật trên Verilator 5.054 + UVM 2020-3.1 (bản cho Verilator): trace, kết quả scoreboard và danh sách
 bin của UVM trùng với luồng Python trên 3 IP, bản đúng và 36 bản lỗi cấy; phương pháp đề xuất điều khiển UVM
-đóng 100% coverage trên cả 3 IP với đường coverage trùng hệt luồng gốc (cùng seed). Chưa chạy trên
-Questa/VCS/Xcelium. Chi tiết và lệnh chạy: `uvm/README.md`, log: `results/uvm/`.
+đóng 100% coverage trên cả 3 IP với đường coverage trùng hệt luồng gốc (cùng seed). Đã chạy lại trên
+ModelSim SE-64 2020.4 (12/12/2026, 50 test mỗi IP, bản đúng: scoreboard, bin coverage và trace trùng Python/Verilator), lệnh `cd sim && make uvm-msim-all`, hướng dẫn `uvm/CHAY_MODELSIM.md`.
+Chưa chạy trên Questa/VCS/Xcelium. Chi tiết và lệnh chạy: `uvm/README.md`, log: `results/uvm/`.
 
 ```bash
 bash uvm/setup_tools.sh ~/m19-tools && export UVM_VERILATOR=~/m19-tools/verilator-5.054/bin/verilator UVM_HOME=~/m19-tools/uvm
@@ -104,7 +105,7 @@ sau khi đọc RTL, ...) ghi trong `docs/IP_MA_NGUON_MO.md`. Môi trường UVM 
 
 ## Giới hạn (so với lộ trình 18 tháng gốc)
 - Thí nghiệm chính (20 seed × 12 cấu hình) chạy trên luồng Python + Verilator vì nhanh hơn luồng UVM khoảng 15-70 lần;
-  luồng UVM (`uvm/`) cho cùng kết quả trên các lần đã đối chiếu nhưng chưa chạy lại toàn bộ thí nghiệm, và chưa chạy trên simulator thương mại.
+  luồng UVM (`uvm/`) cho cùng kết quả trên các lần đã đối chiếu nhưng chưa chạy lại toàn bộ thí nghiệm. Trên simulator thương mại mới chạy UVM trên ModelSim SE-64 2020.4 với 50 test mỗi IP (bản đúng).
 - Coverage plan có hai bản cài đặt (Python `duts/<ip>/dut.py` và SV `uvm/<ip>_cov.svh`), được giữ khớp bằng `uvm/crosscheck_uvm.py`.
 - 3 IP tự viết nhỏ; 3 IP mã nguồn mở cũng cỡ nhỏ-vừa. Lỗi cấy thủ công (kể cả trên IP mở), không có lỗi thật từ lịch sử sửa lỗi.
 - DirectFuzz là bản tái hiện rút gọn ý tưởng (mutation mức bit/trường input, năng lượng theo khoảng cách trên đồ thị phụ thuộc), không dùng mã gốc.

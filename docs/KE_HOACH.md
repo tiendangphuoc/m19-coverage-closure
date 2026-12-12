@@ -64,7 +64,7 @@ Ngày ghi theo thời điểm commit trong repo; các mốc M0–M4 được là
 | M10 | 19–20/12 | Dự phòng; chốt và nộp bản cuối chậm nhất **20/12** |
 
 ## Cắt gọn so với đề gốc
-- UVM chạy trên Verilator 5.054 (mã nguồn mở), chưa chạy trên simulator thương mại.
+- UVM chạy chính trên Verilator 5.054 (mã nguồn mở); đã kiểm chéo trên ModelSim SE-64 2020.4 ngày 12/12 (50 test mỗi IP, bản đúng). Chưa chạy trên Questa/VCS.
 - IP tự viết, nhỏ, thay vì IP công nghiệp; lỗi cấy thủ công, không có lỗi thực.
 - B3 là bản tái hiện rút gọn ý tưởng DirectFuzz (không dùng mã gốc FIRRTL/RFUZZ).
 - Khảo sát tài liệu ở mức đủ đặt vị trí đóng góp, không survey đầy đủ.

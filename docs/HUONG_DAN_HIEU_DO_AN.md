@@ -209,7 +209,7 @@ Ba yêu cầu tối thiểu đều có trong UVM:
    không đổi bin nào (script kiểm hai bản trùng nhau). Lưu ý trung thực: mã SV viết sau thí nghiệm, nhưng bin thì không đổi.
 3. **Lỗi cấy giữ lại**: dùng đúng 36 lỗi `BUG_1..BUG_12`, chỉ để đánh giá.
 
-Chưa chạy trên Questa/VCS (simulator thương mại). **Khi bảo vệ, nói đúng như vậy.**
+Ngày 12/12 đã chạy UVM trên ModelSim SE-64 2020.4 (12/12/2026, 50 test mỗi IP, bản đúng: scoreboard, bin coverage và trace trùng Python/Verilator). Chỉ là kiểm chéo bản đúng, không phải thí nghiệm 20 seed. Chưa chạy trên Questa/VCS. **Khi bảo vệ, nói đúng như vậy.**
 
 ### 6.2 IP1: FIFO đồng bộ 32 phần tử
 
@@ -428,7 +428,7 @@ Trung thực về giới hạn là điểm cộng khi bảo vệ.
 3. **Đồ thị phụ thuộc do người viết coverage plan khai báo**, tốn công và có thể sai. (Hướng mở: tự học từ dữ liệu.)
 4. **RFUZZ/DirectFuzz là bản chuyển thể**, dùng functional coverage chứ không phải mux toggle, không dùng mã gốc.
    So với công cụ gốc có thể khác.
-5. **UVM mới chạy trên Verilator**, chưa chạy trên simulator thương mại. Thí nghiệm 20 seed chạy trên luồng Python (nhanh hơn);
+5. **UVM chạy chính trên Verilator**; trên simulator thương mại mới kiểm chéo trên ModelSim SE-64 2020.4 (50 test mỗi IP, bản đúng). Thí nghiệm 20 seed chạy trên luồng Python (nhanh hơn);
    luồng UVM chỉ được đối chiếu trên một số lần chạy (trùng kết quả), chưa chạy lại toàn bộ thí nghiệm.
 6. **20 seed** là ít cho các khác biệt nhỏ. Cần thêm seed để kết luận chắc về FIFO/UART.
 7. Đã có ba vòng đánh giá (seed 0–9, 1000–1019, 2000–2019); phương pháp được sửa sau mỗi vòng (tinh chỉnh trên seed riêng). Vẫn có nguy cơ phương pháp "hợp" với 3 IP này, và kết quả so với Uniform đổi IP giữa v2 (cache) và v3 (FIFO), nên chưa ổn định.
@@ -447,7 +447,7 @@ Có. Thư mục `uvm/` là môi trường UVM gồm sequence, driver, monitor, s
 và bandit viết bằng Python vì cần thống kê và lưu trữ test linh hoạt; Python sinh stimulus ra file, sequence UVM đọc file đó và
 coverage của UVM được trả lại cho Python. Em đã chạy trên Verilator 5.054 + UVM 2020: kết quả trùng với luồng Python trên
 3 IP và 36 bản lỗi, và phương pháp đề xuất điều khiển UVM đóng 100% coverage. Thí nghiệm 20 seed chạy trên luồng Python vì
-nhanh hơn 15–70 lần. Em chưa chạy trên Questa.
+nhanh hơn 15–70 lần. Em đã chạy lại môi trường UVM trên ModelSim SE-64 2020.4 với 50 test mỗi IP và kết quả cũng trùng; em chưa chạy trên Questa.
 
 **Q2b. Vì sao có hai bản coverage (Python và SV)? Lỡ hai bản khác nhau thì sao?**
 Bản Python cho thí nghiệm nhanh, bản SV là covergroup chuẩn của UVM. `uvm/crosscheck_uvm.py` kiểm từng test, từng bin: hai bản

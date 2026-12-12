@@ -71,8 +71,14 @@ Môi trường: Verilator **5.054** (tự biên dịch từ mã nguồn), UVM **
    Kết quả: 13/13 biến thể trùng khớp; closure đạt 100% tại 6.400 chu kỳ, trùng hệt luồng gốc.
    UART và icache mã nguồn mở chưa có nhánh UVM (chỉ chạy trên luồng Verilator + Python).
 
-**Chưa chạy:** Questa/ModelSim, VCS, Xcelium. Mã viết theo chuẩn IEEE 1800 và UVM chuẩn, nhưng chưa được thử
-trên simulator thương mại. ModelSim bản Intel/Starter thường không hỗ trợ covergroup và class ngẫu nhiên; cần Questa.
+5. **ModelSim SE-64 2020.4** (12/12/2026, máy Windows + WSL, `make uvm-msim-all`): FIFO, cache, UART, mỗi IP 50 test
+   ở bản đúng, UVM 1.2 biên dịch sẵn của bản cài. Cả 3 IP `UVM_RESULT: PASS`: scoreboard SV == Python, danh sách bin
+   SV == Python từng test, trace ModelSim == Verilator từng bit. Cần 4 chỉnh sửa không đổi chức năng: `check()` đổi
+   thành `ref_check()` (trùng `uvm_component::check()` của UVM 1.2), `vsim -nodpiexports` (bản cài không kèm gcc,
+   lỗi vsim-7019), khai báo `tsh_full` trong `uart.v` trước khi dùng, thông báo log tiếng Việt không dấu.
+   Chưa chạy trên ModelSim: các bản lỗi cấy, `fifo_oss`, vòng lặp đóng coverage qua UVM.
+
+**Chưa chạy:** Questa, VCS, Xcelium. ModelSim bản Intel/Starter không chạy được UVM.
 Thí nghiệm chính (20 seed × 12 cấu hình) vẫn chạy trên luồng Python + Verilator vì nhanh hơn nhiều;
 kết quả mục 1 và 2 cho thấy hai luồng cho cùng kết quả trên các lần đã chạy.
 

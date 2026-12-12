@@ -71,7 +71,7 @@ Vẫn lỗi thì gửi các file `sim/log/uvm_*` để xem.
 ## Đã kiểm và chưa kiểm
 
 - Mã UVM đã chạy thật trên Verilator 5.054 (xem `uvm/README.md`) và biên dịch lại được sau khi thêm `M19_NO_CG`, `M19_NO_RAND`.
-- **Chưa chạy trên ModelSim/Questa**: `run_uvm.do` mới được thử logic Tcl bằng `tclsh` với lệnh giả.
-  Script dùng thư viện UVM 1.2 biên dịch sẵn của bản cài (`<cài đặt>/uvm-1.2`, có sẵn DPI nên không cần
-  trình biên dịch C). Các giả định cần ModelSim thật xác nhận: ModelSim có hỗ trợ covergroup và randomize;
-  trace 4 trạng thái (X) của ModelSim vẫn trùng Verilator.
+- **Đã chạy trên ModelSim SE-64 2020.4** (12/12/2026, Windows + WSL): `make uvm-msim-all` cho FIFO, cache, UART,
+  mỗi IP 50 test ở bản đúng, cả 3 IP `UVM_RESULT: PASS` (scoreboard, bin coverage, trace đều trùng Python/Verilator).
+  Script dùng thư viện UVM 1.2 biên dịch sẵn của bản cài (`<cài đặt>/uvm-1.2`) và `vsim -nodpiexports`.
+- Chưa chạy trên ModelSim: bản lỗi cấy (`BUG=`), `fifo_oss`, chế độ `rand`, `nocg`/`norand`, Questa.
