@@ -156,6 +156,9 @@ UVM_RUN  := uvm_$(RUN)
 UVM_OPTS := $(BUG) $(if $(NOCG),nocg) $(if $(NORAND),norand)
 
 uvm-msim: msim-ini
+	@if [ -n "$(M19_MSIM_ROOT)" ] && command -v wslpath >/dev/null && \
+	   ! ls "$$(wslpath -u '$(M19_MSIM_ROOT)')"/tcl/tcl8.*/init.tcl >/dev/null 2>&1; then \
+	  echo "LỖI: ModelSim ở $(M19_MSIM_ROOT) thiếu thư mục tcl/ nên vsim không khởi động được (xem uvm/CHAY_MODELSIM.md)"; exit 1; fi
 	@mkdir -p out/$(UVM_RUN) log
 	$(PYTHON) tb_io.py gen $(IP) $(N) $(SEED) out/$(UVM_RUN)/stim.txt
 	rm -f out/$(UVM_RUN)/trace.txt out/$(UVM_RUN)/sb.txt out/$(UVM_RUN)/cov.txt
