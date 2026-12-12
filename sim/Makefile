@@ -162,13 +162,14 @@ uvm-msim: msim-ini
 	@mkdir -p out/$(UVM_RUN) log
 	$(PYTHON) tb_io.py gen $(IP) $(N) $(SEED) out/$(UVM_RUN)/stim.txt
 	rm -f out/$(UVM_RUN)/trace.txt out/$(UVM_RUN)/sb.txt out/$(UVM_RUN)/cov.txt
+	@echo "UVM_RESULT: FAIL ModelSim dừng giữa chừng (lỗi biên dịch/mô phỏng), xem sim/log/$(UVM_RUN)_compile.log, $(UVM_RUN)_sim.log" > log/$(UVM_RUN).log
 	$(vsim) -c -do "$(if $(UVM_SRC),set UVM_SRC $(UVM_SRC); )do ../uvm/run_uvm.do $(IP) $(UVM_OPTS)"
 	$(PYTHON) ../uvm/check_uvm_out.py $(IP) out/$(UVM_RUN) $(if $(filter 1,$(VL)),--verilator) $(if $(BUG),--bug $(BUG)) | tee log/$(UVM_RUN).log
 	@grep -q "UVM_RESULT: PASS" log/$(UVM_RUN).log
 
 uvm-msim-all:
 	@fail=0; for ip in $(IPS); do $(MAKE) --no-print-directory uvm-msim IP=$$ip || fail=1; done; \
-	echo; for ip in $(IPS); do echo -n "$$ip: "; grep -h UVM_RESULT log/uvm_$$ip.log || echo MISSING; done; \
+	echo; for ip in $(IPS); do echo -n "$$ip: "; grep -hs UVM_RESULT log/uvm_$$ip.log || echo "FAIL chưa chạy (xem sim/log/uvm_$${ip}_compile.log)"; done; \
 	if [ $$fail = 0 ]; then echo "TẤT CẢ PASS"; else echo "CÓ IP FAIL, xem sim/log/"; exit 1; fi
 
 clean:
