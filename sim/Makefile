@@ -157,7 +157,7 @@ UVM_OPTS := $(BUG) $(if $(NOCG),nocg) $(if $(NORAND),norand)
 
 uvm-msim: msim-ini
 	@if [ -n "$(M19_MSIM_ROOT)" ] && command -v wslpath >/dev/null && \
-	   ! ls -d "$$(wslpath -u '$(M19_MSIM_ROOT)')"/tcl.fs "$$(wslpath -u '$(M19_MSIM_ROOT)')"/tcl >/dev/null 2>&1; then \
+	   r="$$(wslpath -u '$(M19_MSIM_ROOT)')" && [ ! -e "$$r/tcl.fs" ] && [ ! -e "$$r/tcl" ]; then \
 	  echo "LỖI: ModelSim ở $(M19_MSIM_ROOT) thiếu tcl.fs / tcl/ nên vsim không khởi động được (xem uvm/CHAY_MODELSIM.md)"; exit 1; fi
 	@mkdir -p out/$(UVM_RUN) log
 	$(PYTHON) tb_io.py gen $(IP) $(N) $(SEED) out/$(UVM_RUN)/stim.txt
