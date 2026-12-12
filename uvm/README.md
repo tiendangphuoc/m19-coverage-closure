@@ -83,10 +83,15 @@ Môi trường: Verilator **5.054** (tự biên dịch từ mã nguồn), UVM **
    `TẤT CẢ TRÙNG KHỚP` (trace, scoreboard, bin theo tên); % covergroup ModelSim == tính từ bin Python (`uvm/cg_expect.py`):
    FIFO [100, 100, 53.1, 92.3], cache [100, 100, 92.0, 83.3], UART [97.0, 100, 100, 100]. 7 lỗi không bị kích hoạt, giống Verilator.
    Chưa chạy trên ModelSim: `fifo_oss`, phương pháp/seed khác của vòng lặp đóng coverage, thí nghiệm 20 seed.
+8. **Nhiều seed, Proposed + 5 baseline qua UVM trên Verilator 5.054** (12/12/2026, `make uvm-multiseed NS=20 JOBS=4`,
+   `uvm/run_multiseed_uvm.py`): Proposed, CRT, CRT-RandKnob, Uniform, RFUZZ, DirectFuzz × seed 2000-2019 × 3 IP = 360 lần
+   chạy, coverage lấy từ collector SV. Đường coverage trùng hệt luồng Verilator gốc cùng seed 360/360, chu kỳ tới 100% và
+   bin phủ cuối trùng `results/<ip>.json` (số liệu trong báo cáo) 360/360. Bảng ở `results/uvm_vl/SUMMARY.md`.
+   Cùng thí nghiệm trên ModelSim: `make uvm-msim-multiseed` (xem `CHAY_MODELSIM.md`), **chưa chạy**.
 
 **Chưa chạy:** Questa, VCS, Xcelium. ModelSim bản Intel/Starter không chạy được UVM.
-Thí nghiệm chính (20 seed × 12 cấu hình) vẫn chạy trên luồng Python + Verilator vì nhanh hơn nhiều;
-kết quả mục 1 và 2 cho thấy hai luồng cho cùng kết quả trên các lần đã chạy.
+Thí nghiệm chính (20 seed × 14 cấu hình) vẫn chạy trên luồng Python + Verilator vì nhanh hơn nhiều;
+kết quả mục 1, 2 và 8 cho thấy hai luồng cho cùng kết quả trên các lần đã chạy.
 
 ## Cách chạy
 
