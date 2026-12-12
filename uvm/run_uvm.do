@@ -123,7 +123,10 @@ eval vlog -work $lib -sv -timescale 1ns/1ps -L $uvmlib $defs +incdir+$UVM_SRC +i
 
 # ---------- mô phỏng ----------
 set vopt [expr {$gui ? "-voptargs=+acc" : ""}]
-eval vsim -lib $lib -L $uvmlib $vopt -onfinish stop m19_top $args -l log/${run}_sim.log
+# -nodpiexports: không dựng lớp vỏ C cho các hàm DPI export (cần gcc, ModelSim SE cho Windows không kèm gcc,
+# lỗi vsim-7019). Không có mã C nào của đồ án gọi export. Bỏ bằng "set M19_DPIEXP {}" trước lệnh do.
+if {![info exists M19_DPIEXP]} { set M19_DPIEXP -nodpiexports }
+eval vsim -lib $lib -L $uvmlib $vopt $M19_DPIEXP -onfinish stop m19_top $args -l log/${run}_sim.log
 if {$gui} { add wave -r /m19_top/* }
 run -all
 echo "Xong $run: ket qua o sim/$out (trace.txt, sb.txt, cov.txt), log o sim/log/${run}_sim.log"

@@ -63,7 +63,7 @@ Phần trăm covergroup in trong `sim/log/uvm_<ip>_sim.log`, dòng có `[COV]`.
 | Báo không hỗ trợ `class` | bản ModelSim này không chạy được UVM. Dùng `MODELSIM_DIR` trỏ tới bản SE/Questa |
 | `KHONG TIM THAY uvm_pkg.sv` | `make uvm-msim IP=fifo UVM_SRC=C:/modeltech64_2020.4/verilog_src/uvm-1.2/src` |
 | `Tcl initialization: couldn't read file ".../tcl/tcl8.6/init.tcl"` | bản cài ModelSim chưa đủ (thiếu file `tcl.fs`, `modelsim.ini`). Cài lại ModelSim |
-| `vsim-7019 Can't locate a C/C++ compiler for 'DPI Export Compilation'` | script đang tự biên dịch UVM (chế độ `uvmsrc`, hoặc không thấy `<cài đặt>/uvm-1.2`). Kiểm tra thư mục `C:\modeltech64_2020.4\uvm-1.2\win64\uvm_dpi.dll` có tồn tại |
+| `vsim-7019 Can't locate a C/C++ compiler for 'DPI Export Compilation'` | script đã thêm `-nodpiexports` cho vsim để tránh lỗi này. Nếu vẫn gặp: chạy `git pull` để lấy bản mới |
 | `vsim.exe: command not found` | kiểm lại đường dẫn `MODELSIM_DIR` (thư mục chứa `vsim.exe`) |
 
 Vẫn lỗi thì gửi các file `sim/log/uvm_*` để xem.
