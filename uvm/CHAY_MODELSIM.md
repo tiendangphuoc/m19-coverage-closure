@@ -93,6 +93,8 @@ trung bình ± độ lệch chuẩn, trung vị, bin phủ cuối, số seed tr�
 và `summary.json`. Đạt khi dòng cuối là `MULTISEED_RESULT: PASS ... trùng Verilator N/N, trùng báo cáo N/N`.
 Log: `sim/log/uvm_msim_multiseed.log`.
 
+Đã chạy (12/12/2026): `make uvm-msim-multiseed-quick` → `MULTISEED_RESULT: PASS 36 lần chạy, trùng Verilator 36/36, trùng báo cáo 36/36`, 1,35 giờ. Bản 20 seed chưa chạy trên ModelSim.
+
 ## Cách 2. Trong giao diện ModelSim (không cần WSL, Python)
 
 1. Mở ModelSim.
@@ -130,4 +132,6 @@ Vẫn lỗi thì gửi các file `sim/log/uvm_*` để xem.
   (FIFO 78 s, cache 43 s, UART 36 s).
 - **Lỗi cấy + % covergroup trên ModelSim** (12/12/2026, `make uvm-msim-bugs`): 39 biến thể, `TẤT CẢ TRÙNG KHỚP`,
   % covergroup bằng giá trị tính từ bin Python ở cả 3 IP (khoảng 7 phút).
-- Chưa chạy trên ModelSim: `fifo_oss`, chế độ `rand`, `nocg`/`norand`, Questa.
+- **Nhiều seed trên ModelSim, bản rút gọn** (12/12/2026, `make uvm-msim-multiseed-quick`): 6 phương pháp × 2 seed × 3 IP,
+  36/36 trùng Verilator và báo cáo, 1,35 giờ.
+- Chưa chạy trên ModelSim: bản 20 seed (`make uvm-msim-multiseed`), `fifo_oss`, chế độ `rand`, `nocg`/`norand`, Questa.
