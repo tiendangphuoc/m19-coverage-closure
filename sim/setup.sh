@@ -6,6 +6,9 @@
 #
 # Script chỉ dò công cụ và in trạng thái, không cài gì. Muốn cài: bash sim/install.sh
 #
+# Môi trường UVM (make uvm-msim) cần ModelSim SE/DE hoặc Questa (có class, UVM), ví dụ:
+#   MODELSIM_DIR=/mnt/c/modeltech64_2020.4/win64 source sim/setup.sh
+#
 # ModelSim/Questa được tìm theo thứ tự:
 #   1. MODELSIM_DIR = thư mục chứa vsim (Linux) hoặc vsim.exe (Windows, gọi từ WSL), nếu bạn đặt:
 #        MODELSIM_DIR=/mnt/c/intelFPGA_lite/18.1/modelsim_ase/win32aloem source sim/setup.sh
@@ -42,6 +45,7 @@ fi
 if [ -z "$_m19_bin" ]; then
   for _m19_d in /mnt/[cd]/intelFPGA*/*/modelsim_ase/win32aloem /mnt/[cd]/intelFPGA*/*/modelsim_ae/win32aloem \
                 /mnt/[cd]/altera*/*/modelsim_ase/win32aloem /mnt/[cd]/questasim*/win64 \
+                /mnt/[cd]/modeltech64_*/win64 \
                 /opt/intelFPGA*/*/modelsim_ase/bin /opt/intelFPGA*/*/questa_fse/bin "$HOME"/intelFPGA*/*/modelsim_ase/bin \
                 "$HOME"/intelFPGA*/*/questa_fse/bin /opt/questasim*/bin; do
     if [ -e "$_m19_d/vsim" ] || [ -e "$_m19_d/vsim.exe" ]; then _m19_bin="$_m19_d"; break; fi

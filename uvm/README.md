@@ -93,9 +93,14 @@ build/uvm_fifo_golden/Vm19_top +STIM=stim.txt +TRACE=trace.txt +SB=sb.txt +COV=c
 build/uvm_fifo_golden/Vm19_top +UVM_TESTNAME=m19_rand_test +NTESTS=20 +NCYC=1000
 ```
 
-Trên Questa (chưa thử, lệnh tham khảo):
+Trên ModelSim SE/DE hoặc Questa (chưa chạy thử): xem **`uvm/CHAY_MODELSIM.md`**. Tóm tắt:
 
 ```bash
-vlog -sv +define+IP_FIFO +incdir+uvm +incdir+tb duts/fifo/fifo.v uvm/m19_if.sv uvm/m19_pkg.sv uvm/m19_top.sv
-vsim -c m19_top +STIM=stim.txt +COV=cov.txt +SB=sb.txt -do "run -all; quit -f"
+MODELSIM_DIR=/mnt/c/modeltech64_2020.4/win64 source sim/setup.sh   # WSL + ModelSim cho Windows
+cd sim && make uvm-msim IP=fifo          # -> UVM_RESULT: PASS
+# hoặc trong Transcript của ModelSim, đứng ở sim/:  do ../uvm/run_uvm.do fifo rand gui
 ```
+
+`uvm/run_uvm.do` biên dịch UVM 1.2 có sẵn trong bản cài với `+define+UVM_NO_DPI`. Hai công tắc cho bản simulator
+thiếu tính năng: `+define+M19_NO_CG` bỏ covergroup (danh sách bin theo tên vẫn ghi ra `cov.txt`) và
+`+define+M19_NO_RAND` cho `m19_rand_test` sinh bằng `$urandom` thay vì `randomize()`.

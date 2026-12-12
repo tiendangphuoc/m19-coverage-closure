@@ -157,6 +157,9 @@ make uvm-check                   # UVM == luồng Python (trace, scoreboard, cov
 make uvm-closure IP=fifo         # phương pháp đề xuất điều khiển UVM
 ```
 
+Chạy môi trường UVM này trên ModelSim SE/Questa (không cần Verilator 5.054): `make uvm-msim IP=fifo`,
+hướng dẫn ở `uvm/CHAY_MODELSIM.md`.
+
 Chi tiết: `uvm/README.md`.
 
 ## Cấu trúc thư mục sim/

@@ -22,6 +22,9 @@
 #   make uvm-setup               cài Verilator 5.054 + UVM (một lần, 15-20 phút)
 #   make uvm-check               kiểm chéo môi trường UVM với luồng Python
 #   make uvm-closure IP=fifo     phương pháp đề xuất điều khiển UVM
+#   make uvm-msim IP=fifo        môi trường UVM trên ModelSim/Questa: sinh stimulus, chạy uvm/run_uvm.do,
+#                                so scoreboard/coverage/trace với Python      -> UVM_RESULT: PASS
+#   make uvm-msim-all            uvm-msim cho cả 3 IP (thêm NOCG=1 nếu ModelSim không có covergroup)
 #   make clean
 #
 # Một lần chạy "tb" đạt khi log có dòng "TB_RESULT: PASS". Log ở sim/log/, file trung gian ở sim/out/.
@@ -61,10 +64,10 @@ COMMA    := ,
 EMPTY    :=
 IPS_LIST := $(subst $(EMPTY) $(EMPTY),$(COMMA),$(strip $(IPS)))
 
-.PHONY: help check smoke full tb tb-all tb-gui stim msim-ini crosscheck closure formal uvm-setup uvm-check uvm-closure clean
+.PHONY: help check smoke full tb tb-all tb-gui stim msim-ini crosscheck closure formal uvm-setup uvm-check uvm-closure uvm-msim uvm-msim-all clean
 
 help:
-	@sed -n '2,24p' Makefile | sed 's/^# \{0,1\}//'
+	@sed -n '2,27p' Makefile | sed 's/^# \{0,1\}//'
 
 check:
 	@source ./setup.sh
@@ -142,6 +145,28 @@ uvm-check:
 uvm-closure:
 	@mkdir -p log
 	cd .. && $(PY) uvm/run_closure_uvm.py $(IP) $(METHOD) $(SEED0) $(BUDGET) 2>&1 | tee sim/log/uvm_closure_$(IP).log
+
+# ---------------- UVM trên ModelSim / Questa ----------------
+# NOCG=1: bỏ covergroup (bin theo tên vẫn chấm được); NORAND=1: test rand không gọi randomize();
+# UVM_SRC=...: thư mục chứa uvm_pkg.sv (mặc định <cài ModelSim>/verilog_src/uvm-1.2/src)
+NOCG     ?=
+NORAND   ?=
+UVM_SRC  ?= $(if $(M19_MSIM_ROOT),$(M19_MSIM_ROOT)/verilog_src/uvm-1.2/src)
+UVM_RUN  := uvm_$(RUN)
+UVM_OPTS := $(BUG) $(if $(NOCG),nocg) $(if $(NORAND),norand)
+
+uvm-msim: msim-ini
+	@mkdir -p out/$(UVM_RUN) log
+	$(PYTHON) tb_io.py gen $(IP) $(N) $(SEED) out/$(UVM_RUN)/stim.txt
+	rm -f out/$(UVM_RUN)/trace.txt out/$(UVM_RUN)/sb.txt out/$(UVM_RUN)/cov.txt
+	$(vsim) -c -do "$(if $(UVM_SRC),set UVM_SRC $(UVM_SRC); )do ../uvm/run_uvm.do $(IP) $(UVM_OPTS)"
+	$(PYTHON) ../uvm/check_uvm_out.py $(IP) out/$(UVM_RUN) $(if $(filter 1,$(VL)),--verilator) $(if $(BUG),--bug $(BUG)) | tee log/$(UVM_RUN).log
+	@grep -q "UVM_RESULT: PASS" log/$(UVM_RUN).log
+
+uvm-msim-all:
+	@fail=0; for ip in $(IPS); do $(MAKE) --no-print-directory uvm-msim IP=$$ip || fail=1; done; \
+	echo; for ip in $(IPS); do echo -n "$$ip: "; grep -h UVM_RESULT log/uvm_$$ip.log || echo MISSING; done; \
+	if [ $$fail = 0 ]; then echo "TẤT CẢ PASS"; else echo "CÓ IP FAIL, xem sim/log/"; exit 1; fi
 
 clean:
 	rm -rf out log work_* modelsim.ini transcript *.wlf ../build

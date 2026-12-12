@@ -46,7 +46,17 @@ class m19_rand_seq extends uvm_sequence #(m19_item);
       for (int c = 0; c < ncyc; c++) begin
         req = m19_item::type_id::create("req");
         start_item(req);
+`ifdef M19_NO_RAND
+        // +define+M19_NO_RAND: cùng phân bố nhưng sinh bằng $urandom, không gọi randomize()
+        // (dùng khi simulator không có license cho randomize/constraint, ví dụ Questa Starter)
 `ifdef IP_FIFO
+        req.v = rand_word(c, af, ae);
+`elsif IP_UART
+        req.v = rand_word(c, 0, 0, g);
+`else
+        req.v = rand_word(c);
+`endif
+`elsif IP_FIFO
         // push/pop/flush/clr/din/af/ae
         if (!req.randomize() with { v[2] dist {0 := 99, 1 := 1}; v[3] dist {0 := 99, 1 := 1};
                                     v[16:12] == af; v[21:17] == ae; v[31:22] == 0; })
@@ -75,4 +85,22 @@ class m19_rand_seq extends uvm_sequence #(m19_item);
       end
     end
   endtask
+`ifdef M19_NO_RAND
+  // Bản không dùng randomize() của các ràng buộc ở body(): xác suất của mỗi bit giống hệt khối "dist".
+  static function bit p(int num, int den); return $urandom_range(den - 1) < num; endfunction
+  function bit [31:0] rand_word(int c, bit [4:0] af = 0, bit [4:0] ae = 0, bit [5:0] g = 0);
+    bit [31:0] v = $urandom;
+`ifdef IP_FIFO
+    v[2] = p(1, 100); v[3] = p(1, 100); v[16:12] = af; v[21:17] = ae; v[31:22] = 0;
+`elsif IP_CACHE
+    v[0] = p(6, 10); v[1] = p(3, 10); v[18] = p(8, 10); v[19] = p(1, 301); v[20] = p(1, 301); v[31:21] = 0;
+`elsif IP_FIFO_OSS
+    v[0] = p(7, 10); v[9] = p(1, 6); v[10] = p(1, 10); v[11] = p(7, 10); v[12] = p(1, 51); v[31:13] = 0;
+`else
+    v[0] = c == 0; if (c == 0) v[6:1] = g; v[7] = p(5, 100); v[16] = p(5, 100); v[17] = 1; v[18] = p(1, 100);
+    v[31:19] = 0;
+`endif
+    return v;
+  endfunction
+`endif
 endclass

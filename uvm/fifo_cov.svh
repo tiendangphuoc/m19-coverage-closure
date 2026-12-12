@@ -7,6 +7,7 @@ class fifo_cov extends m19_cov_base;
   static string REG[4] = '{"empty", "low", "high", "full"};
 
   // số phần tử: cnt_0 .. cnt_32
+`ifndef M19_NO_CG   // +define+M19_NO_CG: bỏ covergroup (simulator không hỗ trợ / không có license); bin theo tên vẫn chạy
   covergroup cg_cnt with function sample(int cnt);
     option.per_instance = 1;
     cp_cnt: coverpoint cnt { bins k[] = {[0:32]}; }
@@ -45,10 +46,13 @@ class fifo_cov extends m19_cov_base;
     cp_ovf_udf:   coverpoint ovf_and_udf     { bins hit = {1}; }
     // full_and_empty, ovf_not_full: unreachable (formal/), không đưa vào covergroup
   endgroup
+`endif
 
   function new(string name, uvm_component parent);
     super.new(name, parent);
+`ifndef M19_NO_CG
     cg_cnt = new(); cg_op = new(); cg_cfg = new(); cg_evt = new();
+`endif
   endfunction
   function int num_plan_bins(); return 33 + 20 + 8 + 3 * 32 + 7; endfunction
 
@@ -59,7 +63,9 @@ class fifo_cov extends m19_cov_base;
     for (int c = 0; c <= n; c++) begin
       int cnt = o0[c][19:14];
       if (cnt <= D) hit_bin($sformatf("cnt_%0d", cnt));
+`ifndef M19_NO_CG
       cg_cnt.sample(cnt);
+`endif
     end
     for (int c = 0; c < n; c++) begin
       bit [31:0] v = vin[c], o = o0[c];
@@ -71,11 +77,15 @@ class fifo_cov extends m19_cov_base;
       int rg = cnt == 0 ? 0 : cnt == D ? 3 : cnt >= D / 2 ? 2 : 1;
       bit af_rise_same = c > 0 && af && !o0[c-1][10] && afc == int'(vin[c-1][16:12]);
       hit_bin({"op_", OPS[op], "@", REG[rg]});
+`ifndef M19_NO_CG
       cg_op.sample(op, rg);
+`endif
       if (af) hit_bin($sformatf("af_cfg_%0d", afc));
       if (ae && cnt > 0) hit_bin($sformatf("ae_cfg_%0d", aec));
       if (af_rise_same) hit_bin($sformatf("af_rise_cfg_%0d", afc));
+`ifndef M19_NO_CG
       cg_cfg.sample(afc, af, af_rise_same, aec, ae && cnt > 0);
+`endif
       if ((ovf || udf) && clr && !fl) hit_bin("clr_while_err");
       if ((ovf || udf) && fl) hit_bin("flush_while_err");
       if (af && ae) hit_bin("af_and_ae");
@@ -104,14 +114,20 @@ class fifo_cov extends m19_cov_base;
       if (b[12] && !a[12]) hit_bin("ovf_set");
       if (b[13] && !a[13]) hit_bin("udf_set");
     end
+`ifndef M19_NO_CG
     cg_evt.sample(h("af_rise"), h("af_fall"), h("ae_rise"), h("ae_fall"), h("ovf_set"), h("udf_set"),
                   h("clr_while_err"), h("flush_while_err"), h("af_and_ae"), h("drain_full_to_empty"),
                   h("pushpop_full_x8"), h("wrap_3x"), h("ovf_and_udf"), h("full_and_empty"), h("ovf_not_full"));
+`endif
   endfunction
 
   function string cg_report();
+`ifdef M19_NO_CG
+    return "covergroup: tắt (M19_NO_CG), chỉ có danh sách bin theo tên";
+`else
     return $sformatf("covergroup FIFO: cnt %0.1f%%, op x vùng %0.1f%%, ngưỡng %0.1f%%, sự kiện %0.1f%%",
                      cg_cnt.get_inst_coverage(), cg_op.get_inst_coverage(), cg_cfg.get_inst_coverage(),
                      cg_evt.get_inst_coverage());
+`endif
   endfunction
 endclass
