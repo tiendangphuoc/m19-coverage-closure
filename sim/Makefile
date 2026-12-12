@@ -5,7 +5,7 @@
 #   make check                   kiểm công cụ đã cài đủ chưa
 #
 #   make smoke                   kiểm nhanh cả chuỗi trên Verilator (3 IP, vài phút)  -> TB_RESULT: PASS
-#   make full                    thí nghiệm chính: 13 phương pháp x 20 seed x 3 IP -> results/local/
+#   make full                    thí nghiệm chính: 14 phương pháp x 20 seed x 3 IP -> results/local/
 #   make full NS=2 BUDGET=200000 bản rút gọn để thử (vài phút)
 #
 #   make tb IP=fifo              testbench SV (tb/tb_top.sv) trên ModelSim: sinh stimulus, compile, chạy,
@@ -40,7 +40,7 @@ NS      ?= 20
 BUDGET  ?= 600000
 SEED0   ?= 2000
 RESULTS ?= ../results/local
-METHODS ?= CRT,Uniform,RFUZZ,DirectFuzz,Proposed,Var-UCB1,Var-NearMiss,Abl-noDiff,Abl-noDeps,Abl-noBandit,Abl-noPrefix,Proposed-v2,Uniform-v3
+METHODS ?= CRT,CRT-RandKnob,Uniform,RFUZZ,DirectFuzz,Proposed,Var-UCB1,Var-NearMiss,Abl-noDiff,Abl-noDeps,Abl-noBandit,Abl-noPrefix,Proposed-v2,Uniform-v3
 
 # setup.sh đặt PYTHON, vlib/vlog/vsim; nếu chưa source thì dùng giá trị mặc định
 PYTHON ?= $(if $(wildcard ../.venv/bin/python),../.venv/bin/python,python3)
