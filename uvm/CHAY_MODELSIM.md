@@ -67,6 +67,32 @@ ModelSim in ra (làm tròn 0,1%). `make uvm-msim` và `make uvm-msim-bugs` đề
 
 Log ở `sim/log/uvm_msim_closure_<ip>.log` và `sim/log/uvm_msim_bugs.log`.
 
+## Nhiều seed, Proposed và các baseline trên ModelSim
+
+Cùng thí nghiệm như bản Verilator trong báo cáo (seed 2000-2019, ngân sách 600.000 chu kỳ), nhưng mỗi lô test chạy
+trên môi trường UVM trong ModelSim. Mặc định 6 phương pháp: Proposed, CRT, CRT-RandKnob, Uniform, RFUZZ, DirectFuzz
+(`MS_METHODS=all` để chạy cả 14 phương pháp, hoặc liệt kê `MS_METHODS=Proposed,CRT`).
+
+| Lệnh | Làm gì | Thời gian ước tính |
+|---|---|---|
+| `make uvm-msim-multiseed-quick` | 6 phương pháp × 2 seed (2000, 2001) × 3 IP = 36 lần chạy | khoảng 1-1,5 giờ |
+| `make uvm-msim-multiseed` | 6 phương pháp × 20 seed × 3 IP = 360 lần chạy | khoảng 10-15 giờ |
+| `make uvm-msim-multiseed JOBS=4` | như trên, 4 vsim chạy song song (nếu license cho phép) | khoảng 3-4 giờ |
+| `make uvm-msim-multiseed-bg JOBS=4` | như trên nhưng chạy nền, đóng terminal vẫn chạy | |
+| `make uvm-msim-multiseed-status` | số lần đã xong / còn lại, 5 dòng log cuối | |
+| `make uvm-msim-multiseed-summary` | chỉ tổng hợp lại bảng từ các lần đã xong | vài giây |
+
+Mỗi (IP, phương pháp, seed) xong là ghi ngay `results/uvm_msim/runs/<ip>/<phương pháp>_<seed>.json`. Bị ngắt
+(Ctrl+C, tắt máy) thì chạy lại **đúng lệnh cũ**: các lần đã xong được bỏ qua. Bản quick là tập con của bản 20 seed,
+nên chạy quick trước rồi chạy bản đầy đủ không mất phần đã chạy.
+
+Với mỗi lần chạy, script chạy lại cùng seed trên luồng Verilator gốc (vài giây) và so **toàn bộ** đường coverage
+(số chu kỳ và số bin phủ sau từng test), rồi so số chu kỳ tới 100% và số bin phủ cuối với `results/<ip>.json`
+(số liệu trong báo cáo). Kết quả ở `results/uvm_msim/SUMMARY.md` (bảng theo IP: số seed đạt 100%, chu kỳ tới 100%
+trung bình ± độ lệch chuẩn, trung vị, bin phủ cuối, số seed trùng Verilator, số seed trùng báo cáo, thời gian mỗi seed)
+và `summary.json`. Đạt khi dòng cuối là `MULTISEED_RESULT: PASS ... trùng Verilator N/N, trùng báo cáo N/N`.
+Log: `sim/log/uvm_msim_multiseed.log`.
+
 ## Cách 2. Trong giao diện ModelSim (không cần WSL, Python)
 
 1. Mở ModelSim.
