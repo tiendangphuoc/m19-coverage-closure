@@ -35,13 +35,13 @@ virtual class m19_sb_base extends m19_collector;
     int c = ref_check();
     if (c >= 0) begin
       nfail++;
-      `uvm_info("SB", $sformatf("test %0d: lệch mô hình tham chiếu tại chu kỳ %0d", tid, c), UVM_HIGH)
+      `uvm_info("SB", $sformatf("test %0d: lech mo hinh tham chieu tai chu ky %0d", tid, c), UVM_HIGH)
     end
     if (fd) $fdisplay(fd, "%0d %0d", tid, c);
   endfunction
   function void report_phase(uvm_phase phase);
     if (fd) $fclose(fd);
-    `uvm_info("SB", $sformatf("scoreboard: %0d/%0d test lệch mô hình tham chiếu", nfail, ntests), UVM_LOW)
+    `uvm_info("SB", $sformatf("scoreboard: %0d/%0d test lech mo hinh tham chieu", nfail, ntests), UVM_LOW)
   endfunction
 endclass
 
@@ -74,7 +74,7 @@ virtual class m19_cov_base extends m19_collector;
   endfunction
   function void report_phase(uvm_phase phase);
     if (fd) $fclose(fd);
-    `uvm_info("COV", $sformatf("coverage plan: %0d/%0d bin đã phủ sau %0d test", total_hits.num(),
+    `uvm_info("COV", $sformatf("coverage plan: %0d/%0d bin da phu sau %0d test", total_hits.num(),
               num_plan_bins(), ntests), UVM_LOW)
     `uvm_info("COV", cg_report(), UVM_LOW)
   endfunction

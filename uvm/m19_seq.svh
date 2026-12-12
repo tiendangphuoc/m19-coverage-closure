@@ -8,7 +8,7 @@ class m19_file_seq extends uvm_sequence #(m19_item);
   task body();
     int fd, nt, nc, r; bit [31:0] w;
     fd = $fopen(fname, "r");
-    if (!fd) `uvm_fatal("STIM", {"không mở được file stimulus ", fname})
+    if (!fd) `uvm_fatal("STIM", {"khong mo duoc file stimulus ", fname})
     r = $fscanf(fd, "%d", nt);
     for (int t = 0; t < nt; t++) begin
       r = $fscanf(fd, "%d", nc);
@@ -25,7 +25,7 @@ class m19_file_seq extends uvm_sequence #(m19_item);
       end
     end
     $fclose(fd);
-    `uvm_info("STIM", $sformatf("đã áp %0d test từ %s", nt, fname), UVM_LOW)
+    `uvm_info("STIM", $sformatf("da ap %0d test tu %s", nt, fname), UVM_LOW)
   endtask
 endclass
 
@@ -60,25 +60,25 @@ class m19_rand_seq extends uvm_sequence #(m19_item);
         // push/pop/flush/clr/din/af/ae
         if (!req.randomize() with { v[2] dist {0 := 99, 1 := 1}; v[3] dist {0 := 99, 1 := 1};
                                     v[16:12] == af; v[21:17] == ae; v[31:22] == 0; })
-          `uvm_error("RAND", "randomize lỗi")
+          `uvm_error("RAND", "randomize loi")
 `elsif IP_CACHE
         // req/we/addr/wdata/ack/flush/inv
         if (!req.randomize() with { v[0] dist {1 := 6, 0 := 4}; v[1] dist {1 := 3, 0 := 7};
                                     v[18] dist {1 := 8, 0 := 2}; v[19] dist {0 := 300, 1 := 1};
                                     v[20] dist {0 := 300, 1 := 1}; v[31:21] == 0; })
-          `uvm_error("RAND", "randomize lỗi")
+          `uvm_error("RAND", "randomize loi")
 `elsif IP_FIFO_OSS
         // axis_fifo (mã nguồn mở): req gửi từ, tlast ~1/6, tuser ở từ cuối ~1/10, m_tready, pause thưa
         if (!req.randomize() with { v[0] dist {1 := 7, 0 := 3}; v[9] dist {1 := 1, 0 := 5};
                                     v[10] dist {1 := 1, 0 := 9}; v[11] dist {1 := 7, 0 := 3};
                                     v[12] dist {1 := 1, 0 := 50}; v[31:13] == 0; })
-          `uvm_error("RAND", "randomize lỗi")
+          `uvm_error("RAND", "randomize loi")
 `else
         // UART: ghi cấu hình ở chu kỳ đầu; ghi TX thưa; đường RX rảnh (mức 1)
         if (!req.randomize() with { v[0] == (c == 0); c == 0 -> v[6:1] == g; v[7] dist {1 := 5, 0 := 95};
                                     v[16] dist {1 := 5, 0 := 95}; v[17] == 1; v[18] dist {0 := 99, 1 := 1};
                                     v[31:19] == 0; })
-          `uvm_error("RAND", "randomize lỗi")
+          `uvm_error("RAND", "randomize loi")
 `endif
         req.test_id = t; req.first = c == 0; req.last = c == ncyc - 1;
         finish_item(req);

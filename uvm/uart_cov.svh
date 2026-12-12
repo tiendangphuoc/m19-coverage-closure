@@ -136,9 +136,9 @@ class uart_cov extends m19_cov_base;
 
   function string cg_report();
 `ifdef M19_NO_CG
-    return "covergroup: tắt (M19_NO_CG), chỉ có danh sách bin theo tên";
+    return "covergroup: tat (M19_NO_CG), chi co danh sach bin theo ten";
 `else
-    return $sformatf("covergroup UART: khung %0.1f%%, số phần tử FIFO %0.1f%%, back-to-back %0.1f%%, sự kiện %0.1f%%",
+    return $sformatf("covergroup UART: khung %0.1f%%, so phan tu FIFO %0.1f%%, back-to-back %0.1f%%, su kien %0.1f%%",
                      cg_frame.get_inst_coverage(), cg_cnt.get_inst_coverage(), cg_b2b.get_inst_coverage(),
                      cg_evt.get_inst_coverage());
 `endif

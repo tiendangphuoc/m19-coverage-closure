@@ -50,7 +50,7 @@ Phần trăm covergroup in trong `sim/log/uvm_<ip>_sim.log`, dòng có `[COV]`.
    do ../uvm/run_uvm.do fifo rand gui
    ```
 3. ModelSim chạy test ngẫu nhiên thuần UVM (20 test × 1000 chu kỳ) và mở dạng sóng.
-   Xem Transcript: dòng `[SB] scoreboard: 0/20 test lệch mô hình tham chiếu` và các dòng `[COV]`.
+   Xem Transcript: dòng `[SB] scoreboard: 0/20 test lech mo hinh tham chieu` và các dòng `[COV]`.
 
 Đổi `fifo` thành `cache` hoặc `uart`. Bỏ chữ `rand` thì cần `stim.txt` do Python sinh (dùng Cách 1).
 

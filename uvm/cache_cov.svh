@@ -149,9 +149,9 @@ class cache_cov extends m19_cov_base;
 
   function string cg_report();
 `ifdef M19_NO_CG
-    return "covergroup: tắt (M19_NO_CG), chỉ có danh sách bin theo tên";
+    return "covergroup: tat (M19_NO_CG), chi co danh sach bin theo ten";
 `else
-    return $sformatf("covergroup cache: FSM %0.1f%%, truy cập %0.1f%%, chờ/flush/bận %0.1f%%, sự kiện %0.1f%%",
+    return $sformatf("covergroup cache: FSM %0.1f%%, truy cap %0.1f%%, cho/flush/ban %0.1f%%, su kien %0.1f%%",
                      cg_fsm.get_inst_coverage(), cg_acc.get_inst_coverage(), cg_misc.get_inst_coverage(),
                      cg_evt.get_inst_coverage());
 `endif

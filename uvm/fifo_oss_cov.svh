@@ -112,9 +112,9 @@ class fifo_oss_cov extends m19_cov_base;
   endfunction
   function string cg_report();
 `ifdef M19_NO_CG
-    return "covergroup: tắt (M19_NO_CG), chỉ có danh sách bin theo tên";
+    return "covergroup: tat (M19_NO_CG), chi co danh sach bin theo ten";
 `else
-    return $sformatf("covergroup: depth/commit %.1f%%, độ dài khung %.1f%%, xung trạng thái %.1f%%",
+    return $sformatf("covergroup: depth/commit %.1f%%, do dai khung %.1f%%, xung trang thai %.1f%%",
                      cg_depth.get_inst_coverage(), cg_flen.get_inst_coverage(), cg_status.get_inst_coverage());
 `endif
   endfunction
