@@ -5,8 +5,9 @@
 #   make check                   kiểm công cụ đã cài đủ chưa
 #
 #   make smoke                   kiểm nhanh cả chuỗi trên Verilator (3 IP, vài phút)  -> TB_RESULT: PASS
-#   make full                    thí nghiệm chính: 13 phương pháp x 20 seed x 3 IP -> results/local/
+#   make full                    thí nghiệm chính: 14 phương pháp x 20 seed x 3 IP -> results/local/
 #   make full NS=2 BUDGET=200000 bản rút gọn để thử (vài phút)
+#   make full METHODS=X APPEND=1 chỉ chạy thêm phương pháp X, giữ các phương pháp khác đã có trong results/local/
 #
 #   make tb IP=fifo              testbench SV (tb/tb_top.sv) trên ModelSim: sinh stimulus, compile, chạy,
 #                                chấm trace bằng scoreboard + coverage                -> TB_RESULT: PASS
@@ -40,7 +41,8 @@ NS      ?= 20
 BUDGET  ?= 600000
 SEED0   ?= 2000
 RESULTS ?= ../results/local
-METHODS ?= CRT,Uniform,RFUZZ,DirectFuzz,Proposed,Var-UCB1,Var-NearMiss,Abl-noDiff,Abl-noDeps,Abl-noBandit,Abl-noPrefix,Proposed-v2,Uniform-v3
+APPEND  ?=
+METHODS ?= CRT,CRT-RandKnob,Uniform,RFUZZ,DirectFuzz,Proposed,Var-UCB1,Var-NearMiss,Abl-noDiff,Abl-noDeps,Abl-noBandit,Abl-noPrefix,Proposed-v2,Uniform-v3
 
 # setup.sh đặt PYTHON, vlib/vlog/vsim; nếu chưa source thì dùng giá trị mặc định
 PYTHON ?= $(if $(wildcard ../.venv/bin/python),../.venv/bin/python,python3)
@@ -76,7 +78,7 @@ smoke:
 full:
 	@mkdir -p log $(RESULTS)
 	@echo "Kết quả ghi vào $(RESULTS) (không ghi đè results/ đã nộp). Log: sim/log/full.log"
-	M19_RESULTS=$(abspath $(RESULTS)) METHODS=$(METHODS) $(PYTHON) ../core/exp_full.py $(NS) $(BUDGET) "$(IPS_LIST)" $(SEED0) 2>&1 | tee log/full.log
+	M19_RESULTS=$(abspath $(RESULTS)) METHODS=$(METHODS) APPEND=$(APPEND) $(PYTHON) ../core/exp_full.py $(NS) $(BUDGET) "$(IPS_LIST)" $(SEED0) 2>&1 | tee log/full.log
 	M19_RESULTS=$(abspath $(RESULTS)) $(PYTHON) ../core/summarize.py
 	M19_RESULTS=$(abspath $(RESULTS)) $(PYTHON) ../core/plots.py | tee $(RESULTS)/plots.log
 	@echo "Xong: $(RESULTS)/SUMMARY.md, STATS.md, coverage_curves.png"

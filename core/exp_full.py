@@ -35,9 +35,18 @@ for ip in IPS:
                   f"{time.time() - t0:.0f}s", flush=True)
         prev = os.path.join(OUT, f"{ip}.json")
         if os.environ.get("APPEND") and os.path.exists(prev):
-            old = json.load(open(prev))["runs"]
-            res_all = [r for r in old if r["method"] not in METHODS] + res
+            pd = json.load(open(prev))
+            if pd.get("budget") != BUDGET:
+                print(f"CẢNH BÁO: {prev} có ngân sách {pd.get('budget')} khác {BUDGET}; vẫn ghép nhưng so sánh sẽ không công bằng", flush=True)
+            res_all = [r for r in pd["runs"] if r["method"] not in METHODS] + res
         else:
             res_all = res
+            # không có APPEND: các phương pháp khác trong file cũ sẽ mất -> sao lưu file cũ một lần trước khi ghi đè
+            if m == METHODS[0] and os.path.exists(prev):
+                lost = sorted({r["method"] for r in json.load(open(prev))["runs"]} - set(METHODS))
+                if lost:
+                    os.replace(prev, prev + ".bak")
+                    print(f"CẢNH BÁO: {prev} có {len(lost)} phương pháp không nằm trong METHODS ({', '.join(lost)}); "
+                          f"đã sao lưu sang {prev}.bak. Dùng APPEND=1 để ghép thay vì ghi đè.", flush=True)
         json.dump(dict(ip=ip, budget=BUDGET, bins=len(dut.BINS), unreachable=sorted(dut.UNREACHABLE),
                        bug_class=dut.BUG_CLASS, runs=res_all), open(os.path.join(OUT, f"{ip}.json"), "w"))
