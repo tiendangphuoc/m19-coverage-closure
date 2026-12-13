@@ -103,3 +103,16 @@ Mann–Whitney U hai phía; A12 = P(Đề xuất nhanh hơn); p_Holm hiệu ch�
 | crt | CACHE_OSS | CRT-RandKnob | 0.877 | 1 | 0.49 |
 | crt | CACHE_OSS | CRT | 4.67e-19 | 4.67e-18 | 0.98 |
 | uniform_v2 | CACHE_OSS | Uniform | 0.997 | 1 | 0.50 |
+
+## Bổ sung sau khi chấm thử (không chốt trước): Bỏ độ khó so với Uniform v3 (chỉ khác bandit toán tử)
+
+A12 = P(Bỏ độ khó nhanh hơn); Holm trên 6 IP.
+
+| IP | p | p_Holm | A12 |
+|---|---|---|---|
+| FIFO | 0.00171 | 0.0102 | 0.68 |
+| CACHE | 0.262 | 0.77 | 0.57 |
+| UART | 0.00335 | 0.0168 | 0.67 |
+| UART_OSS | 0.0317 | 0.127 | 0.62 |
+| FIFO_OSS | 0.257 | 0.77 | 0.57 |
+| CACHE_OSS | 0.901 | 0.901 | 0.49 |
