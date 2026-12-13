@@ -555,12 +555,6 @@ const cover = [
   ...Array(3).fill(new Paragraph({ children: [] })),
   C("TP. HỒ CHÍ MINH, THÁNG 12 NĂM 2026", { run: { bold: true } }),
 ];
-const taskPage = [
-  new Paragraph({ children: [] }),
-  C("PHIẾU NHIỆM VỤ ĐỒ ÁN", { run: { bold: true, size: 28 } }),
-  new Paragraph({ children: [] }),
-  C("(Trang dành cho phiếu nhiệm vụ đồ án có chữ ký của GVHD. Thay trang này bằng bản scan phiếu nhiệm vụ trước khi nộp.)", { run: { italics: true } }),
-];
 const pre = [
   new Paragraph({ style: "PreTitle", children: [new TextRun("TÓM TẮT ĐỒ ÁN")] }),
   P("Đóng functional coverage là một trong những công việc tốn kém nhất của kiểm chứng thiết kế, vì phần đuôi gồm các bin khó cần những tổ hợp cấu hình và trạng thái hiếm. Đồ án nghiên cứu câu hỏi của đề tài M19: chọn mục tiêu và thay đổi ràng buộc stimulus theo các bin còn thiếu có rút ngắn thời gian đóng coverage hay không."),
@@ -607,7 +601,6 @@ const doc = new Document({
   ] },
   sections: [
     { properties: { ...pageProps }, children: cover },
-    { properties: { ...pageProps, type: SectionType.NEXT_PAGE }, children: taskPage },
     { properties: { ...pageProps, type: SectionType.NEXT_PAGE, page: { ...pageProps.page, pageNumbers: { start: 1, formatType: NumberFormat.LOWER_ROMAN } } },
       footers: { default: footer }, children: pre },
     { properties: { ...pageProps, type: SectionType.NEXT_PAGE, page: { ...pageProps.page, pageNumbers: { start: 1, formatType: NumberFormat.DECIMAL } } },
