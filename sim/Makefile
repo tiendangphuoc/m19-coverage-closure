@@ -29,7 +29,7 @@
 #   make uvm-msim-closure-all    như trên cho cả 3 IP
 #   make uvm-msim-bugs           UVM trên ModelSim với bản đúng + 12 lỗi cấy mỗi IP, so với Python/Verilator
 #   make uvm-msim-multiseed-quick  Proposed + 5 baseline x 2 seed x 3 IP trên UVM/ModelSim (~1-1,5 giờ)
-#   make uvm-msim-multiseed      như trên với 20 seed (2000-2019, như báo cáo; ~10-15 giờ, JOBS=4 để chạy song song)
+#   make uvm-msim-multiseed      như trên với 20 seed (2000-2019, như báo cáo; ~26 giờ 1 luồng, JOBS=4 để chạy song song)
 #   make uvm-msim-multiseed-bg   như trên nhưng chạy nền (tắt terminal vẫn chạy); -status xem tiến độ
 #                                bị ngắt thì chạy lại cùng lệnh: các seed đã xong được giữ, chạy tiếp phần còn lại
 #   make clean

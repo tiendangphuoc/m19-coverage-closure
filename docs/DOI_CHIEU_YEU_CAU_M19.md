@@ -27,7 +27,7 @@ Ký hiệu: ✅ đạt · ⚠️ đạt một phần · ❌ chưa làm
 Phạm vi đã được thu gọn: IP nhỏ nên mỗi lần mô phỏng chỉ mất vài ms, toàn bộ pipeline chạy tự động. Phần tốn thời gian thật sự còn lại là bạn kiểm tra, hiểu và chạy lại.
 
 ## Nên làm thêm trước 20/12
-1. Dán phiếu nhiệm vụ có chữ ký vào trang 2 của báo cáo (trang đã chừa sẵn). Bìa (họ tên, MSSV, GVHD) đã điền và trang lời cảm ơn đã bỏ ngày 10/12.
+1. Đã xong: bìa (họ tên, MSSV, GVHD) đã điền; trang lời cảm ơn và trang phiếu nhiệm vụ đã bỏ (khoa không yêu cầu).
 2. ~~Chạy `uvm/` trên ModelSim~~: đã chạy 12/12 trên ModelSim SE-64 2020.4 (`make uvm-msim-all`, 3 IP PASS). Còn có thể chạy thêm `make tb-all` (testbench SV thường) và các bản lỗi cấy (`make uvm-msim IP=.. BUG=BUG_n`).
 3. Hỏi GVHD: chạy UVM trên Verilator (mã nguồn mở) có đủ không.
 4. Chuẩn bị trả lời khi bảo vệ: vì sao kết quả âm (độ khó/phụ thuộc không giúp) vẫn là đóng góp; vì sao CRT knob ngẫu nhiên là baseline đúng; vì sao phải chốt trước vòng 50 seed.
