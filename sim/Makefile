@@ -28,6 +28,10 @@
 #   make uvm-msim-closure IP=uart  phương pháp đề xuất đóng coverage với UVM trên ModelSim, so với Verilator
 #   make uvm-msim-closure-all    như trên cho cả 3 IP
 #   make uvm-msim-bugs           UVM trên ModelSim với bản đúng + 12 lỗi cấy mỗi IP, so với Python/Verilator
+#   make uvm-msim-multiseed-quick  Proposed + 5 baseline x 2 seed x 3 IP trên UVM/ModelSim (~1-1,5 giờ)
+#   make uvm-msim-multiseed      như trên với 20 seed (2000-2019, như báo cáo; ~10-15 giờ, JOBS=4 để chạy song song)
+#   make uvm-msim-multiseed-bg   như trên nhưng chạy nền (tắt terminal vẫn chạy); -status xem tiến độ
+#                                bị ngắt thì chạy lại cùng lệnh: các seed đã xong được giữ, chạy tiếp phần còn lại
 #   make clean
 #
 # Một lần chạy "tb" đạt khi log có dòng "TB_RESULT: PASS". Log ở sim/log/, file trung gian ở sim/out/.
@@ -67,10 +71,10 @@ COMMA    := ,
 EMPTY    :=
 IPS_LIST := $(subst $(EMPTY) $(EMPTY),$(COMMA),$(strip $(IPS)))
 
-.PHONY: help check smoke full tb tb-all tb-gui stim msim-ini crosscheck closure formal uvm-setup uvm-check uvm-closure uvm-msim uvm-msim-all uvm-msim-closure uvm-msim-closure-all uvm-msim-bugs clean
+.PHONY: help check smoke full tb tb-all tb-gui stim msim-ini crosscheck closure formal uvm-setup uvm-check uvm-closure uvm-msim uvm-msim-all uvm-msim-closure uvm-msim-closure-all uvm-msim-bugs uvm-msim-multiseed uvm-msim-multiseed-quick uvm-msim-multiseed-bg uvm-msim-multiseed-status uvm-msim-multiseed-summary uvm-multiseed clean
 
 help:
-	@sed -n '2,30p' Makefile | sed 's/^# \{0,1\}//'
+	@sed -n '2,34p' Makefile | sed 's/^# \{0,1\}//'
 
 check:
 	@source ./setup.sh
@@ -193,6 +197,42 @@ uvm-msim-bugs: msim-ini
 	@mkdir -p log
 	cd .. && $(MSIM_ENV) $(PY) uvm/crosscheck_uvm.py $(NB) $(IPS_LIST) --bugs 2>&1 | tee sim/log/uvm_msim_bugs.log
 	@grep -q "TẤT CẢ TRÙNG KHỚP" log/uvm_msim_bugs.log
+
+# Nhiều seed, nhiều phương pháp trên UVM/ModelSim (uvm/run_multiseed_uvm.py). Mỗi (IP, phương pháp, seed) ghi
+# một file trong $(MS_OUT)/runs/ ngay khi xong; chạy lại cùng lệnh sẽ bỏ qua phần đã xong (tiếp tục khi bị ngắt).
+# Bản quick dùng seed 2000-2001, là tập con của bản 20 seed nên chạy bản đầy đủ sau đó không phải chạy lại.
+MS_METHODS ?= baselines
+MS_OUT     ?= ../results/uvm_msim
+JOBS       ?= 1
+MS_ARGS     = --ips $(IPS_LIST) --methods $(MS_METHODS) --seed0 $(SEED0) --budget $(BUDGET) --out $(abspath $(MS_OUT)) --jobs $(JOBS)
+MS_LOG     := log/uvm_msim_multiseed.log
+
+uvm-msim-multiseed: msim-ini
+	@mkdir -p log
+	cd .. && $(MSIM_ENV) $(PY) uvm/run_multiseed_uvm.py $(MS_ARGS) --ns $(NS) 2>&1 | tee -a sim/$(MS_LOG)
+	@tail -1 $(MS_LOG) | grep -q "MULTISEED_RESULT: PASS"
+
+uvm-msim-multiseed-quick:
+	@$(MAKE) --no-print-directory uvm-msim-multiseed NS=2
+
+uvm-msim-multiseed-bg: msim-ini
+	@mkdir -p log
+	@cd .. && $(MSIM_ENV) nohup $(PY) uvm/run_multiseed_uvm.py $(MS_ARGS) --ns $(NS) >> sim/$(MS_LOG) 2>&1 < /dev/null & \
+	  echo "Đang chạy nền (PID $$!), log: sim/$(MS_LOG)"; \
+	  echo "Xem tiến độ: make uvm-msim-multiseed-status NS=$(NS)    Dừng: kill $$!  (chạy lại cùng lệnh để tiếp tục)"
+
+uvm-msim-multiseed-status:
+	@cd .. && UVM_SIM=modelsim $(PY) uvm/run_multiseed_uvm.py $(MS_ARGS) --ns $(NS) --plan
+	@echo "--- 5 dòng cuối của sim/$(MS_LOG):"; tail -5 $(MS_LOG) 2>/dev/null || true
+	@pgrep -af run_multiseed_uvm.py >/dev/null && echo "(đang chạy)" || echo "(không có tiến trình nào đang chạy)"
+
+uvm-msim-multiseed-summary:
+	cd .. && UVM_SIM=modelsim $(PY) uvm/run_multiseed_uvm.py $(MS_ARGS) --ns $(NS) --summary
+
+# cùng thí nghiệm với UVM trên Verilator 5.054 (make uvm-setup), kết quả ở results/uvm_vl
+uvm-multiseed:
+	@mkdir -p log
+	cd .. && $(PY) uvm/run_multiseed_uvm.py $(subst $(abspath $(MS_OUT)),$(abspath ../results/uvm_vl),$(MS_ARGS)) --ns $(NS) 2>&1 | tee sim/log/uvm_vl_multiseed.log
 
 clean:
 	rm -rf out log work_* modelsim.ini transcript *.wlf ../build

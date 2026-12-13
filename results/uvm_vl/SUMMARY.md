@@ -1,0 +1,42 @@
+# Thí nghiệm nhiều seed với UVM làm simulator (uvm-verilator)
+
+Seed 2000..2019, ngân sách 600,000 chu kỳ. Mỗi lô 20 test là một lần chạy UVM; coverage lấy từ coverage collector SV. Cột "== Verilator": số seed mà TOÀN BỘ đường coverage (chu kỳ, số bin phủ sau từng test) trùng hệt luồng Verilator gốc cùng seed. Cột "== báo cáo": số seed có số chu kỳ tới 100% và số bin phủ cuối trùng results/<ip>.json. Chu kỳ tới 100%: trung bình ± độ lệch chuẩn trên các seed đạt 100%.
+
+
+### FIFO
+
+| Phương pháp | Seed đã chạy | Đạt 100% | Chu kỳ tới 100% (TB ± ĐLC) | Trung vị | Bin phủ cuối (TB ± ĐLC) | == Verilator | == báo cáo | Thời gian/seed (s, TB) |
+|---|---|---|---|---|---|---|---|---|
+| Proposed | 20/20 | 17/20 | 383k ± 112k | 371k | 160.8 ± 0.4 / 161 | 20/20 | 20/20 | 15 |
+| CRT | 20/20 | 0/20 | không đạt | không đạt | 150.4 ± 3.6 / 161 | 20/20 | 20/20 | 21 |
+| CRT-RandKnob | 20/20 | 14/20 | 441k ± 104k | 433k | 160.7 ± 0.6 / 161 | 20/20 | 20/20 | 17 |
+| Uniform | 20/20 | 8/20 | 439k ± 74k | 430k | 159.8 ± 1.6 / 161 | 20/20 | 20/20 | 19 |
+| RFUZZ | 20/20 | 0/20 | không đạt | không đạt | 133.7 ± 3.7 / 161 | 20/20 | 20/20 | 21 |
+| DirectFuzz | 20/20 | 0/20 | không đạt | không đạt | 136.2 ± 3.3 / 161 | 20/20 | 20/20 | 21 |
+
+### CACHE
+
+| Phương pháp | Seed đã chạy | Đạt 100% | Chu kỳ tới 100% (TB ± ĐLC) | Trung vị | Bin phủ cuối (TB ± ĐLC) | == Verilator | == báo cáo | Thời gian/seed (s, TB) |
+|---|---|---|---|---|---|---|---|---|
+| Proposed | 20/20 | 18/20 | 152k ± 69k | 154k | 63.9 ± 0.3 / 64 | 20/20 | 20/20 | 7 |
+| CRT | 20/20 | 0/20 | không đạt | không đạt | 59.9 ± 0.7 / 64 | 20/20 | 20/20 | 21 |
+| CRT-RandKnob | 20/20 | 11/20 | 260k ± 159k | 263k | 63.5 ± 0.5 / 64 | 20/20 | 20/20 | 15 |
+| Uniform | 20/20 | 18/20 | 277k ± 200k | 220k | 63.9 ± 0.5 / 64 | 20/20 | 20/20 | 11 |
+| RFUZZ | 20/20 | 0/20 | không đạt | không đạt | 60.0 ± 0.8 / 64 | 20/20 | 20/20 | 20 |
+| DirectFuzz | 20/20 | 0/20 | không đạt | không đạt | 60.4 ± 0.7 / 64 | 20/20 | 20/20 | 21 |
+
+### UART
+
+| Phương pháp | Seed đã chạy | Đạt 100% | Chu kỳ tới 100% (TB ± ĐLC) | Trung vị | Bin phủ cuối (TB ± ĐLC) | == Verilator | == báo cáo | Thời gian/seed (s, TB) |
+|---|---|---|---|---|---|---|---|---|
+| Proposed | 20/20 | 20/20 | 271k ± 96k | 270k | 63.0 ± 0.0 / 63 | 20/20 | 20/20 | 10 |
+| CRT | 20/20 | 0/20 | không đạt | không đạt | 60.0 ± 0.0 / 63 | 20/20 | 20/20 | 20 |
+| CRT-RandKnob | 20/20 | 20/20 | 223k ± 96k | 212k | 63.0 ± 0.0 / 63 | 20/20 | 20/20 | 8 |
+| Uniform | 20/20 | 18/20 | 307k ± 100k | 277k | 62.9 ± 0.5 / 63 | 20/20 | 20/20 | 12 |
+| RFUZZ | 20/20 | 0/20 | không đạt | không đạt | 58.6 ± 2.3 / 63 | 20/20 | 20/20 | 20 |
+| DirectFuzz | 20/20 | 0/20 | không đạt | không đạt | 59.0 ± 2.3 / 63 | 20/20 | 20/20 | 21 |
+
+**Tổng: 360 lần chạy; đường coverage trùng Verilator 360/360; chu kỳ tới 100% + bin cuối trùng báo cáo 360/360.**
+
+
+Tổng thời gian mô phỏng UVM: 1.67 giờ.
