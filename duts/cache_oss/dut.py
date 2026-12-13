@@ -69,9 +69,9 @@ for k in range(2, 5): DEPS[f"os_{k}"] = [f"os_{k-1}"]
 for k in range(8): DEPS[f"alloc_idx_{k}"] = ["alloc_way0"]
 
 # Hai bin dưới là các bảo đảm trong mục "Detailed behaviour" của tài liệu (busy_o = 1 khi còn yêu cầu bus;
-# valid_o giữ tới khi bắt tay hoặc branch). CHƯA chứng minh bằng formal trong đồ án: yosys 0.33 không đọc được
-# SystemVerilog của Ibex (cần sv2v). Bằng chứng: đặc tả + scoreboard kiểm tra như assertion trên mọi lần mô phỏng
-# + 0 lần chạm trong toàn bộ thí nghiệm. Xem docs/IP_MA_NGUON_MO.md.
+# valid_o giữ tới khi bắt tay hoặc branch). CHƯA chứng minh không giới hạn: formal/cache_oss.sh (sv2v + PDR) không hội tụ,
+# chỉ loại được phản ví dụ dài tới 100 / 11 chu kỳ, với giả thiết branch_i ở chu kỳ đầu sau reset. Bằng chứng khác: đặc tả
+# + scoreboard kiểm tra như assertion trên mọi lần mô phỏng + 0 lần chạm trong toàn bộ thí nghiệm. Xem docs/IP_MA_NGUON_MO.md.
 UNREACHABLE = {"busy_low_outstanding", "valid_drop"}
 
 

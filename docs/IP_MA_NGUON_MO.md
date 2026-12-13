@@ -72,13 +72,14 @@ Mỗi IP được cấu hình qua một wrapper (file `*_top.v` hoặc `*_top.sv
    - Mọi tinh chỉnh đều áp dụng chung cho tất cả phương pháp.
 5. **Commit `018e6cb` ghi "61 bin" là gõ nhầm.** Plan thật có 60 bin. Có thể kiểm bằng
    `len(BINS)` trong `duts/fifo_oss/dut.py`.
-6. **cache_oss chưa có chứng minh formal.**
+6. **cache_oss chưa có chứng minh formal không giới hạn.**
    - Hai bin `busy_low_outstanding` và `valid_drop` được coi là unreachable vì đặc tả Ibex bảo đảm như vậy.
-   - Yosys 0.33 không đọc được SystemVerilog của Ibex.
-   - Môi trường làm việc không được tải sv2v.
-   - Thư mục `formal/icache` của Ibex có SVA, nhưng README của chính nó nói chưa chạy được.
-   - Kết quả: hai bin này được ghi "theo đặc tả, chưa chứng minh". Nếu có máy cài sv2v thì nên tự chạy lại
-     (xem mục 6).
+   - Cập nhật 14/12/2026: đã chuyển RTL gốc sang Verilog bằng sv2v 0.0.13 và viết `formal/cache_oss_unreach.sv`
+     (môi trường rộng hơn wrapper: input, dữ liệu RAM và bus tự do; FF không reset khởi tạo tùy ý), chạy `formal/cache_oss.sh`.
+   - Không có giả thiết về lõi: BMC tìm được phản ví dụ 4 chu kỳ cho `valid_drop` (req khi chưa từng branch sau reset).
+     Cần giả thiết "chu kỳ đầu sau reset có branch_i", cũng là ràng buộc br[0] = 1 của bộ sinh.
+   - Có giả thiết: PDR của ABC không hội tụ trong 40 phút mỗi tính chất. Đã loại mọi phản ví dụ dài tới 100 chu kỳ
+     (`busy_low_outstanding`) và 11 chu kỳ (`valid_drop`). Đây là kết quả giới hạn độ sâu, không phải chứng minh đầy đủ.
 7. **Có diễn giải đặc tả.** Có những chỗ tài liệu không nói rõ, ví dụ:
    - UART đọc và nhận cùng chu kỳ;
    - Ibex không so `rdata` khi `err=1`.
@@ -154,11 +155,8 @@ python core/exp_full.py 20 600000 fifo_oss,cache_oss 3000
 python core/summarize.py && python core/plots.py
 ```
 
-Muốn chứng minh hai bin của cache_oss trên máy có sv2v:
-
-1. Dùng `sv2v` chuyển các file trong `duts/cache_oss/srcs.txt` sang Verilog.
-2. Thêm assert cho hai bin vào wrapper.
-3. Chạy với `formal/pdr.sh`.
+Hai bin của cache_oss: `SV2V=<đường dẫn sv2v> bash formal/cache_oss.sh [giây mỗi tính chất]` (sv2v + yosys + PDR của ABC).
+Hiện PDR chưa hội tụ; muốn chứng minh đầy đủ cần thêm bất biến phụ trợ về bộ đệm nạp của icache.
 
 ## 8. Cập nhật sau chấm thử: baseline CRT knob ngẫu nhiên và vòng xác nhận 50 seed
 

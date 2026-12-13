@@ -89,7 +89,7 @@
 | Uniform-v3 | 20/20 | 5k | 8k | 0.0 | 10.3 | 1.8 | 14k |
 | CRT-RandKnob | 20/20 | 4k | 7k | 0.0 | 10.4 | 1.8 | 13k |
 
-### CACHE_OSS (45 bin, 2 unreachable theo đặc tả, chưa chứng minh formal; ngân sách 600,000 chu kỳ)
+### CACHE_OSS (45 bin, 2 unreachable theo đặc tả, formal chỉ giới hạn độ sâu; ngân sách 600,000 chu kỳ)
 
 | Phương pháp | Đạt 100% (seed) | Chu kỳ tới 95% (trung vị) | Chu kỳ tới 100% (trung vị) | Bin còn thiếu (TB) | Lỗi bắt được /12 | Lỗi sâu /3 | Chu kỳ tới lỗi sâu (trung vị) |
 |---|---|---|---|---|---|---|---|

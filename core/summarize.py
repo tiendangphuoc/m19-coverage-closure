@@ -8,7 +8,7 @@ for ip in ["fifo", "cache", "uart", "uart_oss", "fifo_oss", "cache_oss"]:
     if not os.path.exists(p): continue
     d = json.load(open(p)); runs = d["runs"]
     deep = [k for k, v in d["bug_class"].items() if "sâu" in v]
-    proof = "theo đặc tả, chưa chứng minh formal" if ip == "cache_oss" else "đã chứng minh"
+    proof = "theo đặc tả, formal chỉ giới hạn độ sâu" if ip == "cache_oss" else "đã chứng minh"
     lines += [f"\n### {ip.upper()} ({d['bins']} bin, {len(d['unreachable'])} unreachable {proof}; ngân sách {d['budget']:,} chu kỳ)\n",
               "| Phương pháp | Đạt 100% (seed) | Chu kỳ tới 95% (trung vị) | Chu kỳ tới 100% (trung vị) | Bin còn thiếu (TB) | Lỗi bắt được /" + str(len(d['bug_class'])) + " | Lỗi sâu /" + str(len(deep)) + " | Chu kỳ tới lỗi sâu (trung vị) |",
               "|---|---|---|---|---|---|---|---|"]
