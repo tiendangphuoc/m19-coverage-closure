@@ -17,7 +17,7 @@ module tb_top;
   `include "io_uart.svh"
 `endif
   integer fi, fo, nt, nc, t, c, r;
-  reg [1023:0] stim_f, trace_f;
+  reg [1023:0] stim_f, trace_f, vcd_f;
   task tick; begin #5 clk = 1; #5 clk = 0; end endtask
   task dump; begin
     #1;
@@ -28,6 +28,8 @@ module tb_top;
   initial begin
     if (!$value$plusargs("STIM=%s", stim_f)) stim_f = "stim.txt";
     if (!$value$plusargs("TRACE=%s", trace_f)) trace_f = "trace.txt";
+    // +VCD=<file>: ghi waveform dạng VCD (make wave); không ảnh hưởng trace
+    if ($value$plusargs("VCD=%s", vcd_f)) begin $dumpfile(vcd_f); $dumpvars(0, tb_top); end
     fi = $fopen(stim_f, "r"); fo = $fopen(trace_f, "w");
     r = $fscanf(fi, "%d\n", nt);
     for (t = 0; t < nt; t = t + 1) begin

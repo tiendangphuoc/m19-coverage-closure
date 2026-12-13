@@ -1,6 +1,7 @@
 """Phần Python của flow testbench SV (make tb): sinh stimulus và chấm trace.
 
   python sim/tb_io.py gen   <ip> <số test> <seed> <stim.txt>
+  python sim/tb_io.py wave  <ip> <seed> <stim.txt>        1 test ngắn cho make wave (knob chọn để thấy trạng thái góc)
   python sim/tb_io.py check <ip> <stim.txt> <trace.txt> [--verilator] [--bug BUG_n]
 
 check chạy scoreboard (mô hình tham chiếu) và coverage plan của duts/<ip>/dut.py trên trace do
@@ -31,6 +32,24 @@ def gen(ip, n, seed, out):
         tests.append(dut.gen(k, rng))
     sim.write_stim_txt(out, tests)
     print(f"{ip}: {n} test, {sum(len(t) for t in tests)} chu kỳ -> {out}")
+
+
+# Knob của test waveform: FIFO nạp nhanh hơn xả theo pha (thấy full, almost_full, overflow); UART phát/thu khung ở baud
+# nhanh nhất; cache truy cập vùng nhỏ, bộ nhớ chậm (thấy miss, ghi về line dirty, refill).
+WAVE_KNOBS = {
+    "fifo": dict(p_push=0.9, p_pop=0.3, p_flush=0.0, p_clr=0.01, cfg="high", burst=1, len=400),
+    "uart": dict(cfg_mode="once", div=0, par=1, fmt="s1b8", p_tx=0.05, rx_mode="frames", p_err=0.1, p_rd=0.05,
+                 p_clr=0.0, len=500),
+}
+
+
+def wave(ip, seed, out):
+    dut = importlib.import_module(f"duts.{ip}.dut")
+    rng = np.random.default_rng(seed)
+    k = dict(dut.DEFAULT); k.update(WAVE_KNOBS.get(ip, {}))
+    t = dut.gen(k, rng)
+    sim.write_stim_txt(out, [t])
+    print(f"{ip}: 1 test waveform, {len(t)} chu kỳ, knob {k} -> {out}")
 
 
 def check(ip, stim, trace, verilator=False, bug=None):
@@ -66,6 +85,8 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if a and a[0] == "gen" and len(a) == 5:
         gen(a[1], int(a[2]), int(a[3]), a[4])
+    elif a and a[0] == "wave" and len(a) == 4:
+        wave(a[1], int(a[2]), a[3])
     elif a and a[0] == "check" and len(a) >= 4:
         bug = a[a.index("--bug") + 1] if "--bug" in a and a[a.index("--bug") + 1] else None
         sys.exit(check(a[1], a[2], a[3], "--verilator" in a, bug))
