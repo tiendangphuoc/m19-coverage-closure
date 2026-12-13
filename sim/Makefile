@@ -221,10 +221,24 @@ uvm-msim-multiseed-bg: msim-ini
 	  echo "Đang chạy nền (PID $$!), log: sim/$(MS_LOG)"; \
 	  echo "Xem tiến độ: make uvm-msim-multiseed-status NS=$(NS)    Dừng: kill $$!  (chạy lại cùng lệnh để tiếp tục)"
 
+# Trạng thái: "đang chạy" chỉ khi có tiến trình python run_multiseed_uvm.py (bỏ qua --plan/--summary) ghi vào
+# đúng $(MS_OUT). Không dùng "pgrep -f" vì nó khớp cả dòng lệnh /bin/sh của chính recipe này (lỗi cũ: luôn báo
+# "đang chạy"). "đã xong" khi --plan báo còn 0 và dòng cuối log là MULTISEED_RESULT.
 uvm-msim-multiseed-status:
-	@cd .. && UVM_SIM=modelsim $(PY) uvm/run_multiseed_uvm.py $(MS_ARGS) --ns $(NS) --plan
-	@echo "--- 5 dòng cuối của sim/$(MS_LOG):"; tail -5 $(MS_LOG) 2>/dev/null || true
-	@pgrep -af run_multiseed_uvm.py >/dev/null && echo "(đang chạy)" || echo "(không có tiến trình nào đang chạy)"
+	@plan=$$(cd .. && UVM_SIM=modelsim $(PY) uvm/run_multiseed_uvm.py $(MS_ARGS) --ns $(NS) --plan); echo "$$plan"; \
+	echo "--- 5 dòng cuối của sim/$(MS_LOG):"; tail -5 $(MS_LOG) 2>/dev/null || true; \
+	last=$$(tail -1 $(MS_LOG) 2>/dev/null); \
+	pids=$$(pgrep -a python 2>/dev/null | grep -F 'run_multiseed_uvm.py' | grep -F -e '--out $(abspath $(MS_OUT))' \
+	        | grep -v -e '--plan' -e '--summary' | awk '{print $$1}' | tr '\n' ' '); \
+	if [ -n "$$pids" ]; then \
+	  echo "(đang chạy, PID $$pids)"; \
+	elif echo "$$plan" | grep -q 'còn 0;' && echo "$$last" | grep -q 'MULTISEED_RESULT:'; then \
+	  echo "(đã xong: $$last)"; \
+	elif echo "$$plan" | grep -q 'còn 0;'; then \
+	  echo "(đã chạy đủ nhưng log chưa có MULTISEED_RESULT: make uvm-msim-multiseed-summary NS=$(NS))"; \
+	else \
+	  echo "(không có tiến trình nào đang chạy, chưa xong: make uvm-msim-multiseed-bg NS=$(NS) để chạy tiếp)"; \
+	fi
 
 uvm-msim-multiseed-summary:
 	cd .. && UVM_SIM=modelsim $(PY) uvm/run_multiseed_uvm.py $(MS_ARGS) --ns $(NS) --summary
