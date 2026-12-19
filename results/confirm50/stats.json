@@ -391,6 +391,15 @@
    "p_holm": 2.7736318313741434e-05
   },
   {
+   "family": "bandit_posthoc",
+   "ip": "fifo",
+   "a": "Abl-noDiff",
+   "vs": "Uniform-v3",
+   "p": 0.0017082446002705358,
+   "a12": 0.6806,
+   "p_holm": 0.010249467601623215
+  },
+  {
    "family": "primary",
    "ip": "cache",
    "vs": "Uniform-v3",
@@ -429,6 +438,15 @@
    "p": 0.909314189379167,
    "a12": 0.5068,
    "p_holm": 1.0
+  },
+  {
+   "family": "bandit_posthoc",
+   "ip": "cache",
+   "a": "Abl-noDiff",
+   "vs": "Uniform-v3",
+   "p": 0.2616336418850801,
+   "a12": 0.5652,
+   "p_holm": 0.7699433799602158
   },
   {
    "family": "primary",
@@ -471,6 +489,15 @@
    "p_holm": 0.06859309370519259
   },
   {
+   "family": "bandit_posthoc",
+   "ip": "uart",
+   "a": "Abl-noDiff",
+   "vs": "Uniform-v3",
+   "p": 0.0033535766293491796,
+   "a12": 0.6704,
+   "p_holm": 0.016767883146745897
+  },
+  {
    "family": "primary",
    "ip": "uart_oss",
    "vs": "Uniform-v3",
@@ -509,6 +536,15 @@
    "p": 0.25072945628985743,
    "a12": 0.5668,
    "p_holm": 0.7521883688695723
+  },
+  {
+   "family": "bandit_posthoc",
+   "ip": "uart_oss",
+   "a": "Abl-noDiff",
+   "vs": "Uniform-v3",
+   "p": 0.031730776735336655,
+   "a12": 0.6248,
+   "p_holm": 0.12692310694134662
   },
   {
    "family": "primary",
@@ -551,6 +587,15 @@
    "p_holm": 0.38063590429504296
   },
   {
+   "family": "bandit_posthoc",
+   "ip": "fifo_oss",
+   "a": "Abl-noDiff",
+   "vs": "Uniform-v3",
+   "p": 0.2566477933200719,
+   "a12": 0.566,
+   "p_holm": 0.7699433799602158
+  },
+  {
    "family": "primary",
    "ip": "cache_oss",
    "vs": "Uniform-v3",
@@ -589,6 +634,15 @@
    "p": 0.9972497609726891,
    "a12": 0.4996,
    "p_holm": 1.0
+  },
+  {
+   "family": "bandit_posthoc",
+   "ip": "cache_oss",
+   "a": "Abl-noDiff",
+   "vs": "Uniform-v3",
+   "p": 0.9012202287882011,
+   "a12": 0.4926,
+   "p_holm": 0.9012202287882011
   }
  ]
 }

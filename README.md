@@ -39,6 +39,8 @@ cd sim
 make smoke                 # kiểm nhanh ~1 phút -> TB_RESULT: PASS
 make full                  # thí nghiệm chính (13 phương pháp x 20 seed x 3 IP) -> results/local/
 make tb-all                # testbench SV trên ModelSim cho 3 IP (SIM=icarus nếu không có ModelSim)
+make wave IP=fifo          # dump waveform 1 test (ModelSim: WLF + VCD; SIM=icarus: VCD), vẽ sim/out/fifo/wave.png
+make wave-view IP=fifo     # mở wave.wlf trong cửa sổ Wave của ModelSim
 ```
 
 Các lệnh Python gốc bên dưới vẫn dùng được trực tiếp.
@@ -54,6 +56,8 @@ bash formal/run_formal.sh               # chứng minh bin unreachable
 METHODS=CRT,Uniform,RFUZZ,DirectFuzz,Proposed,Abl-noDiff,Abl-noDeps,Abl-noBandit,Abl-noPrefix,Uniform-v3 \
   python core/exp_full.py 20 3000000 uart_oss 3000
 METHODS=... python core/exp_full.py 20 600000 fifo_oss,cache_oss 3000
+python core/tail_bins.py fifo,cache && python core/tail_report.py   # bin đuôi (bổ sung sau chấm thử)
+python core/exp_mechanism.py 2           # thí nghiệm cơ chế chốt trước, seed 6000-6019 (docs/KIEM_DINH_CO_CHE.md)
 python duts/uart_oss/strip_bugs.py      # bỏ khối ifdef BUG_n -> phải trùng từng byte với RTL gốc upstream/
 ```
 

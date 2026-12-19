@@ -11,6 +11,9 @@ R = os.path.join(ROOT, "results", "confirm50")
 IPS = ["fifo", "cache", "uart", "uart_oss", "fifo_oss", "cache_oss"]
 METHODS = ["Proposed", "Uniform-v3", "Abl-noDiff", "Uniform", "CRT-RandKnob", "CRT"]
 FAMILIES = {"primary": ["Uniform-v3"], "noDiff": ["Abl-noDiff"], "crt": ["CRT-RandKnob", "CRT"], "uniform_v2": ["Uniform"]}
+# Bổ sung SAU khi chấm thử (không thuộc thiết kế chốt trước): so trực tiếp hai cấu hình chỉ khác nhau ở bandit toán tử.
+# Abl-noDiff = chọn mục tiêu đều + bandit toán tử; Uniform-v3 = chọn mục tiêu đều + chọn toán tử đều (cùng bộ máy v3).
+POSTHOC = {"bandit_posthoc": ("Abl-noDiff", "Uniform-v3")}
 
 
 def holm(ps):
@@ -50,7 +53,11 @@ for ip in IPS:
             if not len(y): continue
             pv = 1.0 if np.array_equal(np.unique(np.r_[x, y]), [B + 1]) else float(mannwhitneyu(x, y, alternative="two-sided").pvalue)
             out["tests"].append(dict(family=fam, ip=ip, vs=m, p=pv, a12=a12(x, y)))
-for fam in FAMILIES:
+    for fam, (ma, mb) in POSTHOC.items():
+        xa, y = t(ma), t(mb)
+        pv = 1.0 if np.array_equal(np.unique(np.r_[xa, y]), [B + 1]) else float(mannwhitneyu(xa, y, alternative="two-sided").pvalue)
+        out["tests"].append(dict(family=fam, ip=ip, a=ma, vs=mb, p=pv, a12=a12(xa, y)))
+for fam in list(FAMILIES) + list(POSTHOC):
     ts = [s for s in out["tests"] if s["family"] == fam]
     if ts:
         for s, q in zip(ts, holm(np.array([s["p"] for s in ts]))): s["p_holm"] = float(q)
@@ -67,7 +74,13 @@ for ip, v in out["ips"].items():
     L.append("")
 L += ["## Kiểm định", "", "| Họ | IP | Đề xuất so với | p | p_Holm | A12 |", "|---|---|---|---|---|---|"]
 for s in out["tests"]:
+    if "a" in s: continue
     L.append(f"| {s['family']} | {s['ip'].upper()} | {s['vs']} | {s['p']:.3g} | {s['p_holm']:.3g} | {s['a12']:.2f} |")
+L += ["", "## Bổ sung sau khi chấm thử (không chốt trước): Bỏ độ khó so với Uniform v3 (chỉ khác bandit toán tử)", "",
+      "A12 = P(Bỏ độ khó nhanh hơn); Holm trên 6 IP.", "",
+      "| IP | p | p_Holm | A12 |", "|---|---|---|---|"]
+for s in out["tests"]:
+    if "a" in s: L.append(f"| {s['ip'].upper()} | {s['p']:.3g} | {s['p_holm']:.3g} | {s['a12']:.2f} |")
 open(os.path.join(R, "STATS.md"), "w").write("\n".join(L) + "\n")
 print("\n".join(L))
 

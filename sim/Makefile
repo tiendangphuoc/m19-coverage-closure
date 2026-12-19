@@ -15,6 +15,9 @@
 #   make tb IP=cache BUG=BUG_3   chạy bản có lỗi cấy BUG_3 (kỳ vọng FAIL nếu lỗi bị kích hoạt)
 #   make tb-all                  make tb cho cả 3 IP
 #   make tb-gui IP=fifo          mở ModelSim GUI, thêm mọi tín hiệu vào cửa sổ wave
+#   make wave IP=fifo            dump waveform 1 test (ModelSim: out/fifo/wave.wlf + wave.vcd; SIM=icarus: wave.vcd),
+#                                chấm trace bằng scoreboard (WAVE_RESULT: PASS) và vẽ out/fifo/wave.png
+#   make wave-view IP=fifo       mở wave.wlf trong ModelSim GUI với các tín hiệu chính (để chụp màn hình)
 #   make crosscheck SIM=modelsim trace SV == Verilator trên 3 IP, bản đúng và 36 lỗi cấy
 #   make closure IP=uart SIM=modelsim   vòng lặp đóng coverage (Proposed) dùng simulator đã chọn
 #
@@ -71,7 +74,7 @@ COMMA    := ,
 EMPTY    :=
 IPS_LIST := $(subst $(EMPTY) $(EMPTY),$(COMMA),$(strip $(IPS)))
 
-.PHONY: help check smoke full tb tb-all tb-gui stim msim-ini crosscheck closure formal uvm-setup uvm-check uvm-closure uvm-msim uvm-msim-all uvm-msim-closure uvm-msim-closure-all uvm-msim-bugs uvm-msim-multiseed uvm-msim-multiseed-quick uvm-msim-multiseed-bg uvm-msim-multiseed-status uvm-msim-multiseed-summary uvm-multiseed clean
+.PHONY: help check smoke full tb tb-all tb-gui wave wave-view stim msim-ini crosscheck closure formal uvm-setup uvm-check uvm-closure uvm-msim uvm-msim-all uvm-msim-closure uvm-msim-closure-all uvm-msim-bugs uvm-msim-multiseed uvm-msim-multiseed-quick uvm-msim-multiseed-bg uvm-msim-multiseed-status uvm-msim-multiseed-summary uvm-multiseed clean
 
 help:
 	@sed -n '2,34p' Makefile | sed 's/^# \{0,1\}//'
@@ -128,6 +131,31 @@ tb-gui: stim msim-ini
 	$(vlib) $(LIB)
 	$(vlog) -work $(LIB) -sv $(addprefix +define+,$(DEFS)) -f flist/$(IP).f
 	$(vsim) -gui -lib $(LIB) -voptargs=+acc tb_top +STIM=$(OUT)/stim.txt +TRACE=$(OUT)/trace.txt -do "add wave -r /tb_top/*; run -all"
+
+# ---------------- Waveform 1 test ----------------
+WSEED ?= 7
+WOUT  := out/$(IP)
+wave:
+	@mkdir -p $(WOUT) log
+	$(PYTHON) tb_io.py wave $(IP) $(WSEED) $(WOUT)/wave_stim.txt
+ifeq ($(SIM),icarus)
+	iverilog -g2012 -o $(WOUT)/wave.vvp $(addprefix -D,$(DEFS)) -c flist/$(IP).f
+	vvp -n $(WOUT)/wave.vvp +STIM=$(WOUT)/wave_stim.txt +TRACE=$(WOUT)/wave_trace.txt +VCD=$(WOUT)/wave.vcd > log/$(IP)_wave.log
+else
+	@$(MAKE) --no-print-directory msim-ini
+	rm -rf work_wave_$(IP)
+	$(vlib) work_wave_$(IP)
+	$(vlog) -work work_wave_$(IP) -sv $(addprefix +define+,$(DEFS)) -f flist/$(IP).f -l log/$(IP)_wave_compile.log
+	$(vsim) -c -lib work_wave_$(IP) -voptargs=+acc -wlf $(WOUT)/wave.wlf tb_top +STIM=$(WOUT)/wave_stim.txt \
+	  +TRACE=$(WOUT)/wave_trace.txt +VCD=$(WOUT)/wave.vcd -l log/$(IP)_wave.log -do "log -r /*; run -all; quit -f"
+endif
+	$(PYTHON) tb_io.py check $(IP) $(WOUT)/wave_stim.txt $(WOUT)/wave_trace.txt | sed 's/TB_RESULT/WAVE_RESULT/' | tee log/$(IP)_wave_check.log
+	$(PYTHON) wave_png.py $(IP) $(WOUT)/wave.vcd $(WOUT)/wave.png --sim "$(if $(filter icarus,$(SIM)),Icarus Verilog,ModelSim)"
+	@echo "waveform: sim/$(WOUT)/wave.vcd$(if $(filter icarus,$(SIM)),, và sim/$(WOUT)/wave.wlf), hình: sim/$(WOUT)/wave.png"
+	@grep -q "WAVE_RESULT: PASS" log/$(IP)_wave_check.log
+
+wave-view:
+	$(vsim) -view $(WOUT)/wave.wlf -do ../tb/wave_$(IP).do
 
 crosscheck: msim-ini
 	@mkdir -p log

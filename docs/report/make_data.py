@@ -57,6 +57,9 @@ for i, (pv, ip) in enumerate(pv3):
     adj = max(adj, min(1.0, (len(pv3) - i) * pv)); out[ip]["holm_uniform_v3"] = adj
 # kiểm định xác nhận 50 seed (results/confirm50, sinh bởi core/stats_confirm.py)
 if os.path.exists(f"{R}/confirm50/stats.json"): out["confirm"] = json.load(open(f"{R}/confirm50/stats.json"))
+# phân tích bổ sung sau khi chấm thử: bin đuôi (results/tail) và thí nghiệm cơ chế (results/mechanism)
+if os.path.exists(f"{R}/tail/tail.json"): out["tail"] = json.load(open(f"{R}/tail/tail.json"))
+if os.path.exists(f"{R}/mechanism/stats.json"): out["mech"] = json.load(open(f"{R}/mechanism/stats.json"))
 # Holm cho các so sánh chính Đề xuất - Uniform, tính riêng cho nhóm 3 IP tự viết và nhóm IP mã nguồn mở
 for grp in (["fifo", "cache", "uart"], OSS):
     pu = sorted((next(x["p"] for x in out[ip]["stats"] if x["m"] == "Uniform"), ip) for ip in grp if ip in out)
@@ -64,4 +67,4 @@ for grp in (["fifo", "cache", "uart"], OSS):
     for i, (pv, ip) in enumerate(pu):
         adj = max(adj, min(1.0, (len(pu) - i) * pv)); out[ip]["holm_uniform"] = adj
 json.dump(out, open("docs/report/data.json", "w"), ensure_ascii=False, indent=1)
-for ip in [k for k in out if k != "confirm"]: print(ip, out[ip]["wall"]["Proposed"], out[ip]["tsim"]["Proposed"], out[ip]["wall"]["Uniform"], out[ip]["det"]["Proposed"])
+for ip in [k for k in out if k not in ("confirm", "tail", "mech")]: print(ip, out[ip]["wall"]["Proposed"], out[ip]["tsim"]["Proposed"], out[ip]["wall"]["Uniform"], out[ip]["det"]["Proposed"])

@@ -28,6 +28,10 @@ def make(method, dut, ctx, rng):
         m = S.Targeted(dut, ctx, rng, name=method, **P3); m.prefix_cut = False; return m
     # Bổ sung SAU khi đã xem seed 2000-2019: Uniform trên cùng bộ máy v3 (chỉ khác cách chọn mục tiêu và bandit)
     if method == "Uniform-v3": return S.Targeted(dut, ctx, rng, target="uniform", bandit=False, name=method, **P3)
+    # Thí nghiệm cơ chế (docs/KIEM_DINH_CO_CHE.md, thêm sau khi chấm thử): mix=0 để mục tiêu điều khiển ràng buộc và tiền tố
+    if method == "Coupled-Diff": return S.Targeted(dut, ctx, rng, name=method, frontier=False, depth_w=0.5, mix=0.0)
+    if method == "Coupled-Uniform":
+        return S.Targeted(dut, ctx, rng, target="uniform", name=method, frontier=False, depth_w=0.5, mix=0.0)
     if method == "Proposed-v2": return S.Targeted(dut, ctx, rng, name=method)   # bản cũ (chỉ nhắm bin biên)
     raise ValueError(method)
 
@@ -53,7 +57,7 @@ def run(dut, method, seed, budget, batch=20, keep_tests=True):
     m = make(method, dut, ctx, rng)
     reach = set(dut.BINS) - dut.UNREACHABLE
     cyc = 0; t0 = time.time(); t_sim = 0.0
-    curve = []; tests_all = []
+    curve = []; tests_all = []; first = {}   # first: bin -> chu kỳ (cuối test) lần đầu chạm, chỉ để phân tích
     while cyc < budget and not reach <= ctx.covered:
         tests = m.propose(batch)
         ts = time.time(); tr, cov = _simulate(dut, exe, tests); t_sim += time.time() - ts
@@ -62,10 +66,11 @@ def run(dut, method, seed, budget, batch=20, keep_tests=True):
             h = (cov[i] if cov is not None else dut.coverage(s, t)) & set(dut.BINS)
             news.append(ctx.add(h)); hits.append(h)
             cyc += len(s)
+            for b in news[-1]: first[b] = cyc
             curve.append((cyc, len(ctx.covered & reach), time.time() - t0))
         m._new = news; m._traces = tr
         m.update(tests, hits)
         if keep_tests: tests_all += tests
     return dict(method=method, seed=seed, curve=np.array(curve), covered=ctx.covered,
                 reach=len(reach), tests=tests_all, wall=time.time() - t0, t_sim=t_sim,
-                missing=sorted(reach - ctx.covered))
+                missing=sorted(reach - ctx.covered), first=first)

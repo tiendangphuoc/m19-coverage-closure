@@ -21,7 +21,7 @@ Ký hiệu: ✅ đạt · ⚠️ đạt một phần · ❌ chưa làm
 | 14 | Ablation từng thành phần | ⚠️ | noDiff, noDeps, noBandit, noPrefix + 2 biến thể (UCB1, near-miss) + bản v2 + Uniform-v3 (bổ sung sau). Bandit toán tử (FIFO, p=0,016) và cắt tiền tố (cache, p=0,024) có đóng góp; chọn mục tiêu theo độ khó và đồ thị phụ thuộc chưa cho thấy đóng góp riêng (noDiff ngang Đề xuất) |
 | 15 | Kiểm định thống kê | ✅ | Mann–Whitney U, A12, Holm trong từng họ so sánh (`results/STATS.md`, `results/confirm50/STATS.md`) |
 | 16 | Kiểm tra tính mới so với công bố gần nhất | ⚠️ | Đã bổ sung tổng quan CDG dùng học máy (Ioannides & Eder 2012, Bennett & Eder 2025, Gal et al. 2020, Hughes et al. 2019, LLM4DV, HyPFuzz). Bandit cho chọn ràng buộc đã có tiền lệ; chưa phải khảo sát hệ thống |
-| 17 | Kết quả chính | ⚠️ | Vòng xác nhận 50 seed: so với Uniform v3 chỉ tốt hơn có ý nghĩa trên FIFO (Holm 0,012); so với CRT knob ngẫu nhiên tốt hơn trên FIFO, cache, **kém hơn trên UART_OSS**, ngang trên UART, FIFO_OSS, CACHE_OSS; so với "Bỏ độ khó" ngang trên cả 6 IP. Giả thuyết cốt lõi (chọn mục tiêu theo độ khó/phụ thuộc) **không được xác nhận**; bandit toán tử và cắt tiền tố có đóng góp |
+| 17 | Kết quả chính | ⚠️ | Vòng xác nhận 50 seed: so với Uniform v3 chỉ tốt hơn có ý nghĩa trên FIFO (Holm 0,011); so với CRT knob ngẫu nhiên tốt hơn trên FIFO, cache, **kém hơn trên UART_OSS**, ngang trên UART, FIFO_OSS, CACHE_OSS; so với "Bỏ độ khó" ngang trên cả 6 IP. Giả thuyết cốt lõi (chọn mục tiêu theo độ khó/phụ thuộc) **không được xác nhận**; bandit toán tử và cắt tiền tố có đóng góp |
 
 ## Vì sao làm nhanh
 Phạm vi đã được thu gọn: IP nhỏ nên mỗi lần mô phỏng chỉ mất vài ms, toàn bộ pipeline chạy tự động. Phần tốn thời gian thật sự còn lại là bạn kiểm tra, hiểu và chạy lại.
