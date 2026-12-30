@@ -86,7 +86,7 @@ SIM_BACKEND=uvm python core/exp_smoke.py fifo 200000 2
 
 Testbench `tb/tb_top.sv` đọc stimulus (text) do Python sinh và ghi trace; scoreboard và coverage chạy trong
 Python trên trace đó, nên kết quả trùng khớp từng bit với luồng Verilator (`python tb/crosscheck.py icarus`
-đã kiểm: 3 IP, golden và 36 mutant đều trùng). Trên ModelSim SE-64 2020.4 đã chạy một test FIFO (`make wave`, scoreboard PASS); bộ kiểm chéo nhiều test của testbench này chưa chạy trên ModelSim.
+đã kiểm: 3 IP, golden và 36 mutant đều trùng). Trên ModelSim SE-64 2020.4 (`make crosscheck SIM=modelsim`, 31/12/2026): 3 IP, bản đúng và 36 mutant đều trùng Verilator.
 
 ```bash
 # chạy toàn bộ vòng lặp phương pháp bằng ModelSim (vlog/vsim trong PATH)
@@ -111,7 +111,7 @@ sau khi đọc RTL, ...) ghi trong `docs/IP_MA_NGUON_MO.md`. Môi trường UVM 
 
 ## Giới hạn (so với lộ trình 18 tháng gốc)
 - Thí nghiệm chính (20 seed × 14 cấu hình) chạy trên luồng Python + Verilator vì nhanh hơn luồng UVM khoảng 15-70 lần;
-  luồng UVM (`uvm/`) cho cùng kết quả trên các lần đã đối chiếu nhưng chưa chạy lại toàn bộ thí nghiệm. Trên ModelSim SE-64 2020.4 đã chạy lại 6 phương pháp × 20 seed × 3 IP tự viết (trùng 360/360); Uniform v3, ablation, IP mã nguồn mở và vòng 50 seed chưa chạy.
+  luồng UVM (`uvm/`) cho cùng kết quả trên các lần đã đối chiếu nhưng chưa chạy lại toàn bộ thí nghiệm. Trên ModelSim SE-64 2020.4 đã chạy lại 7 phương pháp × 20 seed × 3 IP tự viết (trùng 420/420); biến thể bandit, ablation, IP mã nguồn mở và vòng 50 seed chưa chạy.
 - Coverage plan có hai bản cài đặt (Python `duts/<ip>/dut.py` và SV `uvm/<ip>_cov.svh`), được giữ khớp bằng `uvm/crosscheck_uvm.py`.
 - 3 IP tự viết nhỏ; 3 IP mã nguồn mở cũng cỡ nhỏ-vừa. Lỗi cấy thủ công (kể cả trên IP mở), không có lỗi thật từ lịch sử sửa lỗi.
 - DirectFuzz là bản tái hiện rút gọn ý tưởng (mutation mức bit/trường input, năng lượng theo khoảng cách trên đồ thị phụ thuộc), không dùng mã gốc.

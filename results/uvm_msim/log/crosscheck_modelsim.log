@@ -1,0 +1,6 @@
+fifo: trace modelsim == verilator: True; scoreboard lỗi: 0/20; coverage 93/164
+   mutant: 12/12 lỗi cấy cho trace trùng Verilator
+cache: trace modelsim == verilator: True; scoreboard lỗi: 0/20; coverage 57/66
+   mutant: 12/12 lỗi cấy cho trace trùng Verilator
+uart: trace modelsim == verilator: True; scoreboard lỗi: 0/20; coverage 60/65
+   mutant: 12/12 lỗi cấy cho trace trùng Verilator

@@ -1,0 +1,4 @@
+fifo Proposed seed 2000 [uvm-modelsim  ] phủ 161.0/161 bin reachable, đạt 100% tại 265266 chu kỳ, 277968 chu kỳ, 340 test, 78.3s (mô phỏng 78.0s)
+fifo Proposed seed 2000 [verilator     ] phủ 161.0/161 bin reachable, đạt 100% tại 265266 chu kỳ, 277968 chu kỳ, 340 test, 0.6s (mô phỏng 0.1s)
+Đường coverage UVM (modelsim) == Verilator gốc (cùng seed): True
+UVM_RESULT: PASS

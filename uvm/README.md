@@ -92,6 +92,7 @@ Môi trường: Verilator **5.054** (tự biên dịch từ mã nguồn), UVM **
    báo cáo 360/360 (`MULTISEED_RESULT: PASS`). Bảng ở `results/uvm_msim/SUMMARY.md`. Tổng 88,09 giờ cộng dồn các lần chạy, trong đó
    4 lần cache/RFUZZ (seed 2015-2018) mỗi lần ~15,6 giờ (nhiều khả năng máy tạm dừng); 356 lần còn lại 25,6 giờ.
    Trước đó đã chạy bản rút gọn 2 seed (`make uvm-msim-multiseed-quick`, 36/36 trùng, 1,35 giờ).
+   Bổ sung 31/12/2026: Uniform-v3 × 20 seed × 3 IP, 60/60 trùng; tổng ModelSim 420/420 (log ở `results/uvm_msim/log/`).
 
 **Chưa chạy:** Questa, VCS, Xcelium. ModelSim bản Intel/Starter không chạy được UVM.
 Thí nghiệm chính (20 seed × 14 cấu hình) vẫn chạy trên luồng Python + Verilator vì nhanh hơn nhiều;

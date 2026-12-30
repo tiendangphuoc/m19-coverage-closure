@@ -1,0 +1,4 @@
+cache Proposed seed 2000 [uvm-modelsim  ] phủ 64.0/64 bin reachable, đạt 100% tại 198008 chu kỳ, 201203 chu kỳ, 160 test, 42.5s (mô phỏng 41.8s)
+cache Proposed seed 2000 [verilator     ] phủ 64.0/64 bin reachable, đạt 100% tại 198008 chu kỳ, 201203 chu kỳ, 160 test, 0.8s (mô phỏng 0.1s)
+Đường coverage UVM (modelsim) == Verilator gốc (cùng seed): True
+UVM_RESULT: PASS

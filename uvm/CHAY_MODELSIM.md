@@ -137,4 +137,6 @@ Vẫn lỗi thì gửi các file `sim/log/uvm_*` để xem.
   36/36 trùng Verilator và báo cáo, 1,35 giờ.
 - **Nhiều seed trên ModelSim, đủ 20 seed** (13/12/2026, `make uvm-msim-multiseed NS=20`): 6 phương pháp × 20 seed × 3 IP,
   360/360 trùng Verilator và báo cáo, 88,09 giờ cộng dồn các lần chạy (`results/uvm_msim/SUMMARY.md`).
+- **Uniform-v3 trên ModelSim** (31/12/2026, thêm `Uniform-v3` vào `MS_METHODS`, `JOBS=4`): 60/60 trùng; tổng 7 phương pháp, 420/420.
+- **Testbench `tb/` trên ModelSim** (31/12/2026, `make crosscheck SIM=modelsim`): 3 IP, bản đúng và 36/36 lỗi cấy cho trace trùng Verilator.
 - Chưa chạy trên ModelSim: `fifo_oss`, chế độ `rand`, `nocg`/`norand`, Questa.

@@ -176,7 +176,7 @@ của FIFO bật khoảng 50% số chu kỳ, khiến FIFO không bao giờ đầ
   bit 1 là pop, bit 2 là flush, bit 4–11 là dữ liệu...
 - Simulator chạy test và ghi **trace**: giá trị output (và vài tín hiệu nội bộ như trạng thái FSM) ở mỗi chu kỳ.
 - Python đọc trace để tính coverage và chạy scoreboard. Vì coverage và scoreboard đều nằm ở Python, **cùng một test cho
-  kết quả giống hệt nhau trên Verilator, Icarus và ModelSim**. Đã kiểm chéo Verilator với Icarus: trace khớp từng bit trên 3 IP và 36 bản lỗi (ModelSim chưa chạy thử).
+  kết quả giống hệt nhau trên Verilator, Icarus và ModelSim**. Đã kiểm chéo Verilator với Icarus: trace khớp từng bit trên 3 IP và 36 bản lỗi và Verilator với ModelSim (31/12/2026): cũng trùng trên 3 IP và 36 bản lỗi.
 - Vì sao không dùng `covergroup` SystemVerilog? ModelSim bản Intel/Starter thường không hỗ trợ covergroup (cần Questa).
   Viết coverage một lần bằng Python thì mọi simulator dùng chung. **Điều này cần nói rõ khi báo cáo.**
 - Verilator rất nhanh (khoảng 100 nghìn chu kỳ trong 10 ms cho FIFO), nên chạy được hàng trăm lần thí nghiệm.
@@ -429,7 +429,7 @@ Trung thực về giới hạn là điểm cộng khi bảo vệ.
 4. **RFUZZ/DirectFuzz là bản chuyển thể**, dùng functional coverage chứ không phải mux toggle, không dùng mã gốc.
    So với công cụ gốc có thể khác.
 5. **UVM chạy chính trên Verilator**; trên simulator thương mại mới kiểm chéo trên ModelSim SE-64 2020.4 (50 test mỗi IP, bản đúng) và chạy một lần đóng coverage (Proposed, seed 2000) trên 3 IP; bản đúng + 36 lỗi cấy và % covergroup cũng trùng Python trên ModelSim. Thí nghiệm 20 seed chạy trên luồng Python (nhanh hơn);
-   luồng UVM chỉ được đối chiếu trên một số lần chạy (trùng kết quả), chưa chạy lại toàn bộ thí nghiệm.
+   qua UVM đã chạy lại 20 seed trên 3 IP tự viết: ModelSim 7 phương pháp (420/420 trùng), Verilator 6 phương pháp (360/360 trùng); phần còn lại của thí nghiệm chưa chạy lại.
 6. **20 seed** là ít cho các khác biệt nhỏ. Cần thêm seed để kết luận chắc về FIFO/UART.
 7. Đã có ba vòng đánh giá (seed 0–9, 1000–1019, 2000–2019); phương pháp được sửa sau mỗi vòng (tinh chỉnh trên seed riêng). Vẫn có nguy cơ phương pháp "hợp" với 3 IP này, và kết quả so với Uniform đổi IP giữa v2 (cache) và v3 (FIFO), nên chưa ổn định.
 8. Uniform-v3 được thêm sau khi xem kết quả vòng cuối.
