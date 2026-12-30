@@ -598,7 +598,7 @@ const cover = [
   C("KHOA ĐIỆN – ĐIỆN TỬ", { run: { bold: true } }),
   C("---------------o0o---------------"),
   ...Array(3).fill(new Paragraph({ children: [] })),
-  C("ĐỒ ÁN 2", { run: { bold: true, size: 32 } }),
+  C("THỰC TẬP 2", { run: { bold: true, size: 32 } }),
   new Paragraph({ children: [] }),
   C("SINH STIMULUS HƯỚNG MỤC TIÊU ĐỂ ĐÓNG FUNCTIONAL COVERAGE CHO CÁC IP ĐIỀU KHIỂN", { run: { bold: true, size: 30 } }),
   C("(Goal-directed stimulus generation for functional coverage closure of control IPs)", { run: { italics: true } }),
@@ -610,7 +610,7 @@ const cover = [
   C("TP. HỒ CHÍ MINH, THÁNG 12 NĂM 2026", { run: { bold: true } }),
 ];
 const pre = [
-  new Paragraph({ style: "PreTitle", children: [new TextRun("TÓM TẮT ĐỒ ÁN")] }),
+  new Paragraph({ style: "PreTitle", children: [new TextRun("TÓM TẮT")] }),
   P("Đóng functional coverage là một trong những công việc tốn kém nhất của kiểm chứng thiết kế, vì phần đuôi gồm các bin khó cần những tổ hợp cấu hình và trạng thái hiếm. Đồ án nghiên cứu câu hỏi của đề tài M19: chọn mục tiêu và thay đổi ràng buộc stimulus theo các bin còn thiếu có rút ngắn thời gian đóng coverage hay không."),
   P("Đồ án xây dựng một khung kiểm chứng mở (Verilator, Icarus, Python), kèm môi trường SystemVerilog/UVM có scoreboard và covergroup do thuật toán điều khiển, và đánh giá trên sáu IP điều khiển: ba IP tự thiết kế (FIFO 32 phần tử có ngưỡng cấu hình, cache controller 2-way write-back, UART cấu hình được) và ba IP mã nguồn mở do người khác viết. Mỗi IP có scoreboard theo mô hình tham chiếu, coverage plan cố định trước thí nghiệm và 12 lỗi cấy giữ lại. Các bin unreachable được chứng minh bằng k-induction hoặc PDR, trừ 2 bin của icache Ibex mới có kết quả giới hạn độ sâu. Phương pháp đề xuất gồm ba thành phần: chọn bin mục tiêu bằng Thompson sampling theo điểm độ khó (xác suất đạt bin khi đã ở trạng thái tiền điều kiện, phạt theo độ sâu trên đồ thị phụ thuộc trạng thái) nhân với số bin được mở khóa; tái dùng tiền tố test cắt đúng tại chu kỳ đầu tiên chạm một bin nguồn đã phủ, tìm bằng tìm kiếm nhị phân trên trace; và bandit có chiết khấu phân bổ ngân sách giữa bốn toán tử sinh test."),
   P(`Ba IP mã nguồn mở là UART và axis_fifo của Alex Forencich (giấy phép MIT) và instruction cache của lõi Ibex (Apache-2.0). Các bộ seed đánh giá tách khỏi seed tinh chỉnh, và kết luận chính được kiểm lại bằng một vòng xác nhận 50 seed mới trên cả sáu IP, có phép so sánh chính và hiệu chỉnh Holm được chốt trước khi chạy.`),
@@ -629,7 +629,7 @@ const pageProps = { page: { size: { width: mm(210), height: mm(297) }, margin: {
 const footer = new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ children: [PageNumber.CURRENT] })] })] });
 
 const doc = new Document({
-  creator: "Đặng Phước Tiến", title: "Đồ án 2 – M19: Sinh stimulus hướng mục tiêu để đóng functional coverage",
+  creator: "Đặng Phước Tiến", title: "Thực tập 2 – M19: Sinh stimulus hướng mục tiêu để đóng functional coverage",
   features: { updateFields: true },
   styles: {
     default: { document: { run: { font: FONT, size: 26 }, paragraph: { spacing: { before: 120, after: 120, line: LINE, lineRule: LineRuleType.AUTO } } } },

@@ -18,7 +18,7 @@ const HEX = THEME.colors;
 const pres = new pptxgen();
 pres.layout = "LAYOUT_16x9"; // 10 x 5.625
 pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
-pres.title = "Bảo vệ Đồ án 2 – M19";
+pres.title = "Bảo vệ Thực tập 2 – M19";
 pres.author = "Đặng Phước Tiến";
 const C = pres.SchemeColor;
 
@@ -37,7 +37,7 @@ pres.defineSlideMaster({
   margin: [0.4, 0.5, 0.5, 0.5],
   objects: [
     { placeholder: { options: { name: "title", type: "title", x: 0.5, y: 0.25, w: 9.0, h: 0.75, fontSize: 26, bold: true, color: C.text2, valign: "middle", align: "left", fontFace: "Cambria", margin: 0 }, text: "" } },
-    { text: { text: "Đồ án 2 · M19 · Sinh stimulus hướng mục tiêu", options: { x: 0.5, y: 5.22, w: 6, h: 0.3, fontSize: 10, color: C.accent3, margin: 0 } } },
+    { text: { text: "Thực tập 2 · M19 · Sinh stimulus hướng mục tiêu", options: { x: 0.5, y: 5.22, w: 6, h: 0.3, fontSize: 10, color: C.accent3, margin: 0 } } },
   ],
   slideNumber: { x: 9.0, y: 5.22, w: 0.5, h: 0.3, fontSize: 10, color: C.accent3, align: "right" },
 });
@@ -68,7 +68,7 @@ function bullets(items, size) {
   const s = newSlide("TITLE_DARK", "Mở đầu");
   s.addText("Sinh stimulus hướng mục tiêu để đóng functional coverage cho các IP điều khiển", { placeholder: "title" });
   s.addText([
-    { text: "Đồ án 2 · Đề tài M19", options: { breakLine: true, bold: true, color: C.accent2 } },
+    { text: "Thực tập 2 · Đề tài M19", options: { breakLine: true, bold: true, color: C.accent2 } },
     { text: "SVTH: Đặng Phước Tiến · MSSV 2470455", options: { breakLine: true } },
     { text: "GVHD: PGS. TS. Trần Hoàng Linh", options: { breakLine: true } },
     { text: "Khoa Điện – Điện tử, Trường ĐH Bách Khoa – ĐHQG TP.HCM · 12/2026" },

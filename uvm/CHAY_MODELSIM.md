@@ -76,7 +76,7 @@ trên môi trường UVM trong ModelSim. Mặc định 6 phương pháp: Propose
 | Lệnh | Làm gì | Thời gian ước tính |
 |---|---|---|
 | `make uvm-msim-multiseed-quick` | 6 phương pháp × 2 seed (2000, 2001) × 3 IP = 36 lần chạy | khoảng 1-1,5 giờ |
-| `make uvm-msim-multiseed` | 6 phương pháp × 20 seed × 3 IP = 360 lần chạy | khoảng 26 giờ (đo được 13/12, 1 luồng) |
+| `make uvm-msim-multiseed` | 6 phương pháp × 20 seed × 3 IP = 360 lần chạy | khoảng 26 giờ cộng dồn (đo được 13/12) |
 | `make uvm-msim-multiseed JOBS=4` | như trên, 4 vsim chạy song song (nếu license cho phép) | khoảng 7-8 giờ |
 | `make uvm-msim-multiseed-bg JOBS=4` | như trên nhưng chạy nền, đóng terminal vẫn chạy | |
 | `make uvm-msim-multiseed-status` | số lần đã xong / còn lại, 5 dòng log cuối | |
@@ -94,7 +94,7 @@ và `summary.json`. Đạt khi dòng cuối là `MULTISEED_RESULT: PASS ... trù
 Log: `sim/log/uvm_msim_multiseed.log`.
 
 Đã chạy (12/12/2026): `make uvm-msim-multiseed-quick` → `MULTISEED_RESULT: PASS 36 lần chạy, trùng Verilator 36/36, trùng báo cáo 36/36`, 1,35 giờ.
-Đã chạy (13/12/2026): `make uvm-msim-multiseed NS=20` (1 luồng) → `MULTISEED_RESULT: PASS 360 lần chạy, trùng Verilator 360/360, trùng báo cáo 360/360`, 88,09 giờ cộng dồn các lần chạy (4 lần cache/RFUZZ seed 2015-2018 mỗi lần ~15,6 giờ, nhiều khả năng máy tạm dừng; 356 lần còn lại 25,6 giờ). Bảng: `results/uvm_msim/SUMMARY.md`.
+Đã chạy (13/12/2026): `make uvm-msim-multiseed NS=20` → `MULTISEED_RESULT: PASS 360 lần chạy, trùng Verilator 360/360, trùng báo cáo 360/360`, 88,09 giờ cộng dồn các lần chạy (4 lần cache/RFUZZ seed 2015-2018 mỗi lần ~15,6 giờ, nhiều khả năng máy tạm dừng; 356 lần còn lại 25,6 giờ). Bảng: `results/uvm_msim/SUMMARY.md`.
 
 ## Cách 2. Trong giao diện ModelSim (không cần WSL, Python)
 
