@@ -34,7 +34,8 @@
   "CRT-RandKnob",
   "Uniform",
   "RFUZZ",
-  "DirectFuzz"
+  "DirectFuzz",
+  "Uniform-v3"
  ],
  "rows": [
   {
@@ -128,6 +129,21 @@
    "wall_mean": 386.98264356851575
   },
   {
+   "ip": "fifo",
+   "method": "Uniform-v3",
+   "runs": 20,
+   "reached": 8,
+   "t100_mean": 435242.5,
+   "t100_std": 72036.525965255,
+   "t100_median": 428383.5,
+   "final_mean": 160.3,
+   "reach": 161,
+   "same_verilator": 20,
+   "same_report": 20,
+   "report_runs": 20,
+   "wall_mean": 570.4637099385261
+  },
+  {
    "ip": "cache",
    "method": "Proposed",
    "runs": 20,
@@ -218,6 +234,21 @@
    "wall_mean": 276.94136836528776
   },
   {
+   "ip": "cache",
+   "method": "Uniform-v3",
+   "runs": 20,
+   "reached": 16,
+   "t100_mean": 226790.1875,
+   "t100_std": 164513.5083192132,
+   "t100_median": 202083.0,
+   "final_mean": 63.75,
+   "reach": 64,
+   "same_verilator": 20,
+   "same_report": 20,
+   "report_runs": 20,
+   "wall_mean": 258.9737108230591
+  },
+  {
    "ip": "uart",
    "method": "Proposed",
    "runs": 20,
@@ -306,10 +337,25 @@
    "same_report": 20,
    "report_runs": 20,
    "wall_mean": 130.8035483121872
+  },
+  {
+   "ip": "uart",
+   "method": "Uniform-v3",
+   "runs": 20,
+   "reached": 19,
+   "t100_mean": 352688.3157894737,
+   "t100_std": 128281.53321938805,
+   "t100_median": 337842.0,
+   "final_mean": 62.95,
+   "reach": 63,
+   "same_verilator": 20,
+   "same_report": 20,
+   "report_runs": 20,
+   "wall_mean": 3255.9447132229807
   }
  ],
- "runs": 360,
- "same_verilator": 360,
- "same_report": 360,
- "report_runs": 360
+ "runs": 420,
+ "same_verilator": 420,
+ "same_report": 420,
+ "report_runs": 420
 }

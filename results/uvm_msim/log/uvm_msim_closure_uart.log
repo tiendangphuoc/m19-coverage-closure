@@ -1,0 +1,4 @@
+uart Proposed seed 2000 [uvm-modelsim  ] phủ 63.0/63 bin reachable, đạt 100% tại 280711 chu kỳ, 292711 chu kỳ, 100 test, 36.4s (mô phỏng 36.2s)
+uart Proposed seed 2000 [verilator     ] phủ 63.0/63 bin reachable, đạt 100% tại 280711 chu kỳ, 292711 chu kỳ, 100 test, 0.2s (mô phỏng 0.0s)
+Đường coverage UVM (modelsim) == Verilator gốc (cùng seed): True
+UVM_RESULT: PASS
