@@ -23,7 +23,7 @@ add(table("Hạn chế của Đồ án 2 và hướng xử lý", ["Hạn chế",
   ["Chỉ hơn CRT knob ngẫu nhiên trên hai IP tự viết", "Kiểm định 50 seed: ngang hoặc kém trên các IP còn lại", "So lại với đúng baseline mạnh nhất đó", "Đã chạy thử, có số đo"],
   ["IP nhỏ", "Tối đa 1.861 dòng, chưa có IP bus AXI có địa chỉ", "Thêm AXI DMA, sau đó icache và lõi RISC-V nhỏ", "AXI DMA đã chạy phần coverage"],
   ["Chỉ có lỗi cấy", "36 lỗi do người làm tự cấy", "Dùng lỗi thật trong lịch sử sửa lỗi của IP mã nguồn mở", "Kế hoạch"],
-  ["Chỉ chạy bằng mô phỏng", "Chưa có phần cứng", "Đưa bộ sinh test, IP và khối đo coverage lên FPGA DE10", "Đã mô phỏng và ước lượng tài nguyên, chưa chạy board"]],
+  ["Chỉ chạy bằng mô phỏng", "Chưa có phần cứng", "Đưa bộ sinh test, IP và khối đo coverage lên FPGA DE10-Standard", "Đã mô phỏng và ước lượng tài nguyên, chưa chạy board"]],
   [33, 40, 42, 30], { size: 20, alignLeft: [0, 1, 2, 3] }));
 add(H2("1.3 Mục tiêu và câu hỏi nghiên cứu"));
 add(P("**Mục tiêu:** xây dựng và đánh giá một phương pháp đóng functional coverage kết hợp mô phỏng ngẫu nhiên với kiểm tra mô hình có giới hạn (bounded model checking, BMC), trong đó việc chọn trạng thái xuất phát và chia công sức giữa hai bên được tự động hóa, toàn bộ bằng công cụ mã nguồn mở. Phương pháp được gọi tạm là **HyCov** (hybrid coverage)."));
@@ -130,7 +130,7 @@ add(H2("5.3 IP lớn hơn và lỗi thật"));
 add(P("**Đã có.** AXI DMA mã nguồn mở của Alex Forencich [8] (798 dòng) đã chạy đủ vòng HyCov với 71 bin: các cách căn lề địa chỉ, độ dài burst, vượt biên 4 KB, nghẽn trên từng kênh AXI, và các mã lỗi trả về. IP này chưa có scoreboard nên hiện mới đo coverage, chưa đo bắt lỗi."));
 add(P("**Sẽ làm.** (1) Viết scoreboard cho AXI DMA. (2) Đưa icache của Ibex vào luồng BMC qua sv2v. (3) Lõi RISC-V nhỏ như PicoRV32 hoặc Ibex là phần mở rộng, chỉ làm khi hai phần trên xong đúng hạn. (4) Tìm lỗi thật trong lịch sử commit của các IP: lấy bản trước khi sửa, chạy bộ test đã sinh và xem có phát hiện được không."));
 add(P("**Tiêu chí đạt.** Ít nhất hai IP trên 700 dòng do người khác viết có đủ coverage và scoreboard, và ít nhất năm lỗi thật tái hiện được. Nếu lịch sử không đủ lỗi tái hiện được, bổ sung bằng lỗi cấy do công cụ tạo tự động và nói rõ."));
-add(H2("5.4 Đưa lên FPGA DE10"));
+add(H2("5.4 Đưa lên FPGA DE10-Standard"));
 add(P("**Vì sao cần.** Trên FPGA, IP nhỏ chạy vài chục triệu chu kỳ mỗi giây, còn môi trường UVM của Đồ án 2 chậm hơn luồng Verilator trực tiếp 15 đến 70 lần. Khi phần ngẫu nhiên gần như miễn phí, phần còn lại đáng để ý chính là các bin mà chạy ngẫu nhiên bao lâu cũng khó gặp, đúng chỗ của BMC."));
 add(figure("fpga.png", "Khung FPGA: chạy ngẫu nhiên trên board, giải các bin còn thiếu bằng phần mềm", 145));
 add(P("Điểm khó thường gặp là đọc trạng thái bên trong FPGA. Khung này tránh được: bộ sinh trên board là tất định theo seed, nên phần mềm chỉ cần seed và số chu kỳ, chạy lại đúng đoạn đó trong mô phỏng là có trạng thái để đưa cho bộ giải."));
@@ -139,8 +139,8 @@ add(table("Ước lượng tài nguyên Cyclone V bằng Yosys (chưa qua Quartu
   ["FIFO", "60", "19", "8 MLAB"], ["CACHE", "332", "111", "16 MLAB"], ["UART", "166", "87", "16 MLAB"], ["UART_OSS", "199", "79", "0"], ["AXI_CDMA", "494", "251", "8 MLAB"],
   ["AXI_CDMA và khối đo coverage", "697", "226", "8 MLAB"], ["**Toàn khung FPGA với AXI_CDMA**", "**1.224**", "**622**", "**8 MLAB, 7 M10K**"], ["Chip 5CSXFC6D6 (DE10-Standard)", "41.910 ALM", "166.036", "5.570 Kb M10K"]],
   [62, 28, 25, 30], { size: 21, alignLeft: [0], keep: true }));
-add(P("Mỗi ALM chứa được ít nhất một ALUT, nên toàn khung chiếm dưới 3% số ALM của chip trên DE10-Standard [9]; DE10-Nano dùng chip cùng cỡ. Riêng DE10-Lite dùng chip MAX 10 và không có ARM, nên phần mềm phải chạy trên PC qua JTAG. **Chưa có gì được chạy trên board thật**, và con số sau Quartus có thể khác."));
-add(P("**Tiêu chí đạt.** Khung chạy trên board ở 50 MHz trở lên, bản đồ bin trùng với mô phỏng trên cùng seed, và có số đo tổng thời gian đóng coverage so với chạy hoàn toàn bằng mô phỏng."));
+add(P("Mỗi ALM chứa được ít nhất một ALUT, nên toàn khung chiếm dưới 3% số ALM của chip trên DE10-Standard [9]. Luận văn dùng chính board này: bộ sinh ngẫu nhiên và IP chạy trên phần FPGA, còn phần chọn seed và đọc kết quả chạy trên lõi ARM có sẵn trong chip. **Chưa có gì được chạy trên board thật**, và con số sau Quartus có thể khác."));
+add(P("**Tiêu chí đạt.** Khung chạy trên board DE10-Standard ở 50 MHz trở lên, bản đồ bin trùng với mô phỏng trên cùng seed, và có số đo tổng thời gian đóng coverage so với chạy hoàn toàn bằng mô phỏng."));
 add(H2("5.5 Nhánh tùy chọn: mô hình ngôn ngữ lớn"));
 add(P("Mô hình ngôn ngữ lớn có thể gợi ý coverage plan hoặc chặng trung gian. Đây là phần mở rộng, chưa có thử nghiệm và không nằm trong cam kết."));
 
@@ -154,7 +154,7 @@ add(table("Hiện trạng từng phần", ["Nội dung", "Hiện trạng", "Bằ
   ["Lợi về thời gian thật", "Tính từ số đo, tùy tốc độ simulator", "Bảng 4-5, Hình 4-2"],
   ["Bộ điều phối học được tốt hơn lịch cố định", "Chưa", "Thử nghiệm nhỏ, kết quả lẫn lộn"],
   ["Chia chặng cho chuỗi dài", "Chưa làm", "Kế hoạch"], ["Bắt lỗi thật", "Chưa làm", "Mới có lỗi cấy (Bảng 4-6)"],
-  ["Khung FPGA đúng chức năng", "Đúng trong mô phỏng", "200/200 test trùng"], ["Chạy trên board DE10", "Chưa làm", "Kế hoạch"]], [62, 40, 43], { size: 21, alignLeft: [0, 1, 2] }));
+  ["Khung FPGA đúng chức năng", "Đúng trong mô phỏng", "200/200 test trùng"], ["Chạy trên board DE10-Standard", "Chưa làm", "Kế hoạch"]], [62, 40, 43], { size: 21, alignLeft: [0, 1, 2] }));
 add(H2("6.2 Tiến độ"));
 add(P("Tiến độ dưới đây giả định một học kỳ 20 tuần dành trọn cho luận văn. Số tuần sẽ chỉnh theo lịch của Khoa. Danh mục đề tài gốc dự trù 18 tháng cho M19; luận văn rút ngắn được vì khung kiểm chứng, baseline, công cụ thống kê và lõi HyCov đã có."));
 add(figure("gantt.png", "Tiến độ dự kiến và các mốc M1 đến M5", 145));
@@ -169,9 +169,9 @@ add(table("Rủi ro chính và cách xử lý", ["Rủi ro", "Dấu hiệu", "C�
   ["Bộ giải quá chậm trên IP lớn", "Đa số lần gọi hết giới hạn", "Cắt mạch theo vùng ảnh hưởng của bin, chia chặng, giảm K"],
   ["Có bài báo mới trùng ý", "Khảo sát định kỳ hằng tháng", "Nhấn vào đánh giá có kiểm soát, tính chi phí và phần FPGA; so sánh trực tiếp nếu có mã nguồn"],
   ["Coverage đóng nhanh nhưng bắt lỗi kém", "Đã thấy ở Bảng 4-6", "Dùng phần ngân sách tiết kiệm được để chạy ngẫu nhiên tiếp sau khi đóng coverage"],
-  ["Thiếu board hoặc Quartus không đạt tần số", "Sau tuần 10", "Giảm tần số; phần FPGA không chặn các phần khác"]], [42, 40, 63], { size: 21, alignLeft: [0, 1, 2] }));
+  ["Quartus không đạt tần số hoặc trục trặc board", "Sau tuần 10", "Giảm tần số; phần FPGA không chặn các phần khác"]], [42, 40, 63], { size: 21, alignLeft: [0, 1, 2] }));
 add(H2("6.4 Sản phẩm bàn giao"));
-["Luận văn và bản thảo một bài báo.", "Mã nguồn mở HyCov, khối đo coverage của các IP, script chạy lại toàn bộ thí nghiệm theo seed.", "Dữ liệu thô, bộ test đã sinh ở dạng file dùng được trong môi trường UVM của Đồ án 2.", "Project FPGA cho DE10 kèm số đo trên board."].forEach((x) => add(B(x)));
+["Luận văn và bản thảo một bài báo.", "Mã nguồn mở HyCov, khối đo coverage của các IP, script chạy lại toàn bộ thí nghiệm theo seed.", "Dữ liệu thô, bộ test đã sinh ở dạng file dùng được trong môi trường UVM của Đồ án 2.", "Project FPGA cho DE10-Standard kèm số đo trên board."].forEach((x) => add(B(x)));
 }
 function ch7() {
 state.chapter = 7;
