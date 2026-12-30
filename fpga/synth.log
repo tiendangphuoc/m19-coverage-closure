@@ -1,0 +1,151 @@
+== fifo
+   Number of cells:                136
+     MISTRAL_ALUT2                   7
+     MISTRAL_ALUT3                   2
+     MISTRAL_ALUT4                   3
+     MISTRAL_ALUT5                   6
+     MISTRAL_ALUT6                   3
+     MISTRAL_ALUT_ARITH             39
+     MISTRAL_CLKBUF                  1
+     MISTRAL_FF                     19
+     MISTRAL_IB                     24
+     MISTRAL_MLAB                    8
+     MISTRAL_NOT                     4
+     MISTRAL_OB                     20
+== cache
+   Number of cells:                564
+     MISTRAL_ALUT2                  51
+     MISTRAL_ALUT3                  38
+     MISTRAL_ALUT4                  82
+     MISTRAL_ALUT5                  72
+     MISTRAL_ALUT6                  60
+     MISTRAL_ALUT_ARITH             29
+     MISTRAL_CLKBUF                  1
+     MISTRAL_FF                    111
+     MISTRAL_IB                     31
+     MISTRAL_MLAB                   16
+     MISTRAL_NOT                     1
+     MISTRAL_OB                     72
+== uart
+   Number of cells:                347
+     MISTRAL_ALUT2                  14
+     MISTRAL_ALUT3                  38
+     MISTRAL_ALUT4                  28
+     MISTRAL_ALUT5                  35
+     MISTRAL_ALUT6                   7
+     MISTRAL_ALUT_ARITH             44
+     MISTRAL_CLKBUF                  1
+     MISTRAL_FF                     87
+     MISTRAL_IB                     21
+     MISTRAL_MLAB                   16
+     MISTRAL_NOT                    11
+     MISTRAL_OB                     45
+== uart_oss
+   Number of cells:                327
+     MISTRAL_ALUT2                  15
+     MISTRAL_ALUT3                  13
+     MISTRAL_ALUT4                  27
+     MISTRAL_ALUT5                  10
+     MISTRAL_ALUT6                  26
+     MISTRAL_ALUT_ARITH            108
+     MISTRAL_CLKBUF                  1
+     MISTRAL_FF                     79
+     MISTRAL_IB                     29
+     MISTRAL_NOT                     4
+     MISTRAL_OB                     15
+== axi_cdma
+   Number of cells:                885
+     MISTRAL_ALUT2                  48
+     MISTRAL_ALUT3                 103
+     MISTRAL_ALUT4                  37
+     MISTRAL_ALUT5                  27
+     MISTRAL_ALUT6                  14
+     MISTRAL_ALUT_ARITH            265
+     MISTRAL_CLKBUF                  1
+     MISTRAL_FF                    251
+     MISTRAL_IB                     33
+     MISTRAL_MLAB                    8
+     MISTRAL_NOT                     9
+     MISTRAL_OB                     89
+== fifo + monitor
+   Number of cells:                534
+     MISTRAL_ALUT2                  58
+     MISTRAL_ALUT3                  39
+     MISTRAL_ALUT4                  47
+     MISTRAL_ALUT5                  98
+     MISTRAL_ALUT6                   2
+     MISTRAL_ALUT_ARITH             50
+     MISTRAL_CLKBUF                  1
+     MISTRAL_FF                     36
+     MISTRAL_IB                     34
+     MISTRAL_NOT                     5
+     MISTRAL_OB                    164
+== cache + monitor
+   Number of cells:                661
+     MISTRAL_ALUT2                  86
+     MISTRAL_ALUT3                  67
+     MISTRAL_ALUT4                  98
+     MISTRAL_ALUT5                  62
+     MISTRAL_ALUT6                  74
+     MISTRAL_ALUT_ARITH             29
+     MISTRAL_CLKBUF                  1
+     MISTRAL_FF                    143
+     MISTRAL_IB                     34
+     MISTRAL_NOT                     1
+     MISTRAL_OB                     66
+== uart + monitor
+   Number of cells:                481
+     MISTRAL_ALUT2                  29
+     MISTRAL_ALUT3                  57
+     MISTRAL_ALUT4                  61
+     MISTRAL_ALUT5                  40
+     MISTRAL_ALUT6                   7
+     MISTRAL_ALUT_ARITH             57
+     MISTRAL_CLKBUF                  1
+     MISTRAL_FF                    112
+     MISTRAL_IB                     34
+     MISTRAL_MLAB                    8
+     MISTRAL_NOT                    10
+     MISTRAL_OB                     65
+== uart_oss + monitor
+   Number of cells:                591
+     MISTRAL_ALUT2                  77
+     MISTRAL_ALUT3                  48
+     MISTRAL_ALUT4                  67
+     MISTRAL_ALUT5                  20
+     MISTRAL_ALUT6                   3
+     MISTRAL_ALUT_ARITH            133
+     MISTRAL_CLKBUF                  1
+     MISTRAL_FF                    140
+     MISTRAL_IB                     34
+     MISTRAL_NOT                     4
+     MISTRAL_OB                     64
+== axi_cdma + monitor
+   Number of cells:               1047
+     MISTRAL_ALUT2                  71
+     MISTRAL_ALUT3                 142
+     MISTRAL_ALUT4                  53
+     MISTRAL_ALUT5                  66
+     MISTRAL_ALUT6                  14
+     MISTRAL_ALUT_ARITH            351
+     MISTRAL_CLKBUF                  1
+     MISTRAL_FF                    226
+     MISTRAL_IB                     34
+     MISTRAL_MLAB                    8
+     MISTRAL_NOT                    10
+     MISTRAL_OB                     71
+== khung FPGA axi_cdma
+   Number of cells:               1981
+     MISTRAL_ALUT2                 115
+     MISTRAL_ALUT3                 194
+     MISTRAL_ALUT4                 157
+     MISTRAL_ALUT5                 218
+     MISTRAL_ALUT6                  64
+     MISTRAL_ALUT_ARITH            476
+     MISTRAL_CLKBUF                  1
+     MISTRAL_FF                    622
+     MISTRAL_IB                     39
+     MISTRAL_M10K                    7
+     MISTRAL_MLAB                    8
+     MISTRAL_NOT                    15
+     MISTRAL_OB                     65

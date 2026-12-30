@@ -1,0 +1,32 @@
+// Lời văn phụ thuộc kết quả (viết sau khi có số liệu; mọi con số đối chiếu với results/hybrid/STATS.md)
+module.exports = {
+  summary: ({ ge, row, S }) => [
+    "Đồ án 2 kết luận rằng chỉ chọn đúng bin mục tiêu thì chưa giúp đóng coverage nhanh hơn: thuật toán biết bin nào còn thiếu nhưng không biết cách tạo ra nó. Đề cương này đề xuất đưa bộ giải SAT vào đúng chỗ thiếu đó. Mô phỏng ngẫu nhiên đưa IP tới một trạng thái sâu, rồi kiểm tra mô hình có giới hạn (BMC) tính ra chuỗi input đi nốt tới bin còn thiếu. Phương pháp được gọi tạm là HyCov.",
+    `**Phần cải thiện, đã có số đo.** Trên 5 IP, trong đó có một bộ AXI DMA mã nguồn mở mới, với 30 seed chốt trước, HyCov đóng coverage ở toàn bộ seed. So với phương pháp của Đồ án 2, số chu kỳ mô phỏng trung vị giảm ${ge("fifo", "Proposed")} lần trên FIFO, ${ge("cache", "Proposed")} lần trên CACHE, ${ge("uart", "Proposed")} lần trên UART, ${ge("uart_oss", "Proposed")} lần trên UART_OSS và ${ge("axi_cdma", "Proposed")} lần trên AXI_CDMA. Về thời gian thật, HyCov chỉ lợi khi simulator đủ chậm; trên Verilator với IP nhỏ, có IP nó còn chậm hơn. Nếu dừng ngay khi coverage đủ 100%, HyCov bắt ít lỗi cấy hơn trên hai IP; một phép thử thăm dò cho thấy khi dùng cùng số chu kỳ thì ngang nhau.`,
+    "**Phần đề xuất mới, cần làm trong luận văn.** Gồm bộ điều phối học được có tính chi phí bộ giải, chia chặng cho chuỗi dài, IP lớn hơn và lỗi thật, và khung chạy trên FPGA DE10. Khung FPGA đã chạy đúng trong mô phỏng và ước lượng chiếm dưới 3% chip, nhưng chưa chạy trên board. Bản đầu tiên của bộ điều phối học được giảm thời gian giải khoảng 5 lần trên UART_OSS nhưng không khác biệt trên bốn IP còn lại.",
+    "Kết hợp mô phỏng với formal không phải ý tưởng mới. Đóng góp dự kiến nằm ở cách dùng đồ thị phụ thuộc giữa các functional bin để chọn trạng thái xuất phát, ở việc điều phối có tính chi phí, và ở một đánh giá có kiểm soát mà người khác chạy lại được. Đề cương ghi rõ phần nào đã đo, phần nào mới là kế hoạch.",
+  ],
+  tsText: ": lợi rõ trên một IP, không khác biệt trên bốn IP",
+  uartQA: "Trên UART tự viết mức giảm nhỏ hơn, và thời gian thật còn chậm hơn vì bộ giải tốn vài giây.",
+  resetQA: "Vì bộ giải không nhìn đủ xa. Ở phiên bản luôn bắt đầu từ reset, CACHE chỉ đóng được 18 trong 30 seed và FIFO cần số chu kỳ gấp 2,7 lần. Ngược lại, trên AXI_CDMA các bin khó chỉ cách reset không quá 16 chu kỳ (theo các lời giải tìm được) nên bắt đầu từ reset là đủ. Đây là lý do luận văn muốn học cách chọn điểm xuất phát thay vì đặt cứng.",
+  bugQA: "Đồ án 2 đã có ví dụ coverage 100% mà lỗi vẫn lọt, và Mohan [10] nghiên cứu đúng vấn đề này. Thử nghiệm ở Mục 4.5 cũng cho thấy bản HyCov chốt trước bắt ít lỗi hơn trên CACHE và UART_OSS khi dừng ngay lúc đóng coverage; khi chạy tiếp cho bằng số chu kỳ thì ngang phương pháp của Đồ án 2. Vì vậy luận văn báo cáo khả năng bắt lỗi song song với coverage.",
+  primary: [
+    "Cả 10 phép so sánh chính đều có ý nghĩa sau hiệu chỉnh Holm và đều nghiêng về HyCov. HyCov đóng coverage ở 150 trên 150 lần chạy. Trên bốn IP ngoài UART, A12 từ 0,93 trở lên, tức là HyCov nhanh hơn ở hầu hết các cặp seed. Trên UART, bản chốt trước dự đoán không khác biệt; thực tế HyCov nhanh hơn nhưng chỉ khoảng 1,4 đến 1,5 lần.",
+    "Bộ giải trả về tổng cộng 637 chuỗi input trên năm IP, và cả 637 chuỗi đều được mô phỏng trên RTL gốc xác nhận chạm đúng bin. Phần lớn bin vẫn do mô phỏng ngẫu nhiên phủ; bộ giải chỉ lo phần đuôi, trung vị 12 bin mỗi lần chạy trên FIFO, 5 trên UART_OSS và 1 đến 2 trên ba IP còn lại.",
+    "Thay bộ sinh nền bằng bộ sinh của Đồ án 2 không cho thấy lợi thêm, nên luận văn dùng CRT knob ngẫu nhiên làm nền vì đơn giản hơn. Bảng 4-1 có dòng này để đối chiếu.",
+  ],
+  ablation: [
+    "Gieo từ trạng thái mô phỏng có ích rõ trên FIFO, CACHE và UART_OSS. Dùng đồ thị phụ thuộc để chọn trạng thái gieo cũng có ích trên đúng ba IP này, so với chọn một trạng thái bất kỳ. Như vậy đồ thị phụ thuộc của Đồ án 2 không giúp chọn mục tiêu nhưng giúp chọn điểm xuất phát.",
+    "Trên UART không thấy khác biệt giữa các phiên bản, nên phần lợi nhỏ ở IP này không thể quy cho việc gieo hay đồ thị. Trên AXI_CDMA, bắt đầu từ reset còn nhanh hơn HyCov (p = 0,046), vì các bin khó ở đây chỉ cách reset một lệnh copy ngắn. Không có điểm xuất phát nào tốt cho mọi IP, và đây là lý do cần bộ điều phối ở Mục 5.1.",
+  ],
+  ts: ["Số chu kỳ không khác biệt trên IP nào. Thời gian giải giảm khoảng 5 lần trên UART_OSS (từ 4,73 xuống 0,93 giây), có ý nghĩa sau hiệu chỉnh, và không khác biệt trên bốn IP còn lại. Học được lịch là có triển vọng nhưng chưa thể xem là đã chứng minh."],
+  wall: [
+    "Trên Verilator, HyCov nhanh hơn CRT knob ngẫu nhiên về thời gian thật ở CACHE, xấp xỉ ở FIFO, và **chậm hơn** ở UART, UART_OSS, AXI_CDMA. So với phương pháp của Đồ án 2, nó nhanh hơn ở FIFO và ngang ở CACHE. Tốc độ hòa vốn cho biết simulator phải chậm tới mức nào thì HyCov bắt đầu thắng CRT knob ngẫu nhiên: từ khoảng 1,3 triệu chu kỳ/giây với FIFO xuống khoảng 16 nghìn chu kỳ/giây với UART.",
+    "Đồ án 2 đo được môi trường UVM của các IP này chậm hơn luồng Verilator trực tiếp 15 đến 70 lần, và thiết kế lớn hơn thì còn chậm hơn nữa. Vì vậy lợi về chu kỳ có khả năng chuyển thành lợi về thời gian trong môi trường thực tế, nhưng điều này phải được đo trực tiếp trong luận văn.",
+  ],
+  bugText: [
+    "Đóng coverage nhanh có mặt trái. Khi dừng ở lúc đóng coverage, bản HyCov chốt trước bắt được ít lỗi hơn hai phương pháp kia trên CACHE và UART_OSS. Trên CACHE, nguyên nhân chính tìm được trong mã: test do bộ giải tạo ra kết thúc chỉ 32 chu kỳ sau khi chạm bin. Lỗi BUG_10, bỏ ghi một line khi flush cache toàn dirty, lọt ở cả 20 seed vì test dừng trước khi hậu quả hiện ra ở output.",
+    "Từ quan sát này, đề cương chạy thêm một phép thử **thăm dò, không có trong bản chốt trước**: cho test chạy tiếp 512 chu kỳ thay vì 32 sau khi chạm bin, rồi chạy ngẫu nhiên tiếp cho đủ số chu kỳ mà phương pháp của Đồ án 2 cần. Bảng 4-7 cho thấy đuôi dài sửa được phần lớn vấn đề trên CACHE (BUG_10 bị bắt ở cả 20 seed) nhưng gần như không giúp trên UART_OSS. Khi hai bên dùng cùng số chu kỳ, khả năng bắt lỗi ngang nhau: HyCov đạt đủ coverage sớm và phần ngân sách còn lại bù được số lỗi thiếu.",
+    "Bài học cho luận văn: chạm bin một lần chưa đủ, và không nên dừng ngay khi coverage đạt 100%. Mohan [10] cũng chỉ ra rằng 100% functional coverage không đảm bảo lỗi bị phát hiện. Độ dài đuôi test và cách dùng ngân sách còn lại sẽ được chốt trước rồi kiểm lại trên seed mới.",
+  ],
+};
