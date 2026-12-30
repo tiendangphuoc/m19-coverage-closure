@@ -20,7 +20,7 @@ BACK = [0, 4, 16, 64]          # lùi điểm cắt δ chu kỳ trước lúc ch
 # HyCov-TS (thử nghiệm sơ bộ cho hướng mới): thay bảng cố định LEVELS/BACK bằng Thompson sampling trên 12 nhánh (K, δ);
 # giá trị nhánh = xác suất thành công lấy mẫu từ Beta / căn bậc hai của (32 + K). Học chung cho mọi bin trong một lần chạy.
 ARMS = [(K, d) for K in (32, 128, 1024) for d in BACK]
-LOG = os.environ.get('HYLOG')
+LOG = os.environ.get('HYLOG'); TAIL = int(os.environ.get('HYTAIL', 32))   # số chu kỳ chạy tiếp sau khi chạm bin (32 = bản chốt trước)
 STALL, MAXT, LEVELS = 10000, 8, [(32, 2000), (128, 2000), (256, 2000), (1024, 5000)]   # (độ sâu K, giới hạn xung đột) theo số lần thất bại
 CFG = {"HyCov": ("CRT-RandKnob", "deps"), "HyCov-v3": ("Abl-noDiff", "deps"), "HyCov-TS": ("CRT-RandKnob", "deps"),
        "HyCov-RandState": ("CRT-RandKnob", "random"), "HyCov-Reset": ("CRT-RandKnob", "reset")}
@@ -77,13 +77,13 @@ def run(dut, method, seed, budget, batch=5, eng=None, keep=False):
             state, _ = eng.replay(stim); cyc += eng.nsim - n0
             kn = {d: v[rng.integers(len(v))] for d, v in dut.KNOBS.items()}; kn["len"] = max(kn["len"], 64)
             fill = dut.gen(kn, rng)
-            while len(fill) < K + 32: fill = np.concatenate([fill, dut.gen(kn, rng)])
+            while len(fill) < K + TAIL: fill = np.concatenate([fill, dut.gen(kn, rng)])
             hv = stim[-1] if len(stim) else fill[0]      # trường cấu hình giữ đúng giá trị tại điểm cắt
             r, w = eng.bmc(state, ix[b], K, cl, fill, hv); tf += time.time() - ts; q["calls"] += 1; log.append((b, a if len(stim) else 'reset', len(stim), K, r, round(time.time() - ts, 3), cyc)); LOG and print(*log[-1], flush=True)
             if ts_on: as_[arm] += r > 0; af_[arm] += r <= 0
             if r <= 0: fails[b] += 1; wait[b] = nr + 2 ** max(0, fails[b] - 3); q["unsat" if r == 0 else "limit"] += 1; continue
             q["sat"] += 1
-            t = np.concatenate([stim, w, fill[r:r + 32]]); tr = sim.run(exe, [t], dut.NOUT)[0]
+            t = np.concatenate([stim, w, fill[r:r + TAIL]]); tr = sim.run(exe, [t], dut.NOUT)[0]
             h, new = book(t, tr, "bmc")
             if b in h: q["confirmed"] += 1
             else: fails[b] += 1

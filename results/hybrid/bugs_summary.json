@@ -1,0 +1,22 @@
+{
+ "fifo": {
+  "CRT-RandKnob": 12.0,
+  "Proposed": 12.0,
+  "HyCov": 11.9
+ },
+ "cache": {
+  "CRT-RandKnob": 11.3,
+  "Proposed": 11.65,
+  "HyCov": 10.35
+ },
+ "uart": {
+  "CRT-RandKnob": 11.9,
+  "Proposed": 11.75,
+  "HyCov": 11.9
+ },
+ "uart_oss": {
+  "CRT-RandKnob": 10.8,
+  "Proposed": 10.65,
+  "HyCov": 9.45
+ }
+}
