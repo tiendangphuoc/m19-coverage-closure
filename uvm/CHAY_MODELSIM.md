@@ -94,7 +94,7 @@ và `summary.json`. Đạt khi dòng cuối là `MULTISEED_RESULT: PASS ... trù
 Log: `sim/log/uvm_msim_multiseed.log`.
 
 Đã chạy (12/12/2026): `make uvm-msim-multiseed-quick` → `MULTISEED_RESULT: PASS 36 lần chạy, trùng Verilator 36/36, trùng báo cáo 36/36`, 1,35 giờ.
-Đã chạy (13/12/2026): `make uvm-msim-multiseed NS=20` (1 luồng) → `MULTISEED_RESULT: PASS 360 lần chạy, trùng Verilator 360/360, trùng báo cáo 360/360`, 88,09 giờ theo đồng hồ (4 lần cache/RFUZZ seed 2015-2018 mỗi lần ~15,6 giờ, nhiều khả năng máy tạm dừng; 356 lần còn lại 25,6 giờ). Bảng: `results/uvm_msim/SUMMARY.md`.
+Đã chạy (13/12/2026): `make uvm-msim-multiseed NS=20` (1 luồng) → `MULTISEED_RESULT: PASS 360 lần chạy, trùng Verilator 360/360, trùng báo cáo 360/360`, 88,09 giờ cộng dồn các lần chạy (4 lần cache/RFUZZ seed 2015-2018 mỗi lần ~15,6 giờ, nhiều khả năng máy tạm dừng; 356 lần còn lại 25,6 giờ). Bảng: `results/uvm_msim/SUMMARY.md`.
 
 ## Cách 2. Trong giao diện ModelSim (không cần WSL, Python)
 
@@ -136,5 +136,5 @@ Vẫn lỗi thì gửi các file `sim/log/uvm_*` để xem.
 - **Nhiều seed trên ModelSim, bản rút gọn** (12/12/2026, `make uvm-msim-multiseed-quick`): 6 phương pháp × 2 seed × 3 IP,
   36/36 trùng Verilator và báo cáo, 1,35 giờ.
 - **Nhiều seed trên ModelSim, đủ 20 seed** (13/12/2026, `make uvm-msim-multiseed NS=20`): 6 phương pháp × 20 seed × 3 IP,
-  360/360 trùng Verilator và báo cáo, 88,09 giờ theo đồng hồ (`results/uvm_msim/SUMMARY.md`).
+  360/360 trùng Verilator và báo cáo, 88,09 giờ cộng dồn các lần chạy (`results/uvm_msim/SUMMARY.md`).
 - Chưa chạy trên ModelSim: `fifo_oss`, chế độ `rand`, `nocg`/`norand`, Questa.

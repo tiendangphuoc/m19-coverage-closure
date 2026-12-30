@@ -127,7 +127,7 @@ function bullets(items, size) {
     "Verilator 5 (Icarus kiểm tra chéo), harness C++ + Python",
     "Scoreboard theo mô hình tham chiếu, coverage plan cố định trước thí nghiệm",
     "12 lỗi cấy giữ lại mỗi IP (9 đơn + 3 sâu)",
-    "Bin unreachable chứng minh bằng k-induction / PDR (yosys-smtbmc)",
+    "Bin unreachable chứng minh bằng k-induction (yosys-smtbmc) / PDR (ABC)",
     "Cùng simulator, cùng ngân sách chu kỳ cho mọi phương pháp",
   ], 13), { x: 0.5, y: 1.2, w: 3.6, h: 3.8 });
   const ips = [
@@ -156,7 +156,7 @@ function bullets(items, size) {
 // ========== 5. Baselines ==========
 {
   const s = newSlide("CONTENT", "Khung kiểm chứng");
-  s.addText("Năm baseline so sánh", { placeholder: "title" });
+  s.addText("Các baseline so sánh", { placeholder: "title" });
   const b = [
     ["CRT", "Constrained-random với một bộ ràng buộc (knob) cố định, không phản hồi coverage"],
     ["CRT knob ngẫu nhiên", "Mỗi test rút một bộ knob ngẫu nhiên, không phản hồi coverage. Thêm sau chấm thử; là baseline khó nhất"],
@@ -171,7 +171,7 @@ function bullets(items, size) {
     T(s, r[0], { x: 1.2, y: y + 0.05, w: 2.3, h: 0.56, fontSize: 14, bold: true, color: C.text2, valign: "middle" });
     T(s, r[1], { x: 3.55, y: y + 0.05, w: 5.8, h: 0.56, fontSize: 13, valign: "middle" });
   });
-  s.addNotes("Em so với năm baseline. CRT là cách làm công nghiệp cơ bản với bộ ràng buộc cố định. CRT knob ngẫu nhiên được thêm sau buổi chấm thử: mỗi test rút một bộ ràng buộc ngẫu nhiên, không cần phản hồi coverage; đây là baseline công bằng và khó nhất. Uniform chọn bin thiếu ngẫu nhiên đều; bản v3 dùng chung toàn bộ bộ máy với phương pháp đề xuất, chỉ khác ở chỗ không có độ khó, phụ thuộc và bandit, nên đây là phép so sánh chính. RFUZZ và DirectFuzz là bản tái hiện rút gọn ý tưởng, không dùng mã gốc FIRRTL, em sẽ nói lại ở phần hạn chế.");
+  s.addNotes("Em so với sáu baseline, tính hai bản Uniform riêng. CRT là cách làm công nghiệp cơ bản với bộ ràng buộc cố định. CRT knob ngẫu nhiên được thêm sau buổi chấm thử: mỗi test rút một bộ ràng buộc ngẫu nhiên, không cần phản hồi coverage; đây là baseline công bằng và khó nhất. Uniform chọn bin thiếu ngẫu nhiên đều; bản v3 dùng chung toàn bộ bộ máy với phương pháp đề xuất, chỉ khác ở chỗ không có độ khó, phụ thuộc và bandit, nên đây là phép so sánh chính. RFUZZ và DirectFuzz là bản tái hiện rút gọn ý tưởng, không dùng mã gốc FIRRTL, em sẽ nói lại ở phần hạn chế.");
 }
 
 // ========== 6. Method ==========
@@ -203,7 +203,7 @@ function bullets(items, size) {
   const steps = [
     ["Chọn bin", "chưa phủ, Thompson"],
     ["Chọn toán tử", "bandit 4 nhánh"],
-    ["Sinh test", "tiền tố + hậu tố"],
+    ["Sinh test", "tiền tố bin hiếm nhất + hậu tố"],
     ["Mô phỏng", "Verilator, scoreboard"],
     ["Cập nhật", "coverage, Beta, bandit"],
   ];
@@ -298,11 +298,11 @@ function bullets(items, size) {
   s.addText("Đường đóng coverage: phần đuôi quyết định", { placeholder: "title" });
   s.addImage({ path: FIG + "coverage_curves.png", x: 0.5, y: 1.1, w: 9.0, h: 9.0 * 608 / 2080, altText: "Đường đóng coverage trung vị trên các seed của FIFO, CACHE, UART cho Proposed, Uniform-v3, CRT-RandKnob, DirectFuzz, CRT" });
   T(s, bullets([
-    "Mọi phương pháp lên trên 85% rất nhanh; khác biệt nằm ở vài bin cuối",
+    "Trừ DirectFuzz trên FIFO, mọi phương pháp đều vượt 85%; khác biệt nằm ở vài bin cuối",
     "DirectFuzz và CRT dừng ở 84–95%: đột biến bit không giữ được trạng thái sâu như FIFO đầy",
     "Đề xuất, Uniform v3 và CRT knob ngẫu nhiên gần như trùng nhau đến 95%",
   ], 13), { x: 0.5, y: 3.85, w: 9.0, h: 1.25 });
-  s.addNotes("Đây là đường coverage trung vị và khoảng tứ phân vị. Mọi phương pháp lên trên 85% rất nhanh, khác biệt chỉ ở vài bin cuối, đúng như bài toán phần đuôi. DirectFuzz và CRT dừng ở khoảng 84 đến 95%; với FIFO, đột biến từng bit đầu vào phá trạng thái đầy nên không tới được các bin sâu. Ba đường còn lại gần như trùng nhau đến 95%, nghĩa là phải dùng kiểm định thống kê ở phần đuôi mới phân biệt được.");
+  s.addNotes("Đây là đường coverage trung vị và khoảng tứ phân vị. Đề xuất, Uniform v3 và CRT knob ngẫu nhiên lên trên 85% rất nhanh, khác biệt giữa chúng chỉ ở vài bin cuối, đúng như bài toán phần đuôi. DirectFuzz và CRT dừng ở khoảng 84 đến 95%; với FIFO, đột biến từng bit đầu vào phá trạng thái đầy nên không tới được các bin sâu. Ba đường còn lại gần như trùng nhau đến 95%, nghĩa là phải dùng kiểm định thống kê ở phần đuôi mới phân biệt được.");
 }
 
 // ========== 11. Stats table 20 seeds ==========
@@ -331,20 +331,19 @@ function bullets(items, size) {
 {
   const s = newSlide("CONTENT", "Kết quả");
   s.addText("Vòng xác nhận 50 seed, chốt trước khi chạy", { placeholder: "title" });
-  s.addImage({ path: FIG + "confirm50_box.png", x: 0.4, y: 1.1, w: 5.6, h: 5.6 * 1056 / 2080, altText: "Biểu đồ hộp số chu kỳ tới 100% trên 6 IP trong vòng xác nhận 50 seed" });
-  T(s, "Đường đứt: ngân sách. Điểm bên phải: không đạt 100%.", { x: 0.4, y: 4.0, w: 5.6, h: 0.3, fontSize: 10, color: C.accent3 });
+  s.addImage({ path: FIG + "confirm50_box_slide.png", x: 0.5, y: 0.98, w: 8.4, h: 8.4 * 1040 / 2400, altText: "Biểu đồ hộp số chu kỳ tới 100% trên 6 IP trong vòng xác nhận 50 seed" });
+  T(s, [{ text: "Vạch đứt: ngân sách.", options: { breakLine: true } }, { text: "Điểm bên phải vạch: không đạt 100%." }], { x: 8.95, y: 1.6, w: 0.9, h: 1.6, fontSize: 10, color: C.accent3 });
   const rows = [
-    ["Chính: so với Uniform v3", "FIFO tốt hơn (p Holm 0,011; A12 0,68). 5 IP còn lại: không khác biệt có ý nghĩa", C.accent1],
-    ["So với CRT knob ngẫu nhiên", "Tốt hơn FIFO (0,033), CACHE (0,002). Kém hơn UART_OSS (0,033; A12 0,35). Ngang 3 IP", C.accent2],
+    ["Chính: so với Uniform v3", "FIFO tốt hơn (p Holm 0,011; A12 0,68); 5 IP còn lại ngang", C.accent1],
+    ["So với CRT knob ngẫu nhiên", "Tốt hơn FIFO (0,033), CACHE (0,002); kém hơn UART_OSS (0,033)", C.accent2],
     ["So với Bỏ độ khó", "Ngang trên cả 6 IP (p Holm = 1)", C.accent4],
   ];
   rows.forEach((r, i) => {
-    const y = 1.15 + i * 1.3;
-    card(s, 6.2, y, 3.3, 1.18, C.background2, "c50-" + i);
-    T(s, [{ text: r[0], options: { bold: true, color: r[2], breakLine: true, fontSize: 13 } }, { text: r[1], options: { fontSize: 12 } }], { x: 6.35, y: y + 0.08, w: 3.05, h: 1.05 });
+    const x = 0.5 + i * 3.03;
+    card(s, x, 4.63, 2.9, 0.55, C.background2, "c50-" + i);
+    T(s, [{ text: r[0], options: { bold: true, color: r[2], breakLine: true, fontSize: 11 } }, { text: r[1], options: { fontSize: 10 } }], { x: x + 0.1, y: 4.65, w: 2.72, h: 0.52, valign: "middle" });
   });
-  T(s, "Nguồn: results/confirm50/STATS.md; thiết kế: docs/KIEM_DINH_XAC_NHAN.md", { x: 0.4, y: 4.35, w: 5.6, h: 0.5, fontSize: 10, color: C.accent3 });
-  s.addNotes("Vòng xác nhận 50 seed mới trên cả 6 IP. Thiết kế được commit trước khi chạy. Phép so sánh chính là đề xuất so với Uniform v3, hiệu chỉnh Holm trên 6 IP. Kết quả: đề xuất nhanh hơn có ý nghĩa trên FIFO, p sau Holm 0,011, A12 0,68; năm IP còn lại không khác biệt có ý nghĩa. So với CRT knob ngẫu nhiên: tốt hơn trên FIFO và CACHE tự viết, nhưng kém hơn có ý nghĩa trên UART_OSS, ngang trên ba IP còn lại. So với bản bỏ điểm độ khó: ngang trên cả 6 IP. Nghĩa là thành phần độ khó, vốn là giả thuyết cốt lõi, không tạo ra khác biệt đo được.");
+  s.addNotes("(Nguồn: results/confirm50/STATS.md; thiết kế: docs/KIEM_DINH_XAC_NHAN.md.) Vòng xác nhận 50 seed mới trên cả 6 IP. Thiết kế được commit trước khi chạy. Phép so sánh chính là đề xuất so với Uniform v3, hiệu chỉnh Holm trên 6 IP. Kết quả: đề xuất nhanh hơn có ý nghĩa trên FIFO, p sau Holm 0,011, A12 0,68; năm IP còn lại không khác biệt có ý nghĩa. So với CRT knob ngẫu nhiên: tốt hơn trên FIFO và CACHE tự viết, nhưng kém hơn có ý nghĩa trên UART_OSS, ngang trên ba IP còn lại. So với bản bỏ điểm độ khó: ngang trên cả 6 IP. Nghĩa là thành phần độ khó, vốn là giả thuyết cốt lõi, không tạo ra khác biệt đo được.");
 }
 
 // ========== 13. Ablation ==========
@@ -410,7 +409,7 @@ function bullets(items, size) {
   T(s, "IP mã nguồn mở (20 seed 3000–3019)", { x: 0.5, y: 1.2, w: 4.3, h: 0.35, fontSize: 15, bold: true, color: C.text2 });
   T(s, bullets([
     "Đề xuất đạt 100%: UART_OSS 19/20, FIFO_OSS 20/20, CACHE_OSS 18/20; CRT, RFUZZ, DirectFuzz 0/20",
-    "So với Uniform v2 và CRT knob ngẫu nhiên: không khác biệt có ý nghĩa (p ≥ 0,21). So với Uniform v3: UART_OSS p = 0,047 chưa hiệu chỉnh, mất ý nghĩa sau Holm",
+    "So với Uniform v3 (baseline chính): UART_OSS nhanh hơn, p = 0,047 chưa hiệu chỉnh (A12 0,69), vòng 50 seed không lặp lại (p Holm 0,62); FIFO_OSS, CACHE_OSS ngang",
     "Phát hiện trên RTL gốc uart_rx.v: cờ overrun bật khi byte cũ được đọc đúng chu kỳ byte mới xong, dù không mất byte",
   ], 13), { x: 0.5, y: 1.62, w: 4.3, h: 3.4 });
   card(s, 5.1, 1.2, 4.4, 3.85, C.background2, "uvm");
@@ -421,7 +420,7 @@ function bullets(items, size) {
     "Golden + 12 lỗi mỗi IP: trace, scoreboard, coverage trùng Python",
     "6 phương pháp × 20 seed × 3 IP qua UVM: đường coverage trùng luồng gốc 360/360 trên cả Verilator và ModelSim",
   ], 11), { x: 5.3, y: 3.45, w: 4.0, h: 1.55 });
-  s.addNotes("Trên ba IP mã nguồn mở, các phương pháp có mục tiêu vẫn thắng xa CRT cố định, RFUZZ, DirectFuzz, nhưng đề xuất không hơn Uniform hay CRT knob ngẫu nhiên. Em cũng tìm được một hành vi thật trên RTL gốc của uart_rx: cờ overrun bật khi byte cũ được đọc đúng chu kỳ byte mới hoàn tất, dù không mất byte nào. Em gọi đây là hành vi bảo thủ, chưa khẳng định là lỗi. Bên phải là môi trường UVM, chạy trên Verilator 5.054 và ModelSim SE-64 2020.4: có scoreboard và covergroup viết bằng SystemVerilog, thuật toán Python điều khiển qua file stimulus. Em kiểm chéo bản golden và 12 bản lỗi: trace, kết quả scoreboard và coverage đều trùng với luồng Python, Em chạy lại thí nghiệm 20 seed của đề xuất và 5 baseline trên ba IP tự viết qua UVM, tổng 360 lần chạy, trên cả Verilator và ModelSim: cả 360 lần đường coverage trùng hệt luồng gốc và số liệu trùng báo cáo, nên bảng kết quả không phụ thuộc simulator. Trên ModelSim một luồng, lượt này mất khoảng 26 giờ.");
+  s.addNotes("Trên ba IP mã nguồn mở, các phương pháp có mục tiêu vẫn thắng xa CRT cố định, RFUZZ, DirectFuzz, nhưng so với baseline chính Uniform v3 thì đề xuất chỉ nhanh hơn trên UART_OSS với p bằng 0,047 chưa hiệu chỉnh, và vòng xác nhận 50 seed không lặp lại kết quả này, p Holm 0,62; FIFO_OSS và CACHE_OSS ngang. So với CRT knob ngẫu nhiên cũng không hơn. Em cũng tìm được một hành vi thật trên RTL gốc của uart_rx: cờ overrun bật khi byte cũ được đọc đúng chu kỳ byte mới hoàn tất, dù không mất byte nào. Em gọi đây là hành vi bảo thủ, chưa khẳng định là lỗi. Bên phải là môi trường UVM, chạy trên Verilator 5.054 và ModelSim SE-64 2020.4: có scoreboard và covergroup viết bằng SystemVerilog, thuật toán Python điều khiển qua file stimulus. Em kiểm chéo bản golden và 12 bản lỗi: trace, kết quả scoreboard và coverage đều trùng với luồng Python, Em chạy lại thí nghiệm 20 seed của đề xuất và 5 baseline trên ba IP tự viết qua UVM, tổng 360 lần chạy, trên cả Verilator và ModelSim: cả 360 lần đường coverage trùng hệt luồng gốc và số liệu trùng báo cáo, nên bảng kết quả không phụ thuộc simulator. Trên ModelSim một luồng, lượt này mất khoảng 26 giờ.");
 }
 
 // ========== 14b. Waveform ==========
@@ -455,7 +454,7 @@ function bullets(items, size) {
     ["Giả thuyết cốt lõi chưa đứng", "Ở v3 mục tiêu không điều khiển test; khi có điều khiển, độ khó vẫn không thắng chọn đều"],
     ["Baseline mạnh ngang ngửa", "CRT knob ngẫu nhiên ngang hoặc nhanh hơn trên UART và IP mở; trên IP mở chỉ cần đa dạng ràng buộc là đủ"],
     ["RFUZZ, DirectFuzz rút gọn", "Không dùng mã gốc: cần đưa RTL về FIRRTL và dựng lại chuỗi Scala/Rust, không vừa thời gian"],
-    ["IP nhỏ, lỗi cấy", "Lỗi do mình cấy, nhãn “sâu” chưa chuẩn (cache_oss: CRT bắt sau ~2k chu kỳ). Không có lỗi thật"],
+    ["IP nhỏ, lỗi cấy", "Lỗi do mình cấy, nhãn “sâu” chưa chuẩn (cache_oss: CRT bắt ở mọi seed, trung vị 1,5k–6k chu kỳ). Không có lỗi thật"],
     ["Đồ thị phụ thuộc khai báo tay", "Người viết coverage plan phải khai báo; chưa tự trích từ RTL"],
     ["Phạm vi simulator", "ModelSim: 360 lần chạy UVM + waveform; IP mở, ablation, 50 seed chỉ trên Verilator; không có bản quyền Questa/VCS"],
   ];
@@ -477,7 +476,7 @@ function bullets(items, size) {
     { text: "Khung đánh giá công bằng, tái lập: 6 IP, coverage plan chốt trước, bin unreachable có chứng minh; 360/360 lần chạy trùng luồng gốc trên cả Verilator và ModelSim", options: { bullet: true, breakLine: true, paraSpaceAfter: 8 } },
     { text: "Kết quả âm chốt trước, có giải thích: độ khó ngang chọn đều (A12 0,46–0,55, 6 IP, 50 seed), kể cả khi mục tiêu điều khiển việc sinh test; bin đuôi là lá của đồ thị", options: { bullet: true, breakLine: true, paraSpaceAfter: 8 } },
     { text: "Hai thành phần có hiệu quả: bandit toán tử (p Holm 0,010 FIFO, 0,017 UART) và cắt tiền tố (CACHE p = 0,024)", options: { bullet: true, breakLine: true, paraSpaceAfter: 8 } },
-    { text: "Hướng tiếp: tự trích đồ thị phụ thuộc từ RTL, IP lớn hơn với lỗi thật, so với RFUZZ/DirectFuzz gốc, chạy trên simulator thương mại", options: { bullet: true, color: C.accent2 } },
+    { text: "Hướng tiếp: tự trích đồ thị phụ thuộc từ RTL, IP lớn hơn với lỗi thật, so với RFUZZ/DirectFuzz gốc, chạy cả IP mã nguồn mở và ablation trên simulator thương mại", options: { bullet: true, color: C.accent2 } },
   ], { isTextBox: true, x: 0.6, y: 2.15, w: 8.8, h: 3.0, fontSize: 15, color: C.background2, valign: "top", margin: 0 });
   s.addNotes("Tóm lại, đồ án có ba đóng góp. Một, khung đánh giá công bằng và tái lập: 6 IP, coverage plan chốt trước, bin unreachable có chứng minh, và thí nghiệm 20 seed của 6 phương pháp chạy lại qua UVM trùng luồng gốc 360 trên 360 lần trên cả Verilator và ModelSim. Hai, một kết quả âm có thiết kế chốt trước và có giải thích: chọn mục tiêu theo độ khó ngang chọn đều trên cả 6 IP, kể cả khi mục tiêu điều khiển việc sinh test, vì bin đuôi là lá của đồ thị với tiền điều kiện đã phủ từ sớm. Ba, hai thành phần có hiệu quả đo được là bandit chọn toán tử và cắt tiền tố. Hướng phát triển: tự trích đồ thị phụ thuộc từ RTL, thử IP lớn hơn với lỗi thật, so với mã gốc RFUZZ/DirectFuzz và chạy trên simulator thương mại. Em cảm ơn thầy cô đã lắng nghe.");
 }

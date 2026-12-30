@@ -412,7 +412,7 @@ Lỗi sâu: CRT, RFUZZ, DirectFuzz bắt khoảng 1/3 lỗi sâu trên FIFO và 
 | CACHE_OSS (600k) | 18/20 | 20/20 | 0/20 | p = 0,72 |
 
 Cách đọc: "có hướng thắng không hướng" lặp lại được trên IP người khác viết; "đề xuất thắng chọn đều" thì không.
-Có một lỗi sâu không ai bắt được (FIFO_OSS BUG_10) và ba lỗi "sâu" của cache_oss thật ra dễ (CRT bắt sau khoảng 2k chu kỳ).
+Có một lỗi sâu không ai bắt được (FIFO_OSS BUG_10) và ba lỗi "sâu" của cache_oss thật ra dễ (CRT bắt ở mọi seed, trung vị 1,5k–6k chu kỳ).
 Ngoài ra tìm được một hành vi đáng chú ý của `uart_rx.v` gốc: đọc byte cũ đúng chu kỳ byte mới đến vẫn bật overrun.
 
 Trung thực về giới hạn là điểm cộng khi bảo vệ.

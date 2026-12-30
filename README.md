@@ -22,9 +22,10 @@ bandit phân bổ ngân sách giữa các toán tử sinh test, có rút ngắn 
 
 ## Phương pháp đề xuất
 
-1. **Chọn mục tiêu:** chỉ nhắm bin "biên" (mọi bin tiền điều kiện đã phủ). Điểm = p_b × (1 + số bin chưa phủ phụ thuộc vào b),
-   với p_b ~ Beta(1, 1 + số lần nhắm b đã đạt tiền điều kiện mà vẫn trượt) (Thompson sampling).
-2. **Tái dùng tiền tố theo trạng thái:** lấy test từng đạt bin tiền điều kiện, cắt đúng tại chu kỳ đạt nó
+1. **Chọn mục tiêu (bản v3):** xét mọi bin chưa phủ. Điểm = p_b × (1 + số bin chưa phủ phụ thuộc vào b) × 0,5^d(b),
+   với p_b ~ Beta(1, 1 + số lần nhắm b đã đạt tiền điều kiện mà vẫn trượt) (Thompson sampling), d(b) là độ sâu trên đồ thị phụ thuộc.
+   (Bản v2 chỉ nhắm bin biên, tức bin có mọi tiền điều kiện đã phủ.)
+2. **Tái dùng tiền tố theo trạng thái:** lấy test từng đạt bin nguồn (v3: bin hiếm nhất đã phủ), cắt đúng tại chu kỳ đạt nó
    (tìm nhị phân trên trace, DUT nhân quả), rồi nối hậu tố sinh theo ràng buộc học được hoặc havoc.
 3. **Bandit:** Thompson sampling có chiết khấu chọn giữa 4 toán tử (random knob, knob tối ưu cho mục tiêu, havoc, nối hậu tố).
 
@@ -85,7 +86,7 @@ SIM_BACKEND=uvm python core/exp_smoke.py fifo 200000 2
 
 Testbench `tb/tb_top.sv` đọc stimulus (text) do Python sinh và ghi trace; scoreboard và coverage chạy trong
 Python trên trace đó, nên kết quả trùng khớp từng bit với luồng Verilator (`python tb/crosscheck.py icarus`
-đã kiểm: 3 IP, golden và 36 mutant đều trùng). Luồng ModelSim chưa được chạy thử trên ModelSim thật.
+đã kiểm: 3 IP, golden và 36 mutant đều trùng). Trên ModelSim SE-64 2020.4 đã chạy một test FIFO (`make wave`, scoreboard PASS); bộ kiểm chéo nhiều test của testbench này chưa chạy trên ModelSim.
 
 ```bash
 # chạy toàn bộ vòng lặp phương pháp bằng ModelSim (vlog/vsim trong PATH)
@@ -103,14 +104,14 @@ Python. Bản có covergroup nằm ở `uvm/` (cần simulator hỗ trợ UVM: V
 |---|---|---|---|---|
 | `uart_oss` | github.com/alexforencich/verilog-uart (`1b867e5`) | MIT | IP giao tiếp | 64 (1, chứng minh k-induction) |
 | `fifo_oss` | github.com/alexforencich/verilog-axis, `axis_fifo.v` (`48ff7a7`) | MIT | FIFO điều khiển khung | 60 (4, chứng minh PDR) |
-| `cache_oss` | github.com/lowRISC/ibex, `ibex_icache.sv` (`743aa1a`) | Apache-2.0 | cache controller | 45 (2, theo đặc tả, **chưa** chứng minh formal) |
+| `cache_oss` | github.com/lowRISC/ibex, `ibex_icache.sv` (`743aa1a`) | Apache-2.0 | cache controller | 45 (2, mới có kết quả giới hạn độ sâu, **chưa** chứng minh không giới hạn) |
 
 Thứ tự làm và những điểm cần đọc cẩn thận (coverage plan viết sau khi đã đọc README/tài liệu của IP, lỗi cấy viết
 sau khi đọc RTL, ...) ghi trong `docs/IP_MA_NGUON_MO.md`. Môi trường UVM có thêm FIFO mở (`IP_FIFO_OSS`).
 
 ## Giới hạn (so với lộ trình 18 tháng gốc)
-- Thí nghiệm chính (20 seed × 12 cấu hình) chạy trên luồng Python + Verilator vì nhanh hơn luồng UVM khoảng 15-70 lần;
-  luồng UVM (`uvm/`) cho cùng kết quả trên các lần đã đối chiếu nhưng chưa chạy lại toàn bộ thí nghiệm. Trên simulator thương mại mới chạy UVM trên ModelSim SE-64 2020.4 với 50 test mỗi IP (bản đúng).
+- Thí nghiệm chính (20 seed × 14 cấu hình) chạy trên luồng Python + Verilator vì nhanh hơn luồng UVM khoảng 15-70 lần;
+  luồng UVM (`uvm/`) cho cùng kết quả trên các lần đã đối chiếu nhưng chưa chạy lại toàn bộ thí nghiệm. Trên ModelSim SE-64 2020.4 đã chạy lại 6 phương pháp × 20 seed × 3 IP tự viết (trùng 360/360); Uniform v3, ablation, IP mã nguồn mở và vòng 50 seed chưa chạy.
 - Coverage plan có hai bản cài đặt (Python `duts/<ip>/dut.py` và SV `uvm/<ip>_cov.svh`), được giữ khớp bằng `uvm/crosscheck_uvm.py`.
 - 3 IP tự viết nhỏ; 3 IP mã nguồn mở cũng cỡ nhỏ-vừa. Lỗi cấy thủ công (kể cả trên IP mở), không có lỗi thật từ lịch sử sửa lỗi.
 - DirectFuzz là bản tái hiện rút gọn ý tưởng (mutation mức bit/trường input, năng lượng theo khoảng cách trên đồ thị phụ thuộc), không dùng mã gốc.

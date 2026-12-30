@@ -124,7 +124,7 @@ Bảng đầy đủ nằm trong `results/SUMMARY.md`. Thống kê nằm trong `r
   - BUG_10 (sâu: ≥ 3 khung trong FIFO và FIFO đầy) **không phương pháp nào bắt được** (0/20).
   - BUG_5 chỉ bắt được 9/20.
 - cache_oss:
-  - Các lỗi gắn nhãn "sâu" thật ra **không sâu**: CRT bắt được BUG_9/10/11 sau khoảng 2k chu kỳ.
+  - Các lỗi gắn nhãn "sâu" thật ra **không sâu**: CRT bắt được BUG_9/10/11 ở mọi seed, trung vị 1,5k–6k chu kỳ.
   - Lỗi khó nhất là BUG_7, với 10/20 seed.
 
 Ý nghĩa: nhãn "sâu" là do mình đặt khi đọc RTL. Thí nghiệm cho thấy cách đặt đó chưa chính xác với cache_oss.
