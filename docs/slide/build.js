@@ -71,7 +71,7 @@ function bullets(items, size) {
     { text: "Thực tập 2 · Đề tài M19", options: { breakLine: true, bold: true, color: C.accent2 } },
     { text: "SVTH: Đặng Phước Tiến · MSSV 2470455", options: { breakLine: true } },
     { text: "GVHD: PGS. TS. Trần Hoàng Linh", options: { breakLine: true } },
-    { text: "Khoa Điện – Điện tử, Trường ĐH Bách Khoa – ĐHQG TP.HCM · 12/2026" },
+    { text: "Khoa Điện – Điện tử, Trường ĐH Bách Khoa – ĐHQG TP.HCM · 01/2027" },
   ], { placeholder: "body" });
   s.addNotes("Em chào thầy cô. Em là Đặng Phước Tiến, MSSV 2470455. Đề tài của em là M19: sinh stimulus hướng mục tiêu để đóng functional coverage cho các IP điều khiển, GVHD là PGS. TS. Trần Hoàng Linh. Bài trình bày khoảng 12 phút, gồm: bài toán, khung kiểm chứng, phương pháp, kết quả (kể cả phần không như kỳ vọng) và kết luận.");
 }
