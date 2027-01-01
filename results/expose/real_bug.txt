@@ -1,0 +1,8 @@
+orig seed 21 coverage 71 / 71 chu kỳ 2021000 tests 720 lệch trạng thái 337 đầu tiên ở 9200 lệch output 0
+orig seed 22 coverage 71 / 71 chu kỳ 339500 tests 140 lệch trạng thái 52 đầu tiên ở 2648 lệch output 0
+orig seed 23 coverage 71 / 71 chu kỳ 1005500 tests 340 lệch trạng thái 138 đầu tiên ở 7625 lệch output 0
+orig seed 24 coverage 71 / 71 chu kỳ 2543500 tests 880 lệch trạng thái 368 đầu tiên ở 2361 lệch output 0
+mod seed 21 coverage 71 / 71 chu kỳ 2021000 tests 720 lệch trạng thái 346 đầu tiên ở 9200 lệch output 33
+mod seed 22 coverage 71 / 71 chu kỳ 339500 tests 140 lệch trạng thái 53 đầu tiên ở 2648 lệch output 6
+mod seed 23 coverage 71 / 71 chu kỳ 1005500 tests 340 lệch trạng thái 142 đầu tiên ở 7625 lệch output 9
+mod seed 24 coverage 71 / 71 chu kỳ 2543500 tests 880 lệch trạng thái 387 đầu tiên ở 2361 lệch output 35
