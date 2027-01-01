@@ -11,8 +11,10 @@ const {
 const HERE = __dirname;
 const FONT = "Times New Roman";
 const mm = (x) => Math.round((x * 1440) / 25.4);
-const LINE = 312; // 1.3 dòng
-const TEXT_W = mm(210 - 40 - 25);
+const LV = !!process.env.LV_FORMAT;            // định dạng luận văn thạc sĩ của trường: lề trái 35, phải 20, trên/dưới 30 mm, giãn dòng 1,5
+const LINE = LV ? 360 : 312; // 1.5 hoặc 1.3 dòng
+const TEXT_W = mm(210 - (LV ? 55 : 65));
+const FIG = process.env.FIG_DIR || path.join(__dirname, "fig");
 
 // ---------------------------------------------------------------- helpers
 function runs(text, base = {}) {
@@ -48,7 +50,7 @@ function chap() { return state.chapter; }
 const state = { chapter: 0 };
 function figure(file, caption, widthMm) {
   const ch = chap(); figNo[ch] = (figNo[ch] || 0) + 1;
-  const buf = fs.readFileSync(path.join(HERE, "fig", file));
+  const buf = fs.readFileSync(path.join(FIG, file));
   const { w, h } = pngSize(buf);
   const wpx = Math.round((Math.min(widthMm, 145) / 25.4) * 96);
   const hpx = Math.round((wpx * h) / w);

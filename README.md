@@ -116,3 +116,14 @@ sau khi đọc RTL, ...) ghi trong `docs/IP_MA_NGUON_MO.md`. Môi trường UVM 
 - 3 IP tự viết nhỏ; 3 IP mã nguồn mở cũng cỡ nhỏ-vừa. Lỗi cấy thủ công (kể cả trên IP mở), không có lỗi thật từ lịch sử sửa lỗi.
 - DirectFuzz là bản tái hiện rút gọn ý tưởng (mutation mức bit/trường input, năng lượng theo khoảng cách trên đồ thị phụ thuộc), không dùng mã gốc.
 - Đồ thị phụ thuộc giữa các bin do người viết coverage plan khai báo.
+
+## Hướng luận văn: FPGA DE10-Standard kết hợp bộ giải SAT (`accel/`)
+
+Lõi PicoRV32 cùng bộ sinh test và khối đo coverage 429 bin. FPGA tìm điểm gần trúng, bộ giải tìm giá trị dữ liệu còn thiếu. Mới chạy trong mô phỏng, chưa chạy board.
+
+- `python accel/check.py 150 1`: đối chiếu RTL của FPGA với mô hình bộ giải.
+- `python accel/hybrid.py uniform 1 full 60 3`: chạy vòng lặp 60 giây. `python accel/rand.py tuned 11 50`: chỉ chạy ngẫu nhiên.
+- `python accel/sim_top.py check`: chạy script điều khiển board với board giả lập.
+- Nạp board: `accel/quartus/HUONG_DAN.md`. Số đo: `results/accel/SUMMARY.md`. Đề cương: `docs/proposal_de10/`.
+
+Chạy từ thư mục gốc với `PYTHONPATH=.`.
