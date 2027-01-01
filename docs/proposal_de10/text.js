@@ -7,6 +7,7 @@ module.exports = (S, vn) => {
   const A = (v, t) => { const L = S.abl[v]; return [t, v === "full" ? `**${rg(L, "covered")}**` : rg(L, "covered"), rg(L, "calls"), rg(L, "sat"), v === "nosteer" ? "rất ít lần gọi" : rg(L, "med_call", (x) => vn(x.toFixed(2)))]; };
   const allH = S.hyb.filter((r) => r.sat), sat = allH.reduce((a, r) => a + r.sat, 0), conf = allH.reduce((a, r) => a + r.confirmed, 0), full = S.hyb.filter((r) => r.var === "full"), miss = full.reduce((a, r) => a + r.missing.length, 0), missB = full.reduce((a, r) => a + r.missing.filter((b) => /blt|beq/.test(b)).length, 0);
   const U = S.union_tuned, tf = hy("tuned", "full"), tot = rg(tf.map((r) => ({ t: r.t_fpga + r.t_sat })), "t", (x) => Math.round(x)), uf = hy("uniform", "full"), totU = rg(uf.map((r) => ({ t: r.t_fpga + r.t_sat })), "t", (x) => Math.round(x));
+  const vi = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, ".");
   return {
     summary: [
       "Test ngẫu nhiên phủ nhanh phần lớn coverage plan rồi dừng ở một số ít bin khó. FPGA chạy thiết kế rất nhanh nhưng vẫn là thử ngẫu nhiên. Bộ giải SAT tính thẳng ra được test, nhưng quá tải với thiết kế cỡ vi xử lý. Đề cương đề xuất ghép hai bên: FPGA tìm các *điểm gần trúng*, tức là đã đúng lệnh và đúng thứ tự, còn bộ giải chỉ tìm giá trị dữ liệu còn thiếu.",
@@ -14,7 +15,7 @@ module.exports = (S, vn) => {
       T_honest(),
       "**Chưa có.** Thiết kế chưa chạy trên board. Project Quartus cho DE10-Standard, script điều khiển và tệp kết quả để đối chiếu đã sẵn sàng; đây là mốc đầu tiên của luận văn. Khả năng bắt lỗi thật cũng chưa được chứng minh.",
     ],
-    confirm: `Các lần chạy có bộ giải tìm được tổng cộng ${sat} chuỗi, và cả ${conf} chuỗi đều chạm đúng bin khi phát lại trên RTL.`,
+    confirm: `Các lần chạy có bộ giải tìm được tổng cộng ${vi(sat)} chuỗi, và cả ${vi(conf)} chuỗi đều chạm đúng bin khi phát lại trên RTL.`,
     main: [rowR("uniform", "Đều"), rowH("uniform", "Đều", "steeronly", "Có lái, không bộ giải"), rowH("uniform", "Đều", "full", "**Có lái và bộ giải**"), rowR("tuned", "Chỉnh tay"), rowH("tuned", "Chỉnh tay", "steeronly", "Có lái, không bộ giải"), rowH("tuned", "Chỉnh tay", "full", "**Có lái và bộ giải**")],
     mainText: [
       `**Khi bộ sinh không biết trước giá trị biên, bộ giải tạo ra khác biệt lớn:** ${to(UF)} bin so với ${to(UR)} bin khi chạy ngẫu nhiên và ${to(US)} bin khi chỉ lái. Các bin còn lại cần những cặp giá trị 32 bit mà dữ liệu ngẫu nhiên đều gần như không bao giờ sinh ra, nên chạy lâu hơn trên FPGA cũng không thay đổi kết luận này.`,
@@ -25,7 +26,7 @@ module.exports = (S, vn) => {
       "**FPGA dẫn đường là phần quyết định.** Khi bộ giải phải tự đi từ reset, mọi lần gọi đều hết giới hạn và không tìm được chuỗi nào. Khi không lái bộ sinh, điểm gần trúng hiếm tới mức bộ giải gần như không được gọi.",
       "**Chỉ thả phần dữ liệu liên quan cũng có ích rõ.** Với một bin thử riêng, công thức khi thả mọi dữ liệu có 11,5 triệu cổng và không giải xong trong 50 giây. Khi chỉ thả các chu kỳ cấp toán hạng, các lần tìm được lời giải thường chỉ cần vài trăm tới khoảng một nghìn cổng và khoảng 0,1 giây. Ở bảng trên, mọi cách chạy từ trạng thái FPGA đều bị dừng khi công thức vượt 250 nghìn nút, nên cách thả rộng hay bị dừng sớm.",
       "Bảng này chỉ có hai seed mỗi dòng, đủ để thấy chênh lệch lớn nhưng chưa đủ để kiểm định thống kê."],
-    limits: ["Chưa chạy trên board. Mọi số giây FPGA là suy ra từ 50 MHz và chưa gồm thời gian truyền qua cáp USB.", `Số lần chạy còn ít (2 đến ${rd("tuned").length} mỗi dòng), chưa có kiểm định thống kê. Phương pháp và một phần coverage plan được chỉnh trong khi thử trên chính các seed này, nên đây là kết quả thăm dò.`,
+    limits: ["Chưa chạy trên board. Mọi số giây FPGA là suy ra từ 50 MHz và chưa gồm thời gian truyền qua cáp USB.", `Số lần chạy còn ít (${Math.min(rd("uniform").length, 2)} đến ${rd("tuned").length} mỗi dòng), chưa có kiểm định thống kê. Phương pháp và một phần coverage plan được chỉnh trong khi thử trên chính các seed này, nên đây là kết quả thăm dò.`,
       `Chưa lần chạy nào đóng đủ 429 bin. ${missB} trên ${miss} bin còn thiếu trong các lần chạy đầy đủ có lệnh rẽ nhánh.`, "Điểm gần trúng và quy tắc lần ngược dữ liệu đang dựa trên hiểu biết về vi xử lý. Chưa biết dùng cho loại IP khác tốt tới đâu.", "Chưa đo khả năng bắt lỗi."],
     branch: `Trong các lần chạy đầy đủ, ${missB} trên ${miss} bin còn thiếu có lệnh rẽ nhánh. Nguyên nhân: đổi dữ liệu làm đổi hướng rẽ, kéo theo cả phần điều khiển, nên công thức phình từ dưới một nghìn lên hàng triệu cổng. Xin một điểm gần trúng khác thường giải quyết được, nhưng tốn nhiều lần thử.`,
     qa: [
@@ -41,6 +42,6 @@ module.exports = (S, vn) => {
   };
   function STEER() {
     const s = hy("tuned", "steeronly"), best = s.reduce((a, r) => (r.covered > a.covered ? r : a)); const d = f1(best.t_fpga);
-    return `Tuy nhiên, cách chỉ lái mới dùng tối đa ${d} giây FPGA suy ra, trong khi phương pháp đề xuất cần khoảng ${to(tot)} giây tính cả bộ giải. Nếu để FPGA lái tiếp cho bằng thời gian đó thì cách không có bộ giải có thể đuổi kịp hoặc vượt. Mô phỏng quá chậm để kiểm tra điều này; phải đo trên board.`; }
-  function T_honest() { return `**Điều chưa thuận lợi cũng được báo cáo.** Khi bộ sinh đã được chỉnh tay với sẵn các giá trị biên, chỉ cần lái bộ sinh trên FPGA cũng phủ ${to(TS)} bin trong vài giây suy ra, so với ${to(TF)} bin của phương pháp đầy đủ trong khoảng ${to(tot)} giây. Trong trường hợp này, bộ giải có lợi về thời gian hay không phải đo trên board mới biết.`; }
+    return `Tuy nhiên, cách chỉ lái mới dùng tối đa ${d} giây FPGA suy ra, trong khi phương pháp đề xuất cần khoảng ${to(tot)} giây tính cả bộ giải. Nếu để FPGA lái tiếp cho bằng thời gian đó thì cách không có bộ giải nhiều khả năng đuổi kịp hoặc vượt, vì số bin của nó vẫn đang tăng còn phương pháp đề xuất đã chững ở các bin có lệnh rẽ nhánh. Mô phỏng quá chậm để kiểm tra điều này; phải đo trên board. Hình 4-1 cũng cho thấy trong vài giây đầu, chỉ lái còn phủ nhanh hơn. Vì vậy luận văn sẽ thử lịch chạy lái trước, khi chững lại mới gọi bộ giải.`; }
+  function T_honest() { return `**Điều chưa thuận lợi cũng được báo cáo.** Khi bộ sinh đã được chỉnh tay với sẵn các giá trị biên, chỉ cần lái bộ sinh trên FPGA cũng phủ ${to(TS)} bin trong vài giây suy ra, so với ${to(TF)} bin của phương pháp đầy đủ trong khoảng ${to(tot)} giây. Chạy lâu hơn, cách chỉ lái nhiều khả năng đuổi kịp. Vì vậy lợi ích rõ của bộ giải hiện nằm ở trường hợp người dùng không đoán trước được giá trị biên.`; }
 };
